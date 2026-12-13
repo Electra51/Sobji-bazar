@@ -1,6 +1,7 @@
 # Sobji Bazar
 
-A grocery store frontend built with React, Vite, TypeScript, and Material UI.
+A grocery store frontend built with Next.js, TypeScript, Tailwind CSS, and
+shadcn/ui-style components.
 
 ## Getting Started
 
@@ -10,8 +11,11 @@ Install dependencies:
 npm install
 ```
 
-`@mui/styles` still declares React 17 peer dependencies, so `.npmrc` enables
-`legacy-peer-deps` for this project.
+Create a local environment file and point it at the backend API:
+
+```bash
+cp .env.example .env.local
+```
 
 Start the development server on [http://localhost:3000](http://localhost:3000):
 
@@ -23,25 +27,34 @@ npm run dev
 
 ### `npm run dev`
 
-Runs the app in development mode with Vite. The page reloads when you edit files.
+Runs the Next.js development server with hot reload.
 
 ### `npm run build`
 
-Type-checks the project with TypeScript and builds it for production into the
-`dist` folder.
+Creates an optimized production build in `.next`.
 
-### `npm run preview`
+### `npm run start`
 
-Serves the production build locally so you can check it before deploying.
+Serves the production build locally.
 
-### `npm test`
+### `npm run typecheck`
 
-Runs the test suite with Vitest. Use `npm run test:run` for a single run.
+Runs TypeScript without emitting files.
 
 ## Tech Stack
 
-- React 18
-- Vite
+- Next.js 16 (App Router)
+- React 19
 - TypeScript
-- Material UI
-- React Router
+- Tailwind CSS 4
+- shadcn/ui-style primitives (Radix UI)
+- lucide-react icons
+
+## Environment
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:5000` | Backend API base URL |
+| `NEXT_PUBLIC_EMAILJS_SERVICE_ID` | built-in fallback | Contact form |
+| `NEXT_PUBLIC_EMAILJS_TEMPLATE_ID` | built-in fallback | Contact form |
+| `NEXT_PUBLIC_EMAILJS_PUBLIC_KEY` | built-in fallback | Contact form |
