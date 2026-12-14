@@ -1,0 +1,58 @@
+import Image from 'next/image'
+import Link from 'next/link'
+
+import { Card } from '@/components/ui/card'
+
+interface AuthLayoutProps {
+  title: string
+  subtitle?: string
+  children: React.ReactNode
+  footer?: React.ReactNode
+}
+
+export default function AuthLayout({
+  title,
+  subtitle,
+  children,
+  footer,
+}: AuthLayoutProps) {
+  return (
+    <section className="mx-auto grid w-full max-w-5xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:px-8">
+      <div className="relative hidden min-h-[440px] overflow-hidden rounded-2xl lg:block">
+        <Image
+          src="/images/shop1.jpg"
+          alt="Fresh fruits and vegetables at a market"
+          fill
+          priority
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+        <div className="absolute bottom-8 left-8 max-w-xs text-white">
+          <p className="text-2xl font-semibold">Fresh groceries, delivered.</p>
+          <p className="mt-2 text-sm text-white/80">
+            Shop from trusted local sellers and get same-day delivery.
+          </p>
+        </div>
+      </div>
+
+      <Card className="justify-center p-6 sm:p-8">
+        <div className="space-y-1">
+          <Link href="/" className="text-sm font-semibold text-primary">
+            Sobji Bazar
+          </Link>
+          <h1 className="text-2xl font-semibold">{title}</h1>
+          {subtitle ? (
+            <p className="text-sm text-muted-foreground">{subtitle}</p>
+          ) : null}
+        </div>
+
+        <div className="mt-6">{children}</div>
+
+        {footer ? (
+          <div className="mt-6 text-sm text-muted-foreground">{footer}</div>
+        ) : null}
+      </Card>
+    </section>
+  )
+}

@@ -2,39 +2,149 @@
 
 import { useState } from 'react'
 import { Minus, Plus, ShoppingCart } from 'lucide-react'
+import toast from 'react-hot-toast'
 
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import type { Food } from '@/types'
+import { formatPrice } from '@/lib/api'
+import type { Product } from '@/types/api'
 
-export default function FoodDetails({ food }: { food: Food }) {
-  const [quantity, setQuantity] = useState(0)
+export default function FoodDetails({ product }: { product: Product }) {
+  const defaultVariant =
+    product.variants.find((variant) => variant.isDefault) ?? product.variants[0]
+
+  const [variantId, setVariantId] = useState(defaultVariant?.id ?? '')
+  const [quantity, setQuantity] = useState(1)
+  const [selectedImage, setSelectedImage] = useState(
+    product.primaryImage ?? product.images[0]?.url ?? null,
+  )
+
+  const selectedVariant =
+    product.variants.find((variant) => variant.id === variantId) ??
+    defaultVariant
+  const maxStock = selectedVariant?.stock ?? 0
+  const price = selectedVariant?.price ?? product.minPrice
+  const mrp = selectedVariant?.mrp ?? null
+  const canAddToCart = Boolean(selectedVariant) && maxStock > 0
+
+  const addToCart = () => {
+    if (!canAddToCart) return
+    toast('Cart integration is coming in the next step.')
+  }
 
   return (
     <div className="flex flex-col gap-10 md:flex-row md:items-start">
-      <div className="flex-1">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={food.defaultImage}
-          alt={food.title}
-          className="mx-auto block w-full max-w-[400px] object-contain"
-        />
+      <div className="flex-1 space-y-4">
+        {selectedImage ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={selectedImage}
+            alt={product.name}
+            className="mx-auto block w-full max-w-[420px] rounded-xl object-contain"
+          />
+        ) : (
+          <div className="mx-auto h-[320px] w-full max-w-[420px] rounded-xl bg-muted" />
+        )}
+
+        {product.images.length > 1 ? (
+          <div className="flex flex-wrap justify-center gap-2">
+            {product.images.map((image) => (
+              <button
+                key={image.id}
+                type="button"
+                onClick={() => setSelectedImage(image.url)}
+                className={cn(
+                  'size-16 overflow-hidden rounded-md border-2',
+                  selectedImage === image.url
+                    ? 'border-primary'
+                    : 'border-transparent',
+                )}
+                aria-label={`View image ${image.sortOrder + 1}`}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={image.url}
+                  alt=""
+                  className="h-full w-full object-cover"
+                />
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
 
       <div className="flex-1 space-y-6">
-        <h1 className="text-3xl font-semibold">{food.title}</h1>
-        <p className="max-w-[450px] leading-7">{food.detail}</p>
+        <div className="space-y-2">
+          <p className="text-sm font-medium text-primary">
+            {product.category.name}
+          </p>
+          <h1 className="text-3xl font-semibold">{product.name}</h1>
+          <p className="text-sm text-muted-foreground">
+            Sold by {product.seller.name}
+          </p>
+        </div>
+
+        {product.description ? (
+          <p className="max-w-[500px] leading-7">{product.description}</p>
+        ) : null}
+
+        <div className="flex items-end gap-3">
+          <p className="text-3xl font-semibold">
+            {price != null ? formatPrice(price) : 'Price unavailable'}
+          </p>
+          {mrp && price != null && mrp > price ? (
+            <p className="text-lg text-muted-foreground line-through">
+              {formatPrice(mrp)}
+            </p>
+          ) : null}
+        </div>
+
+        {product.variants.length > 1 ? (
+          <div className="space-y-2">
+            <p className="text-sm font-medium">Choose an option</p>
+            <div className="flex flex-wrap gap-2">
+              {product.variants.map((variant) => (
+                <Button
+                  key={variant.id}
+                  type="button"
+                  size="sm"
+                  variant={
+                    variant.id === selectedVariant?.id ? 'default' : 'outline'
+                  }
+                  disabled={variant.stock === 0}
+                  onClick={() => {
+                    setVariantId(variant.id)
+                    setQuantity(1)
+                  }}
+                >
+                  {variant.label ?? variant.unit}
+                  {variant.stock === 0 ? ' · out of stock' : ''}
+                </Button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        <p className="text-sm text-muted-foreground">
+          {maxStock > 0
+            ? `${maxStock} in stock`
+            : 'Currently out of stock'}
+        </p>
 
         <div className="flex items-center gap-6">
-          <p className="text-3xl">${food.price}</p>
-
           <div className="flex w-[130px] items-center justify-center gap-4 rounded-full border border-[#e1e1e1] py-1">
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              className="size-7 rounded-full hover:text-primary"
-              onClick={() => setQuantity((value) => value + 1)}
+              className={cn(
+                'size-7 rounded-full hover:text-primary',
+                quantity >= maxStock && 'opacity-40',
+              )}
+              onClick={() =>
+                setQuantity((value) => Math.min(maxStock, value + 1))
+              }
+              disabled={quantity >= maxStock}
               aria-label="Increase quantity"
             >
               <Plus className="size-4" />
@@ -48,10 +158,12 @@ export default function FoodDetails({ food }: { food: Food }) {
               size="icon"
               className={cn(
                 'size-7 rounded-full hover:text-primary',
-                quantity === 0 && 'opacity-40',
+                quantity <= 1 && 'opacity-40',
               )}
-              onClick={() => setQuantity((value) => Math.max(0, value - 1))}
-              disabled={quantity === 0}
+              onClick={() =>
+                setQuantity((value) => Math.max(1, value - 1))
+              }
+              disabled={quantity <= 1}
               aria-label="Decrease quantity"
             >
               <Minus className="size-4" />
@@ -59,7 +171,11 @@ export default function FoodDetails({ food }: { food: Food }) {
           </div>
         </div>
 
-        <Button className="w-full md:w-2/5">
+        <Button
+          className="w-full md:w-2/5"
+          disabled={!canAddToCart}
+          onClick={addToCart}
+        >
           <ShoppingCart />
           Add To Cart
         </Button>

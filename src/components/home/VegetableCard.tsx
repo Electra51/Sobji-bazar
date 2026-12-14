@@ -1,24 +1,39 @@
 import Link from 'next/link'
 
 import { Card } from '@/components/ui/card'
-import type { Food } from '@/types'
+import { formatPrice } from '@/lib/api'
+import type { Product } from '@/types/api'
 
-export default function VegetableCard({ vegetable }: { vegetable: Food }) {
+export default function VegetableCard({ product }: { product: Product }) {
+  const defaultVariant =
+    product.variants.find((variant) => variant.isDefault) ?? product.variants[0]
+  const price = defaultVariant?.price ?? product.minPrice
+
   return (
-    <Link href={`/food-details/${vegetable._id}`} className="block">
+    <Link href={`/product/${product.slug}`} className="block">
       <Card className="gap-2 overflow-hidden py-0 transition-shadow hover:shadow-md">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={vegetable.defaultImage}
-          alt={vegetable.title}
-          className="h-40 w-full object-cover"
-        />
+        {product.primaryImage ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={product.primaryImage}
+            alt={product.name}
+            className="h-40 w-full object-cover"
+          />
+        ) : (
+          <div className="h-40 w-full bg-muted" />
+        )}
         <div className="space-y-1 px-3 pb-4 text-center">
-          <h3 className="text-lg font-semibold">{vegetable.title}</h3>
-          <p className="text-sm text-muted-foreground">{vegetable.weight}</p>
-          <p className="text-sm text-muted-foreground">
-            Price: {vegetable.price}
-          </p>
+          <h3 className="text-lg font-semibold">{product.name}</h3>
+          {defaultVariant ? (
+            <p className="text-sm text-muted-foreground">
+              {defaultVariant.label ?? defaultVariant.unit}
+            </p>
+          ) : null}
+          {price != null ? (
+            <p className="text-sm font-medium text-primary">
+              {formatPrice(price)}
+            </p>
+          ) : null}
         </div>
       </Card>
     </Link>

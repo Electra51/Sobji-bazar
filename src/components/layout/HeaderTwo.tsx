@@ -1,6 +1,6 @@
 "use client";
 
-import { EllipsisVertical, Menu, Search, UserRound } from "lucide-react";
+import { EllipsisVertical, Menu, Search } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -9,7 +9,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -21,8 +20,8 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { fetchJson } from "@/lib/api";
-import type { FoodCategory } from "@/types";
+import { api } from "@/lib/api";
+import type { Category } from "@/types/api";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -31,17 +30,24 @@ const navLinks = [
 ];
 
 export default function HeaderTwo() {
-  const [categories, setCategories] = useState<FoodCategory[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
 
-    fetchJson<FoodCategory[]>("/foodCategory").then((data) => {
-      if (active && data) {
-        setCategories(data);
-      }
-    });
+    api
+      .get<Category[]>("/api/v1/category")
+      .then((data) => {
+        if (active) {
+          setCategories(data);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setCategories([]);
+        }
+      });
 
     return () => {
       active = false;
@@ -82,15 +88,15 @@ export default function HeaderTwo() {
               <nav className="flex flex-col gap-2">
                 {categories.map((category) => (
                   <Button
-                    key={category._id}
+                    key={category.id}
                     asChild
                     className="w-full justify-center"
                   >
                     <Link
-                      href={`/allFoods/${category.category}`}
+                      href={`/category/${category.slug}`}
                       onClick={() => setIsDrawerOpen(false)}
                     >
-                      {category.category}
+                      {category.name}
                     </Link>
                   </Button>
                 ))}
@@ -125,25 +131,6 @@ export default function HeaderTwo() {
               <Link href={link.href}>{link.label}</Link>
             </Button>
           ))}
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Account menu"
-                className="text-primary-foreground hover:bg-white/15 hover:text-primary-foreground"
-              >
-                <UserRound />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-44">
-              <DropdownMenuLabel>My account</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem>Profile</DropdownMenuItem>
-              <DropdownMenuItem>My account</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
         </div>
 
         <div className="ml-auto md:hidden">
@@ -167,9 +154,10 @@ export default function HeaderTwo() {
                 </DropdownMenuItem>
               ))}
               <DropdownMenuSeparator />
-              <DropdownMenuItem>
-                <UserRound />
-                Profile
+              <DropdownMenuItem asChild>
+                <Link href="/become-seller" className="w-full">
+                  Become a Seller
+                </Link>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

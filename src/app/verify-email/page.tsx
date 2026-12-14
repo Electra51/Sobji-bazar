@@ -1,0 +1,110 @@
+'use client'
+
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { type FormEvent, useEffect, useState } from 'react'
+import toast from 'react-hot-toast'
+
+import AuthLayout from '@/components/auth/AuthLayout'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { ApiError, api } from '@/lib/api'
+
+export default function VerifyEmailPage() {
+  const router = useRouter()
+
+  const [email, setEmail] = useState('')
+  const [otp, setOtp] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const queryEmail = params.get('email')
+    if (queryEmail) {
+      setEmail(queryEmail)
+    }
+  }, [])
+
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setError(null)
+    setSubmitting(true)
+
+    try {
+      await api.post('/api/v1/auth/verify-email', {
+        email: email.trim(),
+        otp: otp.trim(),
+      })
+      toast.success('Email verified. You can sign in now.')
+      router.push('/login')
+    } catch (verifyError) {
+      setError(
+        verifyError instanceof ApiError
+          ? verifyError.message
+          : 'Could not verify the OTP. Please try again.',
+      )
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <AuthLayout
+      title="Verify your email"
+      subtitle="Enter the 6-digit OTP we sent to your email address."
+      footer={
+        <p>
+          Already verified?{' '}
+          <Link href="/login" className="font-medium text-primary">
+            Sign in
+          </Link>
+        </p>
+      }
+    >
+      <form className="space-y-4" onSubmit={onSubmit}>
+        <div className="space-y-2">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="you@example.com"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="otp">OTP</Label>
+          <Input
+            id="otp"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            required
+            minLength={6}
+            maxLength={6}
+            value={otp}
+            onChange={(event) =>
+              setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))
+            }
+            placeholder="123456"
+            className="tracking-[0.5em]"
+          />
+        </div>
+
+        {error ? (
+          <p className="text-sm text-destructive" role="alert">
+            {error}
+          </p>
+        ) : null}
+
+        <Button type="submit" className="w-full" disabled={submitting}>
+          {submitting ? 'Verifying…' : 'Verify email'}
+        </Button>
+      </form>
+    </AuthLayout>
+  )
+}

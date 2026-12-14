@@ -1,6 +1,7 @@
 import { Heart, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 
+import AuthButtons from "@/components/auth/AuthButtons";
 import { Button } from "@/components/ui/button";
 
 export default function Header() {
@@ -21,14 +22,18 @@ export default function Header() {
           </Link>
 
           <div className="flex items-center gap-1 sm:gap-2">
-            <Button variant="ghost" size="icon" aria-label="Wishlist">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Wishlist"
+              className="hidden sm:inline-flex"
+            >
               <Heart />
             </Button>
             <Button variant="ghost" size="icon" aria-label="Cart">
               <ShoppingCart />
             </Button>
-            <Button size="sm">Become Seller</Button>
-            <Button size="sm">Sign In</Button>
+            <AuthButtons />
           </div>
         </div>
       </div>
