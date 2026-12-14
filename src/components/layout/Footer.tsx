@@ -1,29 +1,29 @@
-import { type ReactNode } from 'react'
-import { FaFacebookF, FaInstagram, FaTwitter } from 'react-icons/fa'
-import { Send } from 'lucide-react'
+import { Send } from "lucide-react";
+import { type ReactNode } from "react";
+import { FaFacebookF, FaInstagram, FaTwitter } from "react-icons/fa";
 
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 function FooterColumn({
   title,
   children,
 }: {
-  title: string
-  children: ReactNode
+  title: string;
+  children: ReactNode;
 }) {
   return (
     <div>
       <h3 className="mb-3 font-semibold">{title}</h3>
       {children}
     </div>
-  )
+  );
 }
 
 export default function Footer() {
   return (
     <footer className="mt-20 bg-primary px-4 py-10 text-primary-foreground sm:px-6 md:py-14 lg:px-8">
-      <div className="mx-auto grid w-full max-w-7xl gap-8 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto grid w-full max-w-360 gap-8 sm:grid-cols-2 lg:grid-cols-4">
         <div className="lg:col-span-1">
           <h3 className="mb-3 font-semibold">About Sobji Bazar</h3>
           <p className="text-sm leading-6 text-primary-foreground/90">
@@ -94,5 +94,5 @@ export default function Footer() {
         </FooterColumn>
       </div>
     </footer>
-  )
+  );
 }

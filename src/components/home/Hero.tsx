@@ -1,9 +1,9 @@
-import Carousel from './Carousel'
-import HeroCard from './HeroCard'
+import Carousel from "./Carousel";
+import HeroCard from "./HeroCard";
 
 export default function Hero() {
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+    <section className="mx-auto w-full max-w-360 px-4 pt-4 sm:px-6 lg:px-8">
       <div className="grid gap-4 md:grid-cols-12">
         <div className="md:col-span-9">
           <Carousel />
@@ -13,5 +13,5 @@ export default function Hero() {
         </div>
       </div>
     </section>
-  )
+  );
 }

@@ -1,15 +1,10 @@
-'use client'
+"use client";
 
-import { useEffect, useState } from 'react'
-import Link from 'next/link'
-import {
-  EllipsisVertical,
-  Menu,
-  Search,
-  UserRound,
-} from 'lucide-react'
+import { EllipsisVertical, Menu, Search, UserRound } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
-import { Button } from '@/components/ui/button'
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,45 +12,45 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { Input } from '@/components/ui/input'
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from '@/components/ui/sheet'
-import { fetchJson } from '@/lib/api'
-import type { FoodCategory } from '@/types'
+} from "@/components/ui/sheet";
+import { fetchJson } from "@/lib/api";
+import type { FoodCategory } from "@/types";
 
 const navLinks = [
-  { href: '/', label: 'Home' },
-  { href: '/about', label: 'About Us' },
-  { href: '/contact', label: 'Contact' },
-]
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About Us" },
+  { href: "/contact", label: "Contact" },
+];
 
 export default function HeaderTwo() {
-  const [categories, setCategories] = useState<FoodCategory[]>([])
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false)
+  const [categories, setCategories] = useState<FoodCategory[]>([]);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   useEffect(() => {
-    let active = true
+    let active = true;
 
-    fetchJson<FoodCategory[]>('/foodCategory').then((data) => {
+    fetchJson<FoodCategory[]>("/foodCategory").then((data) => {
       if (active && data) {
-        setCategories(data)
+        setCategories(data);
       }
-    })
+    });
 
     return () => {
-      active = false
-    }
-  }, [])
+      active = false;
+    };
+  }, []);
 
   return (
     <div className="sticky top-0 z-40 bg-primary text-primary-foreground shadow-sm">
-      <div className="mx-auto flex w-full max-w-7xl items-center gap-2 px-4 py-2 sm:gap-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-360 items-center gap-2 px-4 py-2 sm:gap-3 sm:px-6 lg:px-8">
         <Sheet open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
           <SheetTrigger asChild>
             <Button
@@ -181,5 +176,5 @@ export default function HeaderTwo() {
         </div>
       </div>
     </div>
-  )
+  );
 }

@@ -1,31 +1,31 @@
-'use client'
+"use client";
 
-import { useEffect, useState } from 'react'
-import Link from 'next/link'
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
-import { fetchJson } from '@/lib/api'
-import type { Food } from '@/types'
-import VegetableCard from './VegetableCard'
+import { fetchJson } from "@/lib/api";
+import type { Food } from "@/types";
+import VegetableCard from "./VegetableCard";
 
 export default function VegetableSection() {
-  const [vegetables, setVegetables] = useState<Food[]>([])
+  const [vegetables, setVegetables] = useState<Food[]>([]);
 
   useEffect(() => {
-    let active = true
+    let active = true;
 
-    fetchJson<Food[]>('/foods/Vegetables').then((data) => {
+    fetchJson<Food[]>("/foods/Vegetables").then((data) => {
       if (active && data) {
-        setVegetables(data)
+        setVegetables(data);
       }
-    })
+    });
 
     return () => {
-      active = false
-    }
-  }, [])
+      active = false;
+    };
+  }, []);
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-8">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold">Vegetables</h2>
         <Link
@@ -42,5 +42,5 @@ export default function VegetableSection() {
         ))}
       </div>
     </section>
-  )
+  );
 }

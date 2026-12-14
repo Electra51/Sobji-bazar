@@ -1,42 +1,42 @@
-'use client'
+"use client";
 
-import { useRef } from 'react'
-import emailjs from '@emailjs/browser'
-import { toast } from 'react-hot-toast'
+import emailjs from "@emailjs/browser";
+import { useRef } from "react";
+import { toast } from "react-hot-toast";
 
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 const SERVICE_ID =
-  process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID ?? 'service_d9faccj'
+  process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID ?? "service_d9faccj";
 const TEMPLATE_ID =
-  process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID ?? 'template_2oa1jeh'
+  process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID ?? "template_2oa1jeh";
 const PUBLIC_KEY =
-  process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY ?? '0HO9JkdAyZAmoCA3y'
+  process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY ?? "0HO9JkdAyZAmoCA3y";
 
 export default function ContactThird() {
-  const formRef = useRef<HTMLFormElement>(null)
+  const formRef = useRef<HTMLFormElement>(null);
 
   const handleContactSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+    event.preventDefault();
 
     emailjs
       .sendForm(SERVICE_ID, TEMPLATE_ID, event.currentTarget, PUBLIC_KEY)
       .then(() => {
-        toast.success('send successfully')
-        formRef.current?.reset()
+        toast.success("send successfully");
+        formRef.current?.reset();
       })
       .catch((error) => {
-        console.error(error)
-        toast.error('Could not send your message. Please try again.')
-      })
-  }
+        console.error(error);
+        toast.error("Could not send your message. Please try again.");
+      });
+  };
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-8">
       <Card
         className="justify-evenly gap-0 overflow-hidden bg-cover bg-center bg-no-repeat py-0 md:flex-row"
         style={{ backgroundImage: "url('/images/contact2.jpg')" }}
@@ -113,5 +113,5 @@ export default function ContactThird() {
         />
       </Card>
     </section>
-  )
+  );
 }

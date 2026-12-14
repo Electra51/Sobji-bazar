@@ -1,12 +1,12 @@
-import Link from 'next/link'
-import { Heart, ShoppingCart } from 'lucide-react'
+import { Heart, ShoppingCart } from "lucide-react";
+import Link from "next/link";
 
-import { Button } from '@/components/ui/button'
+import { Button } from "@/components/ui/button";
 
 export default function Header() {
   return (
     <div className="border-b bg-background">
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between py-3">
           <Link href="/" className="flex items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -15,7 +15,9 @@ export default function Header() {
               alt="Sobji Bazar logo"
               className="h-10 w-10 object-contain"
             />
-            <span className="font-bold italic text-foreground">SOBJI BAZAR</span>
+            <span className="font-bold italic text-foreground">
+              SOBJI BAZAR
+            </span>
           </Link>
 
           <div className="flex items-center gap-1 sm:gap-2">
@@ -31,5 +33,5 @@ export default function Header() {
         </div>
       </div>
     </div>
-  )
+  );
 }

@@ -1,17 +1,21 @@
 const facilities = [
-  { src: '/images/logo3.png', label: 'Fast Delivery', className: 'h-20 w-24' },
-  { src: '/images/clock.png', label: '24/7 Services', className: 'h-20 w-24' },
+  { src: "/images/logo3.png", label: "Fast Delivery", className: "h-20 w-24" },
+  { src: "/images/clock.png", label: "24/7 Services", className: "h-20 w-24" },
   {
-    src: '/images/secuirity.png',
-    label: 'Secure Payment',
-    className: 'h-20 w-24',
+    src: "/images/secuirity.png",
+    label: "Secure Payment",
+    className: "h-20 w-24",
   },
-  { src: '/images/logo4.png', label: 'Online Delivery', className: 'h-20 w-24' },
-]
+  {
+    src: "/images/logo4.png",
+    label: "Online Delivery",
+    className: "h-20 w-24",
+  },
+];
 
 export default function AboutSecond() {
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-8">
       <h2 className="text-center text-2xl">Facilities We Provided</h2>
       <p className="text-center text-muted-foreground">
         Some extra facilities here that help you to choose Sobji Bazar
@@ -34,5 +38,5 @@ export default function AboutSecond() {
         ))}
       </div>
     </section>
-  )
+  );
 }
