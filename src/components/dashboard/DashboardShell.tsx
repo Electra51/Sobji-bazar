@@ -1,0 +1,230 @@
+'use client'
+
+import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import {
+  ClipboardCheck,
+  Clock,
+  ExternalLink,
+  FolderTree,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Package,
+  ShoppingBag,
+  Star,
+  Store,
+  UsersRound,
+} from 'lucide-react'
+
+import { Button } from '@/components/ui/button'
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet'
+import { useAuth } from '@/lib/auth'
+import { cn } from '@/lib/utils'
+
+interface NavItem {
+  href: string
+  label: string
+  icon: React.ComponentType<{ className?: string }>
+}
+
+const sellerNav: NavItem[] = [
+  { href: '/seller', label: 'Overview', icon: LayoutDashboard },
+  { href: '/seller/products', label: 'Products', icon: Package },
+  { href: '/seller/orders', label: 'Orders', icon: ShoppingBag },
+  { href: '/seller/reviews', label: 'Reviews', icon: Star },
+  { href: '/seller/store', label: 'Store settings', icon: Store },
+]
+
+const adminNav: NavItem[] = [
+  { href: '/admin', label: 'Overview', icon: LayoutDashboard },
+  {
+    href: '/admin/seller-applications',
+    label: 'Seller applications',
+    icon: ClipboardCheck,
+  },
+  { href: '/admin/sellers', label: 'Sellers', icon: Store },
+  { href: '/admin/categories', label: 'Categories', icon: FolderTree },
+  { href: '/admin/products', label: 'Products', icon: Package },
+  { href: '/admin/orders', label: 'Orders', icon: ShoppingBag },
+  {
+    href: '/admin/delivery-slots',
+    label: 'Delivery slots',
+    icon: Clock,
+  },
+  { href: '/admin/reviews', label: 'Reviews', icon: Star },
+  { href: '/admin/users', label: 'Users', icon: UsersRound },
+]
+
+export default function DashboardShell({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  const { user, loading, logout } = useAuth()
+  const pathname = usePathname()
+  const router = useRouter()
+  const [mobileOpen, setMobileOpen] = useState(false)
+
+  const isAdminArea = pathname.startsWith('/admin')
+  const navItems = isAdminArea ? adminNav : sellerNav
+  const overviewHref = isAdminArea ? '/admin' : '/seller'
+
+  const isActive = (href: string) =>
+    href === overviewHref ? pathname === href : pathname.startsWith(href)
+
+  const activeItem =
+    navItems.find((item) => isActive(item.href)) ?? navItems[0]
+
+  useEffect(() => {
+    if (loading) return
+
+    if (!user) {
+      router.replace(
+        `/login?redirect=${encodeURIComponent(pathname)}`,
+      )
+      return
+    }
+
+    if (user.role === 'CUSTOMER') {
+      router.replace('/become-seller')
+      return
+    }
+
+    if (isAdminArea && user.role !== 'ADMIN') {
+      router.replace('/seller')
+      return
+    }
+
+    if (!isAdminArea && user.role !== 'SELLER') {
+      router.replace('/admin')
+    }
+  }, [loading, user, pathname, isAdminArea, router])
+
+  useEffect(() => {
+    setMobileOpen(false)
+  }, [pathname])
+
+  if (
+    loading ||
+    !user ||
+    (isAdminArea ? user.role !== 'ADMIN' : user.role !== 'SELLER')
+  ) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <div className="size-8 animate-spin rounded-full border-2 border-muted border-t-primary" />
+      </div>
+    )
+  }
+
+  const sidebar = (onNavigate?: () => void) => (
+    <div className="flex h-full flex-col bg-background">
+      <div className="flex h-16 items-center gap-2 border-b px-5">
+        <span className="text-sm font-semibold italic">SOBJI BAZAR</span>
+        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
+          {isAdminArea ? 'Admin' : 'Seller'}
+        </span>
+      </div>
+
+      <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+        {navItems.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={onNavigate}
+            className={cn(
+              'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+              isActive(item.href)
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+            )}
+          >
+            <item.icon className="size-4" />
+            {item.label}
+          </Link>
+        ))}
+      </nav>
+
+      <div className="space-y-1 border-t p-3">
+        <Link
+          href="/"
+          onClick={onNavigate}
+          className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <ExternalLink className="size-4" />
+          Back to store
+        </Link>
+        <button
+          type="button"
+          onClick={() => void logout()}
+          className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <LogOut className="size-4" />
+          Log out
+        </button>
+      </div>
+    </div>
+  )
+
+  return (
+    <div className="flex min-h-screen bg-background">
+      <aside className="hidden w-64 shrink-0 border-r lg:block">
+        {sidebar()}
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-16 items-center gap-3 border-b bg-background px-4 lg:px-6">
+          <div className="lg:hidden">
+            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="Open menu">
+                  <Menu />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-72 p-0">
+                <SheetTitle className="sr-only">
+                  Dashboard navigation
+                </SheetTitle>
+                {sidebar(() => setMobileOpen(false))}
+              </SheetContent>
+            </Sheet>
+          </div>
+
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold">
+              {activeItem.label}
+            </p>
+            <p className="truncate text-xs text-muted-foreground">
+              {isAdminArea ? 'Platform administration' : 'Manage your store'}
+            </p>
+          </div>
+
+          <div className="ml-auto flex items-center gap-3">
+            <div className="hidden text-right sm:block">
+              <p className="max-w-40 truncate text-sm font-medium">
+                {user.name}
+              </p>
+              <p className="text-xs capitalize text-muted-foreground">
+                {user.role.toLowerCase()}
+              </p>
+            </div>
+            <Link
+              href="/account"
+              className="hidden rounded-md border px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary hover:text-primary sm:block"
+            >
+              My account
+            </Link>
+          </div>
+        </header>
+
+        <main className="flex-1 bg-muted/30 p-4 lg:p-6">{children}</main>
+      </div>
+    </div>
+  )
+}

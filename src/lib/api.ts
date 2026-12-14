@@ -86,6 +86,36 @@ export const api = {
   ) => apiRequest<T>(path, { ...options, method: 'DELETE' }),
 }
 
+export async function uploadFile<T>(
+  path: string,
+  file: File,
+  field = 'image',
+): Promise<T> {
+  const formData = new FormData()
+  formData.append(field, file)
+
+  const response = await fetch(`${API_URL}${path}`, {
+    method: 'POST',
+    body: formData,
+    credentials: 'include',
+    cache: 'no-store',
+  })
+
+  const payload = (await response
+    .json()
+    .catch(() => null)) as ApiEnvelope<T> | null
+
+  if (!response.ok || !payload?.success) {
+    throw new ApiError(
+      payload?.message ?? `Upload failed with status ${response.status}`,
+      response.status,
+      payload?.error ?? payload?.errorSource,
+    )
+  }
+
+  return payload.data
+}
+
 /** Runs a request and returns null instead of throwing (useful in RSC pages). */
 export async function safeApi<T>(
   request: () => Promise<T>,

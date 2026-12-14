@@ -90,6 +90,28 @@ export default function AccountPage() {
             ) : null}
           </div>
 
+          {user.role === 'SELLER' || user.role === 'ADMIN' ? (
+            <Button asChild>
+              <Link href={user.role === 'ADMIN' ? '/admin' : '/seller'}>
+                {user.role === 'ADMIN'
+                  ? 'Admin dashboard'
+                  : 'Seller dashboard'}
+              </Link>
+            </Button>
+          ) : null}
+
+          <div className="grid gap-2 sm:grid-cols-3">
+            <Button asChild variant="outline">
+              <Link href="/account/orders">My orders</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/account/addresses">Addresses</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/cart">Cart</Link>
+            </Button>
+          </div>
+
           <div className="flex flex-wrap items-center gap-3 border-t pt-5">
             {user.role === 'CUSTOMER' && !user.seller ? (
               <Button asChild variant="outline">

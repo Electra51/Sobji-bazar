@@ -1,7 +1,8 @@
-import { Heart, ShoppingCart } from "lucide-react";
+import { Heart } from "lucide-react";
 import Link from "next/link";
 
 import AuthButtons from "@/components/auth/AuthButtons";
+import CartButton from "@/components/cart/CartButton";
 import { Button } from "@/components/ui/button";
 
 export default function Header() {
@@ -30,9 +31,7 @@ export default function Header() {
             >
               <Heart />
             </Button>
-            <Button variant="ghost" size="icon" aria-label="Cart">
-              <ShoppingCart />
-            </Button>
+            <CartButton />
             <AuthButtons />
           </div>
         </div>

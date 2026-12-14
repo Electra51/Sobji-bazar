@@ -1,15 +1,22 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { Minus, Plus, ShoppingCart } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { formatPrice } from '@/lib/api'
+import { ApiError, formatPrice } from '@/lib/api'
+import { useAuth } from '@/lib/auth'
+import { useCart } from '@/lib/cart'
 import type { Product } from '@/types/api'
 
 export default function FoodDetails({ product }: { product: Product }) {
+  const router = useRouter()
+  const { user } = useAuth()
+  const { addItem, adding } = useCart()
+
   const defaultVariant =
     product.variants.find((variant) => variant.isDefault) ?? product.variants[0]
 
@@ -27,9 +34,27 @@ export default function FoodDetails({ product }: { product: Product }) {
   const mrp = selectedVariant?.mrp ?? null
   const canAddToCart = Boolean(selectedVariant) && maxStock > 0
 
-  const addToCart = () => {
-    if (!canAddToCart) return
-    toast('Cart integration is coming in the next step.')
+  const addToCart = async () => {
+    if (!selectedVariant || !canAddToCart) return
+
+    if (!user) {
+      toast('Please sign in to add items to your cart.')
+      router.push(
+        `/login?redirect=${encodeURIComponent(`/product/${product.slug}`)}`,
+      )
+      return
+    }
+
+    try {
+      await addItem(selectedVariant.id, quantity)
+      toast.success('Added to cart')
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError
+          ? error.message
+          : 'Could not add this item to your cart.',
+      )
+    }
   }
 
   return (
@@ -173,11 +198,11 @@ export default function FoodDetails({ product }: { product: Product }) {
 
         <Button
           className="w-full md:w-2/5"
-          disabled={!canAddToCart}
+          disabled={!canAddToCart || adding}
           onClick={addToCart}
         >
           <ShoppingCart />
-          Add To Cart
+          {adding ? 'Adding…' : 'Add To Cart'}
         </Button>
       </div>
     </div>
