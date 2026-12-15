@@ -6,7 +6,7 @@ import type { Category } from '@/types/api'
 
 export default async function CategorySection() {
   const categories = await safeApi(() =>
-    api.get<Category[]>('/api/v1/category'),
+    api.get<Category[]>('/api/v1/category/top?limit=6'),
   )
 
   if (!categories?.length) {
@@ -16,7 +16,7 @@ export default async function CategorySection() {
   return (
     <section className="mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-8">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold">Shop by category</h2>
+        <h2 className="text-xl font-semibold">Top categories</h2>
       </div>
 
       <div className="my-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
@@ -37,6 +37,10 @@ export default async function CategorySection() {
               )}
               <span className="px-2 text-center text-sm font-medium">
                 {category.name}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {category.quantity ?? 0}{' '}
+                {category.quantity === 1 ? 'product' : 'products'}
               </span>
             </Card>
           </Link>

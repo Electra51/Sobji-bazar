@@ -8,6 +8,7 @@ export interface Category {
   parentId?: string | null
   sortOrder: number
   isActive: boolean
+  quantity?: number
   children?: Category[]
 }
 
