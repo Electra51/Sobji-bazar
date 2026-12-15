@@ -10,14 +10,14 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ApiError, api } from '@/lib/api'
+import { useAuth } from '@/lib/auth'
 
-export default function ResetPasswordPage() {
+export default function VerifyEmailPage() {
   const router = useRouter()
+  const { refresh } = useAuth()
 
   const [email, setEmail] = useState('')
   const [otp, setOtp] = useState('')
-  const [newPassword, setNewPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -32,32 +32,21 @@ export default function ResetPasswordPage() {
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setError(null)
-
-    if (newPassword.length < 8) {
-      setError('Password must be at least 8 characters long.')
-      return
-    }
-
-    if (newPassword !== confirmPassword) {
-      setError('Passwords do not match.')
-      return
-    }
-
     setSubmitting(true)
 
     try {
-      await api.post('/api/v1/auth/reset-password', {
+      await api.post('/api/v1/auth/verify-email', {
         email: email.trim(),
         otp: otp.trim(),
-        newPassword,
       })
-      toast.success('Password reset. Please sign in with the new password.')
+      await refresh()
+      toast.success('Email verified. You can sign in now.')
       router.push('/login')
-    } catch (resetError) {
+    } catch (verifyError) {
       setError(
-        resetError instanceof ApiError
-          ? resetError.message
-          : 'Could not reset the password. Please try again.',
+        verifyError instanceof ApiError
+          ? verifyError.message
+          : 'Could not verify the OTP. Please try again.',
       )
     } finally {
       setSubmitting(false)
@@ -66,13 +55,13 @@ export default function ResetPasswordPage() {
 
   return (
     <AuthLayout
-      title="Reset password"
-      subtitle="Enter the OTP from your email and choose a new password."
+      title="Verify your email"
+      subtitle="Enter the 6-digit OTP we sent to your email address."
       footer={
         <p>
-          Need a new OTP?{' '}
-          <Link href="/forgot-password" className="font-medium text-primary">
-            Request another
+          Already verified?{' '}
+          <Link href="/login" className="font-medium text-primary">
+            Sign in
           </Link>
         </p>
       }
@@ -109,32 +98,6 @@ export default function ResetPasswordPage() {
           />
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="newPassword">New password</Label>
-          <Input
-            id="newPassword"
-            type="password"
-            autoComplete="new-password"
-            required
-            value={newPassword}
-            onChange={(event) => setNewPassword(event.target.value)}
-            placeholder="At least 8 characters"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="confirmPassword">Confirm new password</Label>
-          <Input
-            id="confirmPassword"
-            type="password"
-            autoComplete="new-password"
-            required
-            value={confirmPassword}
-            onChange={(event) => setConfirmPassword(event.target.value)}
-            placeholder="Repeat the new password"
-          />
-        </div>
-
         {error ? (
           <p className="text-sm text-destructive" role="alert">
             {error}
@@ -142,7 +105,7 @@ export default function ResetPasswordPage() {
         ) : null}
 
         <Button type="submit" className="w-full" disabled={submitting}>
-          {submitting ? 'Resetting…' : 'Reset password'}
+          {submitting ? 'Verifying…' : 'Verify email'}
         </Button>
       </form>
     </AuthLayout>

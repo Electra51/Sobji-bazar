@@ -3,10 +3,11 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { type FormEvent, useEffect, useState } from 'react'
-import { Globe } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 import AuthLayout from '@/components/auth/AuthLayout'
+import GoogleIcon from '@/components/auth/GoogleIcon'
+import PasswordInput from '@/components/auth/PasswordInput'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -91,9 +92,8 @@ export default function LoginPage() {
               Forgot password?
             </Link>
           </div>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="current-password"
             required
             value={password}
@@ -133,7 +133,7 @@ export default function LoginPage() {
         className="w-full"
         onClick={() => googleLogin(redirectTo)}
       >
-        <Globe />
+        <GoogleIcon className="size-4" />
         Continue with Google
       </Button>
     </AuthLayout>

@@ -6,16 +6,19 @@ import { type FormEvent, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 
 import AuthLayout from '@/components/auth/AuthLayout'
+import PasswordInput from '@/components/auth/PasswordInput'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ApiError, api } from '@/lib/api'
 
-export default function VerifyEmailPage() {
+export default function ResetPasswordPage() {
   const router = useRouter()
 
   const [email, setEmail] = useState('')
   const [otp, setOtp] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -30,20 +33,32 @@ export default function VerifyEmailPage() {
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setError(null)
+
+    if (newPassword.length < 8) {
+      setError('Password must be at least 8 characters long.')
+      return
+    }
+
+    if (newPassword !== confirmPassword) {
+      setError('Passwords do not match.')
+      return
+    }
+
     setSubmitting(true)
 
     try {
-      await api.post('/api/v1/auth/verify-email', {
+      await api.post('/api/v1/auth/reset-password', {
         email: email.trim(),
         otp: otp.trim(),
+        newPassword,
       })
-      toast.success('Email verified. You can sign in now.')
+      toast.success('Password reset. Please sign in with the new password.')
       router.push('/login')
-    } catch (verifyError) {
+    } catch (resetError) {
       setError(
-        verifyError instanceof ApiError
-          ? verifyError.message
-          : 'Could not verify the OTP. Please try again.',
+        resetError instanceof ApiError
+          ? resetError.message
+          : 'Could not reset the password. Please try again.',
       )
     } finally {
       setSubmitting(false)
@@ -52,13 +67,13 @@ export default function VerifyEmailPage() {
 
   return (
     <AuthLayout
-      title="Verify your email"
-      subtitle="Enter the 6-digit OTP we sent to your email address."
+      title="Reset password"
+      subtitle="Enter the OTP from your email and choose a new password."
       footer={
         <p>
-          Already verified?{' '}
-          <Link href="/login" className="font-medium text-primary">
-            Sign in
+          Need a new OTP?{' '}
+          <Link href="/forgot-password" className="font-medium text-primary">
+            Request another
           </Link>
         </p>
       }
@@ -95,6 +110,30 @@ export default function VerifyEmailPage() {
           />
         </div>
 
+        <div className="space-y-2">
+          <Label htmlFor="newPassword">New password</Label>
+          <PasswordInput
+            id="newPassword"
+            autoComplete="new-password"
+            required
+            value={newPassword}
+            onChange={(event) => setNewPassword(event.target.value)}
+            placeholder="At least 8 characters"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="confirmPassword">Confirm new password</Label>
+          <PasswordInput
+            id="confirmPassword"
+            autoComplete="new-password"
+            required
+            value={confirmPassword}
+            onChange={(event) => setConfirmPassword(event.target.value)}
+            placeholder="Repeat the new password"
+          />
+        </div>
+
         {error ? (
           <p className="text-sm text-destructive" role="alert">
             {error}
@@ -102,7 +141,7 @@ export default function VerifyEmailPage() {
         ) : null}
 
         <Button type="submit" className="w-full" disabled={submitting}>
-          {submitting ? 'Verifying…' : 'Verify email'}
+          {submitting ? 'Resetting…' : 'Reset password'}
         </Button>
       </form>
     </AuthLayout>

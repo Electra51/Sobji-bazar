@@ -3,10 +3,11 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { type FormEvent, useState } from 'react'
-import { Globe } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 import AuthLayout from '@/components/auth/AuthLayout'
+import GoogleIcon from '@/components/auth/GoogleIcon'
+import PasswordInput from '@/components/auth/PasswordInput'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -96,9 +97,8 @@ export default function RegisterPage() {
 
         <div className="space-y-2">
           <Label htmlFor="password">Password</Label>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="new-password"
             required
             value={password}
@@ -109,9 +109,8 @@ export default function RegisterPage() {
 
         <div className="space-y-2">
           <Label htmlFor="confirmPassword">Confirm password</Label>
-          <Input
+          <PasswordInput
             id="confirmPassword"
-            type="password"
             autoComplete="new-password"
             required
             value={confirmPassword}
@@ -143,7 +142,7 @@ export default function RegisterPage() {
         className="w-full"
         onClick={() => googleLogin('/account')}
       >
-        <Globe />
+        <GoogleIcon className="size-4" />
         Continue with Google
       </Button>
     </AuthLayout>

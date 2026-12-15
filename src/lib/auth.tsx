@@ -68,7 +68,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         password,
       })
 
-      // Registration may not create a session until the email is verified.
+      // Registration never signs the user in; they must sign in after
+      // verifying their email.
+      setUser(null)
       return result.user ?? null
     },
     [],
