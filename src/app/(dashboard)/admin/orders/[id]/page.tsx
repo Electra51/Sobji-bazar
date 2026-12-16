@@ -1,0 +1,239 @@
+'use client'
+
+import Link from 'next/link'
+import { useParams } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import toast from 'react-hot-toast'
+
+import PageHeader from '@/components/dashboard/PageHeader'
+import StatusBadge from '@/components/orders/StatusBadge'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { ApiError, api, formatPrice } from '@/lib/api'
+import type { Order } from '@/types/api'
+
+export default function AdminOrderDetailPage() {
+  const params = useParams<{ id: string }>()
+  const orderId = params.id
+
+  const [order, setOrder] = useState<Order | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    if (!orderId) return
+
+    let active = true
+    setLoading(true)
+
+    api
+      .get<Order>(`/api/v1/order/admin/${orderId}`)
+      .then((data) => {
+        if (active) setOrder(data)
+      })
+      .catch((error) => {
+        if (active) {
+          toast.error(
+            error instanceof ApiError
+              ? error.message
+              : 'Could not load this order.',
+          )
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [orderId])
+
+  if (loading) {
+    return (
+      <div className="space-y-4">
+        <div className="h-20 animate-pulse rounded-xl bg-muted" />
+        <div className="h-64 animate-pulse rounded-xl bg-muted" />
+      </div>
+    )
+  }
+
+  if (!order) {
+    return (
+      <Card className="p-6 text-sm text-muted-foreground">
+        Order not found.
+      </Card>
+    )
+  }
+
+  const shippingAddress = [
+    order.shippingAddressLine1,
+    order.shippingAddressLine2,
+    order.shippingCity,
+    order.shippingState,
+    order.shippingPostalCode,
+  ]
+    .filter(Boolean)
+    .join(', ')
+
+  return (
+    <div>
+      <PageHeader
+        title={`Order ${order.orderNumber}`}
+        description={`Placed ${new Date(order.placedAt).toLocaleString()}`}
+        actions={
+          <>
+            <StatusBadge status={order.status} />
+            <Button asChild variant="outline">
+              <Link href="/admin/orders">Back to orders</Link>
+            </Button>
+          </>
+        }
+      />
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Card className="p-4 text-sm">
+          <p className="text-xs font-medium uppercase text-muted-foreground">
+            Customer
+          </p>
+          <p className="mt-2 font-medium">{order.customer?.name ?? '—'}</p>
+          <p className="text-muted-foreground">{order.customer?.email}</p>
+        </Card>
+
+        <Card className="p-4 text-sm">
+          <p className="text-xs font-medium uppercase text-muted-foreground">
+            Shipping
+          </p>
+          <p className="mt-2 font-medium">{order.shippingFullName}</p>
+          <p className="text-muted-foreground">{order.shippingPhone}</p>
+          <p className="mt-1 text-muted-foreground">
+            {shippingAddress}, {order.shippingCountry}
+          </p>
+        </Card>
+
+        <Card className="p-4 text-sm">
+          <p className="text-xs font-medium uppercase text-muted-foreground">
+            Delivery
+          </p>
+          <p className="mt-2 font-medium">
+            {order.deliverySlot ? order.deliverySlot.label : 'No preference'}
+          </p>
+          {order.deliveryDate ? (
+            <p className="text-muted-foreground">
+              {new Date(order.deliveryDate).toLocaleDateString()}
+            </p>
+          ) : null}
+          {order.deliverySlot ? (
+            <p className="text-muted-foreground">
+              {order.deliverySlot.startTime} – {order.deliverySlot.endTime}
+            </p>
+          ) : null}
+        </Card>
+
+        <Card className="p-4 text-sm">
+          <p className="text-xs font-medium uppercase text-muted-foreground">
+            Payment
+          </p>
+          <p className="mt-2 font-medium">
+            {order.paymentMethod === 'COD'
+              ? 'Cash on delivery'
+              : order.paymentMethod}
+          </p>
+          <p className="text-muted-foreground">{order.paymentStatus}</p>
+        </Card>
+      </div>
+
+      <div className="mt-6 space-y-4">
+        {order.sellerOrders.map((sellerOrder) => (
+          <Card key={sellerOrder.id} className="p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="font-semibold">{sellerOrder.seller.name}</p>
+                <p className="text-xs text-muted-foreground">
+                  Seller order · {new Date(sellerOrder.createdAt ?? order.placedAt).toLocaleString()}
+                </p>
+              </div>
+              <StatusBadge status={sellerOrder.status} />
+            </div>
+
+            <div className="mt-4 space-y-3">
+              {sellerOrder.items.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex justify-between gap-3 text-sm"
+                >
+                  <div>
+                    <p className="font-medium">{item.productName}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {item.variantLabel ?? item.unit} × {item.quantity} ·{' '}
+                      {formatPrice(item.unitPrice)}
+                    </p>
+                  </div>
+                  <p>{formatPrice(item.totalPrice)}</p>
+                </div>
+              ))}
+            </div>
+
+            <dl className="mt-4 grid gap-2 border-t pt-4 text-sm sm:grid-cols-3">
+              <div className="flex justify-between sm:block">
+                <dt className="text-muted-foreground">Subtotal</dt>
+                <dd className="font-medium">
+                  {formatPrice(sellerOrder.subtotal)}
+                </dd>
+              </div>
+              <div className="flex justify-between sm:block">
+                <dt className="text-muted-foreground">
+                  Commission ({sellerOrder.commissionRate ?? 0}%)
+                </dt>
+                <dd className="font-medium">
+                  {formatPrice(sellerOrder.commissionAmount ?? 0)}
+                </dd>
+              </div>
+              <div className="flex justify-between sm:block">
+                <dt className="text-muted-foreground">Seller earning</dt>
+                <dd className="font-medium">
+                  {formatPrice(sellerOrder.sellerEarning ?? 0)}
+                </dd>
+              </div>
+            </dl>
+          </Card>
+        ))}
+      </div>
+
+      <Card className="mt-4 p-5">
+        <dl className="space-y-2 text-sm">
+          <div className="flex justify-between">
+            <dt className="text-muted-foreground">Subtotal</dt>
+            <dd>{formatPrice(order.subtotal)}</dd>
+          </div>
+          <div className="flex justify-between">
+            <dt className="text-muted-foreground">Delivery</dt>
+            <dd>
+              {order.deliveryFee === 0
+                ? 'Free'
+                : formatPrice(order.deliveryFee)}
+            </dd>
+          </div>
+          {order.discount ? (
+            <div className="flex justify-between">
+              <dt className="text-muted-foreground">Discount</dt>
+              <dd>-{formatPrice(order.discount)}</dd>
+            </div>
+          ) : null}
+          <div className="flex justify-between border-t pt-2 text-base font-semibold">
+            <dt>Total</dt>
+            <dd>{formatPrice(order.total)}</dd>
+          </div>
+        </dl>
+      </Card>
+
+      {order.note ? (
+        <Card className="mt-4 p-5 text-sm">
+          <p className="text-xs font-medium uppercase text-muted-foreground">
+            Customer note
+          </p>
+          <p className="mt-1">{order.note}</p>
+        </Card>
+      ) : null}
+    </div>
+  )
+}

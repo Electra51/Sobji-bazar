@@ -1,0 +1,441 @@
+export interface Category {
+  id: string
+  name: string
+  slug: string
+  description?: string | null
+  image?: string | null
+  icon?: string | null
+  parentId?: string | null
+  sortOrder: number
+  isActive: boolean
+  quantity?: number
+  children?: Category[]
+}
+
+export interface SellerSummary {
+  id: string
+  name: string
+  slug?: string | null
+  logo?: string | null
+}
+
+export type ProductUnit = 'KG' | 'GRAM' | 'PIECE' | 'PACK' | 'LITRE' | 'ML'
+
+export interface ProductVariant {
+  id: string
+  label?: string | null
+  unit: ProductUnit
+  price: number
+  mrp?: number | null
+  stock: number
+  sku?: string | null
+  isDefault: boolean
+  isActive: boolean
+}
+
+export interface ProductImage {
+  id: string
+  url: string
+  isPrimary: boolean
+  sortOrder: number
+}
+
+export interface Product {
+  id: string
+  name: string
+  slug: string
+  description?: string | null
+  status: string
+  rejectionReason?: string | null
+  reviewedAt?: string | null
+  isActive: boolean
+  category: {
+    id: string
+    name: string
+    slug: string
+  }
+  seller: SellerSummary
+  variants: ProductVariant[]
+  images: ProductImage[]
+  minPrice: number | null
+  maxPrice: number | null
+  primaryImage: string | null
+  createdAt: string
+}
+
+export interface PaginationMeta {
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+}
+
+export interface Paginated<T> {
+  items: T[]
+  meta: PaginationMeta
+}
+
+export type UserRole = 'CUSTOMER' | 'SELLER' | 'ADMIN'
+
+export interface AuthCustomer {
+  id: string
+  name: string
+  email: string
+}
+
+export interface AuthSeller {
+  id: string
+  name: string
+  email: string
+  slug?: string | null
+  logo?: string | null
+}
+
+export interface AuthUser {
+  id: string
+  name: string
+  email: string
+  emailVerified: boolean
+  image?: string | null
+  role: UserRole
+  status?: 'ACTIVE' | 'SUSPENDED'
+  createdAt?: string
+  customer?: AuthCustomer | null
+  seller?: AuthSeller | null
+}
+
+export interface AuthResult {
+  user: AuthUser
+  token?: string | null
+  accessToken?: string
+  refreshToken?: string
+  customer?: AuthCustomer
+}
+
+export type ApplicationStatus = 'PENDING' | 'APPROVED' | 'REJECTED'
+
+export interface SellerApplication {
+  id: string
+  storeName: string
+  description?: string | null
+  contactNumber: string
+  address: string
+  registrationNumber?: string | null
+  nidNumber?: string | null
+  status: ApplicationStatus
+  adminNote?: string | null
+  reviewedAt?: string | null
+  createdAt: string
+  updatedAt?: string
+  user?: {
+    id: string
+    name: string
+    email: string
+    role: UserRole
+    status: string
+    emailVerified: boolean
+  }
+}
+
+export interface SellerProfile {
+  id: string
+  name: string
+  slug?: string | null
+  email: string
+  description?: string | null
+  contactNumber?: string | null
+  profilePhoto?: string | null
+  logo?: string | null
+  banner?: string | null
+  address?: string | null
+  isActive: boolean
+  vacationMode: boolean
+  minOrderAmount: number
+  commissionRate: number
+  averageRating?: number | null
+  createdAt: string
+  updatedAt?: string
+  user?: {
+    id: string
+    name: string
+    email: string
+    role: UserRole
+    status: string
+  } | null
+}
+
+export interface AdminUser {
+  id: string
+  name: string
+  email: string
+  role: UserRole
+  status: 'ACTIVE' | 'SUSPENDED'
+  emailVerified: boolean
+  createdAt: string
+}
+
+export interface AdminDashboard {
+  counts: {
+    users: number
+    customers: number
+    sellers: number
+    pendingSellerApplications: number
+    pendingProducts: number
+    approvedProducts: number
+    rejectedProducts: number
+    categories: number
+  }
+  recentPendingProducts: Array<{
+    id: string
+    name: string
+    createdAt: string
+    seller: { id: string; name: string }
+  }>
+  recentSellerApplications: Array<{
+    id: string
+    storeName: string
+    createdAt: string
+    user: { id: string; name: string; email: string }
+  }>
+}
+
+export interface Review {
+  id: string
+  rating: number
+  comment?: string | null
+  sellerReply?: string | null
+  repliedAt?: string | null
+  isVisible: boolean
+  createdAt: string
+  customer: {
+    id: string
+    name: string
+    profilePhoto?: string | null
+  }
+  product: {
+    id: string
+    name: string
+    slug: string
+  }
+}
+
+export interface SellerOrderOrderInfo {
+  id: string
+  orderNumber: string
+  status: OrderStatus
+  paymentMethod: PaymentMethod
+  paymentStatus: PaymentStatus
+  shippingFullName: string
+  shippingPhone: string
+  shippingAddressLine1: string
+  shippingAddressLine2?: string | null
+  shippingCity: string
+  shippingState?: string | null
+  shippingPostalCode?: string | null
+  shippingCountry: string
+  placedAt: string
+  customer: {
+    userId?: string | null
+    email: string
+    name: string
+  }
+}
+
+export interface SellerOrderView {
+  id: string
+  status: SellerOrderStatus
+  subtotal: number
+  commissionRate: number
+  commissionAmount: number
+  sellerEarning: number
+  createdAt: string
+  updatedAt: string
+  order: SellerOrderOrderInfo
+  items: OrderItem[]
+}
+
+export interface CartVariant {
+  id: string
+  label?: string | null
+  unit: ProductUnit
+  price: number
+  mrp?: number | null
+  isActive: boolean
+}
+
+export interface CartProduct {
+  id: string
+  name: string
+  slug: string
+  image: string | null
+}
+
+export interface CartSeller {
+  id: string
+  name: string
+  slug?: string | null
+  logo?: string | null
+  minOrderAmount: number
+}
+
+export interface CartItem {
+  id: string
+  quantity: number
+  unitPrice: number
+  lineTotal: number
+  stock: number
+  available: boolean
+  variant: CartVariant
+  product: CartProduct
+  seller: CartSeller
+}
+
+export interface CartGroup {
+  seller: CartSeller
+  items: CartItem[]
+  subtotal: number
+}
+
+export interface CartSummary {
+  itemCount: number
+  lineCount: number
+  subtotal: number
+  deliveryFee: number
+  total: number
+}
+
+export interface Cart {
+  id: string
+  items: CartItem[]
+  groups: CartGroup[]
+  summary: CartSummary
+}
+
+export interface Address {
+  id: string
+  label?: string | null
+  fullName: string
+  phone: string
+  addressLine1: string
+  addressLine2?: string | null
+  city: string
+  state?: string | null
+  postalCode?: string | null
+  country: string
+  isDefault: boolean
+  isDeleted?: boolean
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface AddressInput {
+  label?: string
+  fullName: string
+  phone: string
+  addressLine1: string
+  addressLine2?: string
+  city: string
+  state?: string
+  postalCode?: string
+  country?: string
+  isDefault?: boolean
+}
+
+export interface DeliverySlot {
+  id: string
+  label: string
+  startTime: string
+  endTime: string
+  capacity: number
+  isActive: boolean
+  sortOrder: number
+  booked: number | null
+  remaining: number | null
+  createdAt?: string
+  updatedAt?: string
+}
+
+export type OrderStatus =
+  | 'PLACED'
+  | 'CONFIRMED'
+  | 'PACKING'
+  | 'OUT_FOR_DELIVERY'
+  | 'DELIVERED'
+  | 'COMPLETED'
+  | 'CANCELLED'
+
+export type SellerOrderStatus =
+  | 'PLACED'
+  | 'CONFIRMED'
+  | 'PACKING'
+  | 'READY'
+  | 'OUT_FOR_DELIVERY'
+  | 'DELIVERED'
+  | 'CANCELLED'
+
+export type PaymentMethod = 'COD' | 'ONLINE'
+export type PaymentStatus = 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED'
+
+export interface OrderItem {
+  id: string
+  variantId?: string | null
+  productId?: string | null
+  productName: string
+  variantLabel?: string | null
+  unit: ProductUnit
+  unitPrice: number
+  quantity: number
+  totalPrice: number
+}
+
+export interface SellerOrder {
+  id: string
+  status: SellerOrderStatus
+  subtotal: number
+  commissionRate?: number
+  commissionAmount?: number
+  sellerEarning?: number
+  createdAt?: string
+  updatedAt?: string
+  seller: SellerSummary
+  items: OrderItem[]
+}
+
+export interface OrderDeliverySlot {
+  id: string
+  label: string
+  startTime: string
+  endTime: string
+}
+
+export interface Order {
+  id: string
+  orderNumber: string
+  status: OrderStatus
+  paymentMethod: PaymentMethod
+  paymentStatus: PaymentStatus
+  subtotal: number
+  deliveryFee: number
+  discount?: number
+  total: number
+  note?: string | null
+  shippingFullName: string
+  shippingPhone: string
+  shippingAddressLine1: string
+  shippingAddressLine2?: string | null
+  shippingCity: string
+  shippingState?: string | null
+  shippingPostalCode?: string | null
+  shippingCountry: string
+  deliveryDate?: string | null
+  deliverySlot?: OrderDeliverySlot | null
+  placedAt: string
+  cancelledAt?: string | null
+  deliveredAt?: string | null
+  sellerOrders: SellerOrder[]
+  customer?: {
+    id: string
+    name: string
+    email: string
+  }
+}

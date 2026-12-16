@@ -1,0 +1,228 @@
+'use client'
+
+import { useCallback, useEffect, useState } from 'react'
+import toast from 'react-hot-toast'
+
+import EmptyState from '@/components/dashboard/EmptyState'
+import PageHeader from '@/components/dashboard/PageHeader'
+import StatusBadge from '@/components/orders/StatusBadge'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { ApiError, api } from '@/lib/api'
+import type { Paginated, SellerApplication } from '@/types/api'
+
+const statusOptions = [
+  { value: 'PENDING', label: 'Pending' },
+  { value: 'APPROVED', label: 'Approved' },
+  { value: 'REJECTED', label: 'Rejected' },
+  { value: '', label: 'All' },
+]
+
+export default function AdminSellerApplicationsPage() {
+  const [status, setStatus] = useState('PENDING')
+  const [page, setPage] = useState(1)
+  const [data, setData] = useState<Paginated<SellerApplication> | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [pendingId, setPendingId] = useState<string | null>(null)
+
+  const load = useCallback(async () => {
+    setLoading(true)
+
+    const query = new URLSearchParams({
+      page: String(page),
+      limit: '10',
+    })
+
+    if (status) query.set('status', status)
+
+    try {
+      setData(
+        await api.get<Paginated<SellerApplication>>(
+          `/api/v1/seller/applications?${query.toString()}`,
+        ),
+      )
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError
+          ? error.message
+          : 'Could not load applications.',
+      )
+    } finally {
+      setLoading(false)
+    }
+  }, [page, status])
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  const approve = async (applicationId: string) => {
+    setPendingId(applicationId)
+
+    try {
+      await api.patch(`/api/v1/seller/applications/${applicationId}/approve`)
+      toast.success('Seller application approved')
+      await load()
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError
+          ? error.message
+          : 'Could not approve the application.',
+      )
+    } finally {
+      setPendingId(null)
+    }
+  }
+
+  const reject = async (applicationId: string) => {
+    const note = window.prompt('Reason for rejection (optional)')
+    if (note === null) return
+
+    setPendingId(applicationId)
+
+    try {
+      await api.patch(
+        `/api/v1/seller/applications/${applicationId}/reject`,
+        { adminNote: note.trim() || undefined },
+      )
+      toast.success('Seller application rejected')
+      await load()
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError
+          ? error.message
+          : 'Could not reject the application.',
+      )
+    } finally {
+      setPendingId(null)
+    }
+  }
+
+  return (
+    <div>
+      <PageHeader
+        title="Seller applications"
+        description="Review store applications and approve new sellers."
+      />
+
+      <div className="mb-4 flex flex-wrap gap-2">
+        {statusOptions.map((option) => (
+          <Button
+            key={option.value}
+            size="sm"
+            variant={status === option.value ? 'default' : 'outline'}
+            onClick={() => {
+              setStatus(option.value)
+              setPage(1)
+            }}
+          >
+            {option.label}
+          </Button>
+        ))}
+      </div>
+
+      {loading ? (
+        <div className="h-72 animate-pulse rounded-xl bg-muted" />
+      ) : !data?.items.length ? (
+        <EmptyState
+          title="No applications found"
+          description="Applications matching this filter will appear here."
+        />
+      ) : (
+        <>
+          <div className="space-y-3">
+            {data.items.map((application) => (
+              <Card key={application.id} className="p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="font-semibold">
+                      {application.storeName}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {application.user?.name} · {application.user?.email}
+                    </p>
+                  </div>
+                  <StatusBadge status={application.status} />
+                </div>
+
+                <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+                  <p>
+                    <span className="text-muted-foreground">Contact:</span>{' '}
+                    {application.contactNumber}
+                  </p>
+                  <p>
+                    <span className="text-muted-foreground">Address:</span>{' '}
+                    {application.address}
+                  </p>
+                  {application.registrationNumber ? (
+                    <p>
+                      <span className="text-muted-foreground">
+                        Trade license:
+                      </span>{' '}
+                      {application.registrationNumber}
+                    </p>
+                  ) : null}
+                  <p>
+                    <span className="text-muted-foreground">Submitted:</span>{' '}
+                    {new Date(application.createdAt).toLocaleDateString()}
+                  </p>
+                </div>
+
+                {application.adminNote ? (
+                  <p className="mt-2 text-sm text-destructive">
+                    Note: {application.adminNote}
+                  </p>
+                ) : null}
+
+                {application.status === 'PENDING' ? (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <Button
+                      size="sm"
+                      disabled={pendingId === application.id}
+                      onClick={() => void approve(application.id)}
+                    >
+                      Approve
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="text-destructive hover:text-destructive"
+                      disabled={pendingId === application.id}
+                      onClick={() => void reject(application.id)}
+                    >
+                      Reject
+                    </Button>
+                  </div>
+                ) : null}
+              </Card>
+            ))}
+          </div>
+
+          <div className="mt-4 flex items-center justify-between text-sm">
+            <p className="text-muted-foreground">
+              Page {data.meta.page} of {Math.max(1, data.meta.totalPages)}
+            </p>
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={page <= 1}
+                onClick={() => setPage((current) => current - 1)}
+              >
+                Previous
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={page >= data.meta.totalPages}
+                onClick={() => setPage((current) => current + 1)}
+              >
+                Next
+              </Button>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
