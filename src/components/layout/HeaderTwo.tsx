@@ -1,6 +1,12 @@
 "use client";
 
-import { EllipsisVertical, Menu, Search } from "lucide-react";
+import {
+  BadgePercent,
+  EllipsisVertical,
+  Menu,
+  PhoneCall,
+  Search,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -25,8 +31,8 @@ import type { Category } from "@/types/api";
 
 const navLinks = [
   { href: "/", label: "Home" },
-  { href: "/about", label: "About Us" },
-  { href: "/contact", label: "Contact" },
+  { href: "/shop", label: "Shop" },
+  { href: "/about", label: "About" },
 ];
 
 export default function HeaderTwo() {
@@ -131,6 +137,23 @@ export default function HeaderTwo() {
               <Link href={link.href}>{link.label}</Link>
             </Button>
           ))}
+
+          <div className="ml-2 hidden items-center gap-1.5 text-sm font-medium lg:flex">
+            <BadgePercent className="size-5" />
+            <span>Weekly Discount!</span>
+          </div>
+
+          <div className="ml-2 hidden items-center gap-2 rounded-md bg-red-600 px-3 py-1.5 text-white lg:flex">
+            <PhoneCall className="size-4" />
+            <div className="leading-tight">
+              <p className="text-[10px] leading-none text-white/80">
+                Hotline Number
+              </p>
+              <p className="mt-0.5 text-xs font-semibold leading-none">
+                +9888-256-666
+              </p>
+            </div>
+          </div>
         </div>
 
         <div className="ml-auto md:hidden">
@@ -145,7 +168,7 @@ export default function HeaderTwo() {
                 <EllipsisVertical />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuContent align="end" className="w-56">
               {navLinks.map((link) => (
                 <DropdownMenuItem key={link.href} asChild>
                   <Link href={link.href} className="w-full">
@@ -159,6 +182,22 @@ export default function HeaderTwo() {
                   Become a Seller
                 </Link>
               </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <div className="flex items-center gap-2 px-2 py-1.5 text-sm font-medium">
+                <BadgePercent className="size-4" />
+                Weekly Discount!
+              </div>
+              <div className="mx-2 my-1 flex items-center gap-2 rounded-md bg-red-600 px-2.5 py-1.5 text-white">
+                <PhoneCall className="size-4" />
+                <div className="leading-tight">
+                  <p className="text-[10px] leading-none text-white/80">
+                    Hotline Number
+                  </p>
+                  <p className="mt-0.5 text-xs font-semibold leading-none">
+                    +9888-256-666
+                  </p>
+                </div>
+              </div>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
