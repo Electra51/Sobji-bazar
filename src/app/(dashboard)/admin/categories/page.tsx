@@ -169,14 +169,14 @@ export default function AdminCategoriesPage() {
   }
 
   return (
-    <div>
+    <div className="flex h-full min-h-0 flex-col">
       <PageHeader
         title="Categories"
         description="Add categories with an icon, edit them, and control what customers see."
       />
 
-      <div className="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
-        <Card className="p-5">
+      <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[0.8fr_1.2fr] lg:grid-rows-[minmax(0,1fr)]">
+        <Card className="min-h-0 overflow-y-auto p-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-semibold">
               {editingId ? 'Edit category' : 'Add category'}
@@ -279,7 +279,7 @@ export default function AdminCategoriesPage() {
           </form>
         </Card>
 
-        <div>
+        <div className="min-h-0 max-h-[70vh] overflow-y-auto lg:max-h-none">
           {loading ? (
             <div className="h-72 animate-pulse rounded-xl bg-muted" />
           ) : categories.length === 0 ? (

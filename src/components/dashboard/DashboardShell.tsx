@@ -173,13 +173,13 @@ export default function DashboardShell({
   )
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="flex h-screen overflow-hidden bg-background">
       <aside className="hidden w-64 shrink-0 border-r lg:block">
         {sidebar()}
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center gap-3 border-b bg-background px-4 lg:px-6">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="flex h-16 shrink-0 items-center gap-3 border-b bg-background px-4 lg:px-6">
           <div className="lg:hidden">
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild>
@@ -223,7 +223,9 @@ export default function DashboardShell({
           </div>
         </header>
 
-        <main className="flex-1 bg-muted/30 p-4 lg:p-6">{children}</main>
+        <main className="min-h-0 flex-1 overflow-y-auto bg-muted/30 p-4 lg:p-6">
+          {children}
+        </main>
       </div>
     </div>
   )
