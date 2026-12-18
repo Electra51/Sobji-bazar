@@ -1,54 +1,54 @@
-'use client'
+"use client";
 
-import { useEffect, useState } from 'react'
-import Link from 'next/link'
-import { Heart, Menu, Search } from 'lucide-react'
+import { Heart, Menu, Search } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
-import AuthButtons from '@/components/auth/AuthButtons'
-import CartButton from '@/components/cart/CartButton'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import AuthButtons from "@/components/auth/AuthButtons";
+import CartButton from "@/components/cart/CartButton";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from '@/components/ui/sheet'
-import { api } from '@/lib/api'
-import type { Category } from '@/types/api'
+} from "@/components/ui/sheet";
+import { api } from "@/lib/api";
+import type { Category } from "@/types/api";
 
 export default function Header() {
-  const [categories, setCategories] = useState<Category[]>([])
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false)
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   useEffect(() => {
-    let active = true
+    let active = true;
 
     api
-      .get<Category[]>('/api/v1/category')
+      .get<Category[]>("/api/v1/category")
       .then((data) => {
         if (active) {
-          setCategories(data)
+          setCategories(data);
         }
       })
       .catch(() => {
         if (active) {
-          setCategories([])
+          setCategories([]);
         }
-      })
+      });
 
     return () => {
-      active = false
-    }
-  }, [])
+      active = false;
+    };
+  }, []);
 
   return (
     <div className="border-b bg-background">
       <div className="mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-8">
         <div className="relative flex flex-wrap items-center gap-3 py-3 lg:flex-nowrap">
           {/* All + search — mobile second row, desktop centered */}
-          <div className="order-2 flex w-full min-w-0 items-center gap-2 lg:absolute lg:top-1/2 lg:left-1/2 lg:order-2 lg:w-[420px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:justify-center">
+          <div className="order-2 flex w-full min-w-0 items-center gap-2 lg:absolute lg:top-1/2 lg:left-1/2 lg:order-2 lg:w-105 lg:-translate-x-1/2 lg:-translate-y-1/2 lg:justify-center">
             <Sheet open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
               <SheetTrigger asChild>
                 <Button variant="outline" className="gap-1.5 px-3">
@@ -56,7 +56,7 @@ export default function Header() {
                   <span className="text-sm font-semibold">All</span>
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left" className="w-[280px] p-0">
+              <SheetContent side="left" className="w-70 p-0">
                 <SheetHeader className="border-b">
                   <SheetTitle className="flex items-center gap-2">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -110,10 +110,7 @@ export default function Header() {
           </div>
 
           {/* Logo on the left */}
-          <Link
-            href="/"
-            className="order-1 flex shrink-0 items-center gap-2"
-          >
+          <Link href="/" className="order-1 flex shrink-0 items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="https://i.ibb.co/GCBw69Z/Mask-group.png"
@@ -141,5 +138,5 @@ export default function Header() {
         </div>
       </div>
     </div>
-  )
+  );
 }
