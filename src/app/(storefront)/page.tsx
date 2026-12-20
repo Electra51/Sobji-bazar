@@ -1,8 +1,10 @@
 import CategorySection from '@/components/home/CategorySection'
+import DealOfWeekSection from '@/components/home/DealOfWeekSection'
+import FreshVegetablesSection from '@/components/home/FreshVegetablesSection'
 import Hero from '@/components/home/Hero'
+import RecommendedSection from '@/components/home/RecommendedSection'
 import SecondSection from '@/components/home/SecondSection'
 import ThirdSection from '@/components/home/ThirdSection'
-import VegetableSection from '@/components/home/VegetableSection'
 
 export default function HomePage() {
   return (
@@ -10,7 +12,9 @@ export default function HomePage() {
       <Hero />
       <CategorySection />
       <SecondSection />
-      <VegetableSection />
+      <FreshVegetablesSection />
+      <RecommendedSection />
+      <DealOfWeekSection />
       <ThirdSection />
     </div>
   )

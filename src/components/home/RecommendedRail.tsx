@@ -1,0 +1,249 @@
+'use client'
+
+import { useCallback, useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
+import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import toast from 'react-hot-toast'
+
+import { Button } from '@/components/ui/button'
+import { ApiError, formatPrice } from '@/lib/api'
+import { useAuth } from '@/lib/auth'
+import { useCart } from '@/lib/cart'
+import type { Product } from '@/types/api'
+
+function ProductCard({ product }: { product: Product }) {
+  const router = useRouter()
+  const pathname = usePathname()
+  const { user } = useAuth()
+  const { addItem } = useCart()
+
+  const variants = product.variants.filter((variant) => variant.isActive)
+  const defaultVariant =
+    variants.find((variant) => variant.isDefault) ?? variants[0]
+
+  const [variantId, setVariantId] = useState(defaultVariant?.id ?? '')
+  const [adding, setAdding] = useState(false)
+
+  useEffect(() => {
+    if (
+      variantId &&
+      product.variants.some(
+        (variant) => variant.isActive && variant.id === variantId,
+      )
+    ) {
+      return
+    }
+
+    setVariantId(defaultVariant?.id ?? '')
+  }, [defaultVariant?.id, product.variants, variantId])
+
+  const selectedVariant =
+    variants.find((variant) => variant.id === variantId) ?? defaultVariant
+  const image =
+    product.primaryImage ??
+    product.images?.find((item) => item.isPrimary)?.url ??
+    product.images?.[0]?.url ??
+    null
+  const price = selectedVariant?.price ?? product.minPrice
+  const mrp = selectedVariant?.mrp ?? null
+  const hasDiscount = mrp != null && price != null && mrp > price
+  const discountAmount =
+    hasDiscount && mrp != null && price != null
+      ? Math.round(mrp - price)
+      : null
+  const unitLabel = selectedVariant?.label ?? selectedVariant?.unit ?? ''
+  const outOfStock = !selectedVariant || selectedVariant.stock <= 0
+
+  const addToBag = async () => {
+    if (!selectedVariant || outOfStock) return
+
+    if (!user) {
+      toast('Please sign in to add items to your bag.')
+      router.push(`/login?redirect=${encodeURIComponent(pathname || '/')}`)
+      return
+    }
+
+    setAdding(true)
+
+    try {
+      await addItem(selectedVariant.id, 1)
+      toast.success('Added to bag')
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError
+          ? error.message
+          : 'Could not add this item to your bag.',
+      )
+    } finally {
+      setAdding(false)
+    }
+  }
+
+  return (
+    <article className="relative flex w-[190px] shrink-0 snap-start flex-col items-center rounded-xl border bg-card p-4 pt-6 text-center shadow-sm transition-shadow hover:shadow-md sm:w-[210px]">
+      <span className="absolute top-2 right-2 z-10 rounded-md bg-orange-500 px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm">
+        Most Picked
+      </span>
+
+      {discountAmount ? (
+        <span
+          className="absolute top-0 left-2 z-10 flex w-12 flex-col items-center bg-red-600 px-1 pt-1 pb-2 text-[10px] font-bold leading-tight text-white"
+          style={{
+            clipPath: 'polygon(0 0, 100% 0, 100% 88%, 50% 100%, 0 88%)',
+          }}
+        >
+          <span>৳{discountAmount}</span>
+          <span className="text-[9px]">OFF</span>
+        </span>
+      ) : null}
+
+      <Link
+        href={`/product/${product.slug}`}
+        className="flex w-full flex-col items-center"
+      >
+        <div className="relative h-28 w-full overflow-hidden">
+          {image ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={image}
+              alt={product.name}
+              className="h-full w-full object-contain transition-transform duration-300 hover:scale-105"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center rounded-md bg-muted text-[10px] text-muted-foreground">
+              No image
+            </div>
+          )}
+        </div>
+
+        <p className="mt-2 text-[11px] italic text-muted-foreground">
+          Delivery 1-2 hours
+        </p>
+        <h3 className="mt-1 line-clamp-2 min-h-10 text-sm font-semibold leading-snug text-foreground">
+          {product.name}
+        </h3>
+      </Link>
+
+      <div className="mt-2 flex flex-wrap items-baseline justify-center gap-1">
+        {hasDiscount && mrp != null ? (
+          <span className="text-xs text-muted-foreground line-through">
+            {formatPrice(mrp)}
+          </span>
+        ) : null}
+        <span className="text-base font-bold text-red-600">
+          {price != null ? formatPrice(price) : '—'}
+        </span>
+        {unitLabel ? (
+          <span className="text-[11px] text-muted-foreground">
+            Per {unitLabel}
+          </span>
+        ) : null}
+      </div>
+
+      <div className="mt-auto w-full pt-3">
+        {variants.length > 1 ? (
+          <select
+            value={variantId}
+            onChange={(event) => setVariantId(event.target.value)}
+            aria-label={`Choose variant for ${product.name}`}
+            className="mx-auto mb-2 flex h-8 w-full max-w-[130px] rounded-md border border-input bg-background px-2 text-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            {variants.map((variant) => (
+              <option
+                key={variant.id}
+                value={variant.id}
+                disabled={variant.stock <= 0}
+              >
+                {variant.label ?? variant.unit}
+                {variant.stock <= 0 ? ' (Out of stock)' : ''}
+              </option>
+            ))}
+          </select>
+        ) : null}
+
+        <Button
+          type="button"
+          className="h-9 w-full rounded-full bg-red-600 text-xs font-semibold text-white hover:bg-red-700"
+          disabled={outOfStock || adding}
+          onClick={() => void addToBag()}
+        >
+          <Plus className="size-4" />
+          {adding ? 'Adding…' : outOfStock ? 'Out of Stock' : 'Add to Bag'}
+        </Button>
+      </div>
+    </article>
+  )
+}
+
+export default function RecommendedRail({
+  products,
+}: {
+  products: Product[]
+}) {
+  const railRef = useRef<HTMLDivElement>(null)
+  const [canScrollLeft, setCanScrollLeft] = useState(false)
+  const [canScrollRight, setCanScrollRight] = useState(false)
+
+  const updateArrows = useCallback(() => {
+    const rail = railRef.current
+    if (!rail) return
+
+    setCanScrollLeft(rail.scrollLeft > 4)
+    setCanScrollRight(rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 4)
+  }, [])
+
+  useEffect(() => {
+    updateArrows()
+    window.addEventListener('resize', updateArrows)
+    return () => window.removeEventListener('resize', updateArrows)
+  }, [updateArrows, products])
+
+  const scroll = (direction: number) => {
+    const rail = railRef.current
+    if (!rail) return
+
+    rail.scrollBy({
+      left: direction * Math.max(rail.clientWidth * 0.8, 320),
+      behavior: 'smooth',
+    })
+  }
+
+  return (
+    <div className="relative mt-6">
+      <div
+        ref={railRef}
+        onScroll={updateArrows}
+        className="flex snap-x gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        role="region"
+        aria-label="Recommended products"
+      >
+        {products.map((product) => (
+          <ProductCard key={product.id} product={product} />
+        ))}
+      </div>
+
+      {canScrollLeft ? (
+        <button
+          type="button"
+          onClick={() => scroll(-1)}
+          aria-label="Scroll left"
+          className="absolute top-1/2 left-1 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-yellow-400 text-foreground shadow-md transition-colors hover:bg-yellow-300"
+        >
+          <ChevronLeft className="size-5" />
+        </button>
+      ) : null}
+
+      {canScrollRight ? (
+        <button
+          type="button"
+          onClick={() => scroll(1)}
+          aria-label="Scroll right"
+          className="absolute top-1/2 right-1 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-yellow-400 text-foreground shadow-md transition-colors hover:bg-yellow-300"
+        >
+          <ChevronRight className="size-5" />
+        </button>
+      ) : null}
+    </div>
+  )
+}

@@ -64,6 +64,8 @@ export interface Product {
   minPrice: number | null
   maxPrice: number | null
   primaryImage: string | null
+  averageRating?: number | null
+  reviewCount?: number
   createdAt: string
 }
 
