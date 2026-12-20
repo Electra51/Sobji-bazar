@@ -7,7 +7,7 @@ import type { Product } from '@/types/api'
 export default function VegetableCard({ product }: { product: Product }) {
   const defaultVariant =
     product.variants.find((variant) => variant.isDefault) ?? product.variants[0]
-  const price = defaultVariant?.price ?? product.minPrice
+  const price = defaultVariant?.effectivePrice ?? defaultVariant?.price ?? product.minPrice
 
   return (
     <Link href={`/product/${product.slug}`} className="block">

@@ -20,7 +20,7 @@ const getProductPricing = (product: Product) => {
   const defaultVariant =
     variants.find((variant) => variant.isDefault) ?? variants[0]
   const mrp = defaultVariant?.mrp ?? null
-  const price = defaultVariant?.price ?? minPrice
+  const price = defaultVariant?.effectivePrice ?? defaultVariant?.price ?? minPrice
   const hasDiscount = mrp != null && price != null && mrp > price
   const percent =
     hasDiscount && mrp != null && price != null

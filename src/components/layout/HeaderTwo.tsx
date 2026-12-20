@@ -36,10 +36,13 @@ export default function HeaderTwo() {
         </div>
 
         <div className="ml-auto flex items-center gap-2">
-          <div className="hidden items-center gap-1.5 text-sm font-medium lg:flex">
+          <Link
+            href="/weekly-discount"
+            className="hidden items-center gap-1.5 text-sm font-medium transition-opacity hover:opacity-80 hover:underline lg:flex"
+          >
             <BadgePercent className="size-5" />
             <span>Weekly Discount!</span>
-          </div>
+          </Link>
 
           <div className="hidden items-center gap-2 rounded-md bg-red-600 px-3 py-1.5 text-white lg:flex">
             <PhoneCall className="size-4" />
@@ -72,10 +75,15 @@ export default function HeaderTwo() {
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <div className="flex items-center gap-2 px-2 py-1.5 text-sm font-medium">
-                  <BadgePercent className="size-4" />
-                  Weekly Discount!
-                </div>
+                <DropdownMenuItem asChild>
+                  <Link
+                    href="/weekly-discount"
+                    className="flex w-full items-center gap-2"
+                  >
+                    <BadgePercent className="size-4" />
+                    Weekly Discount!
+                  </Link>
+                </DropdownMenuItem>
                 <div className="mx-2 my-1 flex items-center gap-2 rounded-md bg-red-600 px-2.5 py-1.5 text-white">
                   <PhoneCall className="size-4" />
                   <div className="leading-tight">

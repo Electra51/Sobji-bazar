@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import {
+  BadgePercent,
   ClipboardCheck,
   Clock,
   ExternalLink,
@@ -40,6 +41,7 @@ const sellerNav: NavItem[] = [
   { href: '/seller/products', label: 'Products', icon: Package },
   { href: '/seller/orders', label: 'Orders', icon: ShoppingBag },
   { href: '/seller/reviews', label: 'Reviews', icon: Star },
+  { href: '/seller/offers', label: 'Weekly offers', icon: BadgePercent },
   { href: '/seller/store', label: 'Store settings', icon: Store },
   { href: '/seller/profile', label: 'Profile', icon: UserRound },
 ]
@@ -54,6 +56,11 @@ const adminNav: NavItem[] = [
   { href: '/admin/sellers', label: 'Sellers', icon: Store },
   { href: '/admin/categories', label: 'Categories', icon: FolderTree },
   { href: '/admin/products', label: 'Products', icon: Package },
+  {
+    href: '/admin/weekly-discounts',
+    label: 'Weekly discounts',
+    icon: BadgePercent,
+  },
   { href: '/admin/orders', label: 'Orders', icon: ShoppingBag },
   {
     href: '/admin/delivery-slots',

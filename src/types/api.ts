@@ -26,11 +26,72 @@ export interface ProductVariant {
   label?: string | null
   unit: ProductUnit
   price: number
+  originalPrice?: number
+  effectivePrice?: number
+  discountAmount?: number
+  discountPercent?: number
   mrp?: number | null
   stock: number
   sku?: string | null
   isDefault: boolean
   isActive: boolean
+}
+
+export type DiscountType = 'PERCENTAGE' | 'FIXED'
+export type OfferStatus = 'PENDING' | 'APPROVED' | 'REJECTED'
+
+export interface WeeklyDiscountInfo {
+  id: string
+  discountType: DiscountType
+  discountValue: number
+  startAt: string
+  endAt: string
+  discountPercent: number
+}
+
+export interface WeeklyDiscountOffer {
+  id: string
+  discountType: DiscountType
+  discountValue: number
+  startAt: string
+  endAt: string
+  createdAt: string
+  discountPercent: number
+  product: Product
+}
+
+export interface WeeklyDiscountCurrent {
+  activeCount: number
+  maxDiscountPercent: number
+  endsAt: string | null
+}
+
+export interface WeeklyDiscountRecord {
+  id: string
+  productId: string
+  sellerId?: string | null
+  discountType: DiscountType
+  discountValue: number
+  startAt: string
+  endAt: string
+  status: OfferStatus
+  isActive: boolean
+  rejectionReason?: string | null
+  reviewedAt?: string | null
+  createdAt: string
+  updatedAt?: string
+  product: {
+    id: string
+    name: string
+    slug: string
+    status?: string
+    image: string | null
+    minPrice: number | null
+    maxPrice: number | null
+  }
+  seller?: { id: string; name: string; slug?: string | null } | null
+  requestedBy?: { id: string; name: string; email: string } | null
+  reviewedBy?: { id: string; name: string; email: string } | null
 }
 
 export interface ProductImage {
@@ -63,7 +124,10 @@ export interface Product {
   images: ProductImage[]
   minPrice: number | null
   maxPrice: number | null
+  originalMinPrice?: number | null
+  originalMaxPrice?: number | null
   primaryImage: string | null
+  weeklyDiscount?: WeeklyDiscountInfo | null
   averageRating?: number | null
   reviewCount?: number
   createdAt: string
@@ -265,6 +329,8 @@ export interface CartVariant {
   label?: string | null
   unit: ProductUnit
   price: number
+  effectivePrice?: number
+  discountAmount?: number
   mrp?: number | null
   isActive: boolean
 }
@@ -288,9 +354,18 @@ export interface CartItem {
   id: string
   quantity: number
   unitPrice: number
+  originalUnitPrice?: number
+  discountAmount?: number
   lineTotal: number
   stock: number
   available: boolean
+  weeklyDiscount?: {
+    id: string
+    discountType: DiscountType
+    discountValue: number
+    startAt: string
+    endAt: string
+  } | null
   variant: CartVariant
   product: CartProduct
   seller: CartSeller
@@ -306,6 +381,7 @@ export interface CartSummary {
   itemCount: number
   lineCount: number
   subtotal: number
+  discountTotal?: number
   deliveryFee: number
   total: number
 }
@@ -390,6 +466,8 @@ export interface OrderItem {
   variantLabel?: string | null
   unit: ProductUnit
   unitPrice: number
+  originalPrice?: number | null
+  discountAmount?: number
   quantity: number
   totalPrice: number
 }

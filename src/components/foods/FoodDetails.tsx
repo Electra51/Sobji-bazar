@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Minus, Plus, ShoppingCart } from 'lucide-react'
+import { BadgePercent, Minus, Plus, ShoppingCart } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 import { Button } from '@/components/ui/button'
@@ -31,8 +31,20 @@ export default function FoodDetails({ product }: { product: Product }) {
     product.variants.find((variant) => variant.id === variantId) ??
     defaultVariant
   const maxStock = selectedVariant?.stock ?? 0
-  const price = selectedVariant?.price ?? product.minPrice
+  const price =
+    selectedVariant?.effectivePrice ??
+    selectedVariant?.price ??
+    product.minPrice
+  const originalPrice =
+    selectedVariant?.originalPrice ??
+    selectedVariant?.price ??
+    product.originalMinPrice ??
+    null
   const mrp = selectedVariant?.mrp ?? null
+  const strikePrice =
+    product.weeklyDiscount != null
+      ? originalPrice
+      : (mrp ?? originalPrice)
   const canAddToCart = Boolean(selectedVariant) && maxStock > 0
 
   const addToCart = async () => {
@@ -124,13 +136,32 @@ export default function FoodDetails({ product }: { product: Product }) {
           <p className="max-w-[500px] leading-7">{product.description}</p>
         ) : null}
 
+        {product.weeklyDiscount ? (
+          <div className="inline-flex flex-wrap items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            <BadgePercent className="size-4 shrink-0" />
+            <span className="font-semibold">Weekly Discount</span>
+            <span className="rounded bg-red-600 px-1.5 py-0.5 text-[11px] font-bold text-white">
+              -{product.weeklyDiscount.discountPercent}%
+            </span>
+            <span className="text-xs text-red-600/80">
+              Ends{' '}
+              {new Date(product.weeklyDiscount.endAt).toLocaleString('en-GB', {
+                day: '2-digit',
+                month: 'short',
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
+            </span>
+          </div>
+        ) : null}
+
         <div className="flex items-end gap-3">
           <p className="text-3xl font-semibold">
             {price != null ? formatPrice(price) : 'Price unavailable'}
           </p>
-          {mrp && price != null && mrp > price ? (
+          {strikePrice != null && price != null && strikePrice > price ? (
             <p className="text-lg text-muted-foreground line-through">
-              {formatPrice(mrp)}
+              {formatPrice(strikePrice)}
             </p>
           ) : null}
         </div>

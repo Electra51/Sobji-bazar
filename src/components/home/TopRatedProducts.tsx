@@ -112,7 +112,7 @@ function FeaturedCard({ product }: { product: Product }) {
   const selectedVariant =
     variants.find((variant) => variant.id === variantId) ?? defaultVariant
   const image = getImage(product)
-  const price = selectedVariant?.price ?? product.minPrice
+  const price = selectedVariant?.effectivePrice ?? selectedVariant?.price ?? product.minPrice
   const mrp = selectedVariant?.mrp ?? null
   const discount =
     mrp != null && price != null && mrp > price
@@ -211,7 +211,7 @@ function SmallCard({ product }: { product: Product }) {
   const defaultVariant =
     variants.find((variant) => variant.isDefault) ?? variants[0]
   const mrp = defaultVariant?.mrp ?? null
-  const price = defaultVariant?.price ?? minPrice
+  const price = defaultVariant?.effectivePrice ?? defaultVariant?.price ?? minPrice
   const isRange =
     minPrice != null && maxPrice != null && minPrice !== maxPrice
   const image = getImage(product)

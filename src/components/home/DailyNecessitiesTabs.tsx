@@ -51,7 +51,7 @@ function ProductCard({ product }: { product: Product }) {
     product.images?.find((item) => item.isPrimary)?.url ??
     product.images?.[0]?.url ??
     null
-  const price = selectedVariant?.price ?? product.minPrice
+  const price = selectedVariant?.effectivePrice ?? selectedVariant?.price ?? product.minPrice
   const unitLabel = selectedVariant?.label ?? selectedVariant?.unit ?? ''
   const outOfStock = !selectedVariant || selectedVariant.stock <= 0
 
