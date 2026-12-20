@@ -1,63 +1,63 @@
-'use client'
+"use client";
 
-import Link from 'next/link'
-import { useEffect, useState } from 'react'
-import toast from 'react-hot-toast'
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 
-import EmptyState from '@/components/dashboard/EmptyState'
-import PageHeader from '@/components/dashboard/PageHeader'
-import StatusBadge from '@/components/orders/StatusBadge'
-import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
-import { ApiError, api, priceRange } from '@/lib/api'
-import type { Paginated, Product } from '@/types/api'
+import EmptyState from "@/components/dashboard/EmptyState";
+import PageHeader from "@/components/dashboard/PageHeader";
+import StatusBadge from "@/components/orders/StatusBadge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { ApiError, api, priceRange } from "@/lib/api";
+import type { Paginated, Product } from "@/types/api";
 
 const statusOptions = [
-  { value: '', label: 'All' },
-  { value: 'PENDING', label: 'Pending' },
-  { value: 'APPROVED', label: 'Approved' },
-  { value: 'REJECTED', label: 'Rejected' },
-]
+  { value: "", label: "All" },
+  { value: "PENDING", label: "Pending" },
+  { value: "APPROVED", label: "Approved" },
+  { value: "REJECTED", label: "Rejected" },
+];
 
 export default function SellerProductsPage() {
-  const [status, setStatus] = useState('')
-  const [page, setPage] = useState(1)
-  const [data, setData] = useState<Paginated<Product> | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [status, setStatus] = useState("");
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState<Paginated<Product> | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    let active = true
-    setLoading(true)
+    let active = true;
+    setLoading(true);
 
     const query = new URLSearchParams({
       page: String(page),
-      limit: '10',
-    })
+      limit: "10",
+    });
 
-    if (status) query.set('status', status)
+    if (status) query.set("status", status);
 
     api
       .get<Paginated<Product>>(`/api/v1/product/my?${query.toString()}`)
       .then((result) => {
-        if (active) setData(result)
+        if (active) setData(result);
       })
       .catch((error) => {
         if (active) {
           toast.error(
             error instanceof ApiError
               ? error.message
-              : 'Could not load products.',
-          )
+              : "Could not load products.",
+          );
         }
       })
       .finally(() => {
-        if (active) setLoading(false)
-      })
+        if (active) setLoading(false);
+      });
 
     return () => {
-      active = false
-    }
-  }, [page, status])
+      active = false;
+    };
+  }, [page, status]);
 
   return (
     <div>
@@ -77,10 +77,10 @@ export default function SellerProductsPage() {
             key={option.value}
             type="button"
             size="sm"
-            variant={status === option.value ? 'default' : 'outline'}
+            variant={status === option.value ? "default" : "outline"}
             onClick={() => {
-              setStatus(option.value)
-              setPage(1)
+              setStatus(option.value);
+              setPage(1);
             }}
           >
             {option.label}
@@ -104,7 +104,7 @@ export default function SellerProductsPage() {
         <>
           <Card className="overflow-hidden p-0">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-sm">
+              <table className="w-full min-w-190 text-sm">
                 <thead className="border-b bg-muted/50 text-left">
                   <tr>
                     <th className="px-4 py-3 font-medium">Product</th>
@@ -122,25 +122,50 @@ export default function SellerProductsPage() {
                     const stock = product.variants.reduce(
                       (sum, variant) => sum + variant.stock,
                       0,
-                    )
+                    );
+                    const prices = product.variants.map(
+                      (variant) => variant.price,
+                    );
+                    const minPrice =
+                      product.minPrice ??
+                      (prices.length ? Math.min(...prices) : null);
+                    const maxPrice =
+                      product.maxPrice ??
+                      (prices.length ? Math.max(...prices) : null);
+                    const image =
+                      product.primaryImage ??
+                      product.images?.find((item) => item.isPrimary)?.url ??
+                      product.images?.[0]?.url ??
+                      null;
 
                     return (
-                      <tr
-                        key={product.id}
-                        className="border-b last:border-0"
-                      >
+                      <tr key={product.id} className="border-b last:border-0">
                         <td className="px-4 py-3">
-                          <p className="font-medium">{product.name}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {product.variants.length} variant
-                            {product.variants.length === 1 ? '' : 's'}
-                          </p>
+                          <div className="flex items-center gap-3">
+                            {image ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={image}
+                                alt={product.name}
+                                className="size-12 shrink-0 rounded-md object-cover"
+                              />
+                            ) : (
+                              <div className="flex size-12 shrink-0 items-center justify-center rounded-md bg-muted text-[10px] text-muted-foreground">
+                                No image
+                              </div>
+                            )}
+                            <div>
+                              <p className="font-medium">{product.name}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {product.variants.length} variant
+                                {product.variants.length === 1 ? "" : "s"}
+                              </p>
+                            </div>
+                          </div>
                         </td>
+                        <td className="px-4 py-3">{product.category.name}</td>
                         <td className="px-4 py-3">
-                          {product.category.name}
-                        </td>
-                        <td className="px-4 py-3">
-                          {priceRange(product.minPrice, product.maxPrice)}
+                          {priceRange(minPrice, maxPrice)}
                         </td>
                         <td className="px-4 py-3">{stock}</td>
                         <td className="px-4 py-3">
@@ -148,15 +173,13 @@ export default function SellerProductsPage() {
                         </td>
                         <td className="px-4 py-3 text-right">
                           <Button asChild size="sm" variant="outline">
-                            <Link
-                              href={`/seller/products/${product.id}`}
-                            >
+                            <Link href={`/seller/products/${product.id}`}>
                               Edit
                             </Link>
                           </Button>
                         </td>
                       </tr>
-                    )
+                    );
                   })}
                 </tbody>
               </table>
@@ -189,5 +212,5 @@ export default function SellerProductsPage() {
         </>
       )}
     </div>
-  )
+  );
 }

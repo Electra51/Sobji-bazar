@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { type FormEvent, useCallback, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 
+import PasswordInput from '@/components/auth/PasswordInput'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -38,6 +39,16 @@ export default function BecomeSellerPage() {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  // Guest application creates a customer account with these credentials.
+  const [accountName, setAccountName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [guestSubmitted, setGuestSubmitted] = useState<{
+    email: string
+    application: SellerApplication
+  } | null>(null)
+
   const loadApplication = useCallback(async () => {
     setLoadingApplication(true)
 
@@ -67,22 +78,68 @@ export default function BecomeSellerPage() {
     setForm((current) => ({ ...current, [field]: value }))
   }
 
+  const storePayload = () => ({
+    storeName: form.storeName.trim(),
+    description: form.description.trim() || undefined,
+    contactNumber: form.contactNumber.trim(),
+    address: form.address.trim(),
+    registrationNumber: form.registrationNumber.trim() || undefined,
+    nidNumber: form.nidNumber.trim() || undefined,
+  })
+
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setError(null)
     setSubmitting(true)
 
     try {
+      if (!user) {
+        const trimmedName = accountName.trim()
+        const trimmedEmail = email.trim()
+
+        if (trimmedName.length < 2) {
+          setError('Please enter your full name.')
+          return
+        }
+
+        if (!trimmedEmail) {
+          setError('Please enter your email address.')
+          return
+        }
+
+        if (password.length < 8) {
+          setError('Password must be at least 8 characters long.')
+          return
+        }
+
+        if (password !== confirmPassword) {
+          setError('Passwords do not match.')
+          return
+        }
+
+        const result = await api.post<{
+          application: SellerApplication
+          account: { id: string; name: string; email: string }
+        }>('/api/v1/seller/apply-guest', {
+          name: trimmedName,
+          email: trimmedEmail,
+          password,
+          ...storePayload(),
+        })
+
+        setGuestSubmitted({
+          email: result.account.email,
+          application: result.application,
+        })
+        toast.success(
+          'Application submitted! We will email you after admin approval.',
+        )
+        return
+      }
+
       const result = await api.post<SellerApplication>(
         '/api/v1/seller/apply',
-        {
-          storeName: form.storeName.trim(),
-          description: form.description.trim() || undefined,
-          contactNumber: form.contactNumber.trim(),
-          address: form.address.trim(),
-          registrationNumber: form.registrationNumber.trim() || undefined,
-          nidNumber: form.nidNumber.trim() || undefined,
-        },
+        storePayload(),
       )
 
       setApplication(result)
@@ -138,15 +195,122 @@ export default function BecomeSellerPage() {
     </>
   )
 
-  const renderForm = () => (
+  const renderGuestSuccess = (submitted: {
+    email: string
+    application: SellerApplication
+  }) => (
+    <Card className="p-6">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold">Application submitted</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {submitted.application.storeName}
+          </p>
+        </div>
+        <span
+          className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${statusStyles[submitted.application.status]}`}
+        >
+          {submitted.application.status}
+        </span>
+      </div>
+
+      <p className="mt-4 text-sm text-muted-foreground">
+        Your application has been sent to the admin for review. Once approved,
+        we will email a verification OTP to{' '}
+        <span className="font-medium text-foreground">{submitted.email}</span>.
+        Enter that OTP on the Verify email page, then sign in to access your
+        seller dashboard.
+      </p>
+
+      <div className="mt-5 flex flex-wrap gap-2">
+        <Button asChild variant="outline">
+          <Link href="/login?redirect=/become-seller">Sign in</Link>
+        </Button>
+        <Button asChild variant="ghost">
+          <Link href="/">Back to home</Link>
+        </Button>
+      </div>
+    </Card>
+  )
+
+  const renderForm = (guest: boolean) => (
     <Card className="p-6">
       <h1 className="text-2xl font-semibold">Become a seller</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Tell us about your store. Our team reviews applications before going
-        live.
+        {guest
+          ? 'Fill in your details to request a seller account. Submitting will create your customer account with this email.'
+          : 'Tell us about your store. Our team reviews applications before going live.'}
       </p>
 
       <form className="mt-6 space-y-4" onSubmit={onSubmit}>
+        {guest ? (
+          <div className="space-y-4 rounded-lg border p-4">
+            <h2 className="text-sm font-semibold">Your account</h2>
+
+            <div className="space-y-2">
+              <Label htmlFor="accountName">Full name</Label>
+              <Input
+                id="accountName"
+                required
+                autoComplete="name"
+                value={accountName}
+                onChange={(event) => setAccountName(event.target.value)}
+                placeholder="Your name"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="accountEmail">Email</Label>
+              <Input
+                id="accountEmail"
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="you@example.com"
+              />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="accountPassword">Password</Label>
+                <PasswordInput
+                  id="accountPassword"
+                  autoComplete="new-password"
+                  required
+                  minLength={8}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder="At least 8 characters"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="accountConfirmPassword">
+                  Confirm password
+                </Label>
+                <PasswordInput
+                  id="accountConfirmPassword"
+                  autoComplete="new-password"
+                  required
+                  value={confirmPassword}
+                  onChange={(event) =>
+                    setConfirmPassword(event.target.value)
+                  }
+                  placeholder="Repeat your password"
+                />
+              </div>
+            </div>
+
+            <p className="text-xs text-muted-foreground">
+              You will verify this email with an OTP after submitting.
+            </p>
+          </div>
+        ) : null}
+
+        {guest ? <h2 className="text-sm font-semibold">Store details</h2> : null}
+
         <div className="space-y-2">
           <Label htmlFor="storeName">Store name</Label>
           <Input
@@ -229,9 +393,25 @@ export default function BecomeSellerPage() {
         ) : null}
 
         <Button type="submit" disabled={submitting}>
-          {submitting ? 'Submitting…' : 'Submit application'}
+          {submitting
+            ? 'Submitting…'
+            : guest
+              ? 'Create account & submit application'
+              : 'Submit application'}
         </Button>
       </form>
+
+      {guest ? (
+        <p className="mt-4 text-sm text-muted-foreground">
+          Already have an account?{' '}
+          <Link
+            href="/login?redirect=/become-seller"
+            className="font-medium text-primary"
+          >
+            Sign in
+          </Link>
+        </p>
+      ) : null}
     </Card>
   )
 
@@ -258,26 +438,19 @@ export default function BecomeSellerPage() {
         </div>
 
         <div className="space-y-6">
+          <Link
+            href="/"
+            className="inline-block text-sm font-semibold text-primary"
+          >
+            Sobji Bazar
+          </Link>
+
           {loading ? (
             <div className="h-72 animate-pulse rounded-xl bg-muted" />
+          ) : guestSubmitted ? (
+            renderGuestSuccess(guestSubmitted)
           ) : !user ? (
-            <Card className="p-6">
-              <h1 className="text-2xl font-semibold">Become a seller</h1>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Sign in to apply to sell on Sobji Bazar. New here? Create an
-                account first.
-              </p>
-              <div className="mt-5 flex flex-wrap gap-2">
-                <Button asChild>
-                  <Link href="/login?redirect=/become-seller">
-                    Sign in to apply
-                  </Link>
-                </Button>
-                <Button asChild variant="outline">
-                  <Link href="/register">Create an account</Link>
-                </Button>
-              </div>
-            </Card>
+            renderForm(true)
           ) : user.role === 'ADMIN' ? (
             <Card className="p-6">
               <h1 className="text-2xl font-semibold">Admin account</h1>
@@ -327,7 +500,7 @@ export default function BecomeSellerPage() {
                   ) : null}
                 </Card>
               ) : null}
-              {renderForm()}
+              {renderForm(false)}
             </>
           )}
         </div>

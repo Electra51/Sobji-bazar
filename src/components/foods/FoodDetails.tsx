@@ -6,6 +6,7 @@ import { Minus, Plus, ShoppingCart } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { ApiError, formatPrice } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
@@ -57,8 +58,18 @@ export default function FoodDetails({ product }: { product: Product }) {
     }
   }
 
+  const infoSections = [
+    { title: 'Specifications', value: product.specifications },
+    { title: 'Benefits', value: product.benefits },
+    { title: 'Instructions', value: product.instructions },
+    { title: 'Details', value: product.details },
+  ].filter((section): section is { title: string; value: string } =>
+    Boolean(section.value),
+  )
+
   return (
-    <div className="flex flex-col gap-10 md:flex-row md:items-start">
+    <div className="space-y-10">
+      <div className="flex flex-col gap-10 md:flex-row md:items-start">
       <div className="flex-1 space-y-4">
         {selectedImage ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -205,6 +216,20 @@ export default function FoodDetails({ product }: { product: Product }) {
           {adding ? 'Adding…' : 'Add To Cart'}
         </Button>
       </div>
+      </div>
+
+      {infoSections.length > 0 ? (
+        <div className="grid gap-4 md:grid-cols-2">
+          {infoSections.map((section) => (
+            <Card key={section.title} className="p-5">
+              <h2 className="font-semibold">{section.title}</h2>
+              <p className="mt-2 whitespace-pre-line text-sm leading-7 text-muted-foreground">
+                {section.value}
+              </p>
+            </Card>
+          ))}
+        </div>
+      ) : null}
     </div>
   )
 }

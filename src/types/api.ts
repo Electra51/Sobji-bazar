@@ -45,6 +45,10 @@ export interface Product {
   name: string
   slug: string
   description?: string | null
+  specifications?: string | null
+  benefits?: string | null
+  instructions?: string | null
+  details?: string | null
   status: string
   rejectionReason?: string | null
   reviewedAt?: string | null
