@@ -22,7 +22,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
-  const [redirectTo, setRedirectTo] = useState('/account')
+  const [redirectTo, setRedirectTo] = useState<string | null>(null)
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
@@ -39,9 +39,17 @@ export default function LoginPage() {
     setSubmitting(true)
 
     try {
-      await login(email.trim(), password)
+      const loggedInUser = await login(email.trim(), password)
+      const destination =
+        redirectTo ??
+        (loggedInUser.role === 'ADMIN'
+          ? '/admin'
+          : loggedInUser.role === 'SELLER'
+            ? '/seller'
+            : '/account')
+
       toast.success('Welcome back!')
-      router.push(redirectTo)
+      router.push(destination)
     } catch (loginError) {
       setError(
         loginError instanceof ApiError
@@ -131,7 +139,7 @@ export default function LoginPage() {
         type="button"
         variant="outline"
         className="w-full"
-        onClick={() => googleLogin(redirectTo)}
+        onClick={() => googleLogin(redirectTo ?? '/account')}
       >
         <GoogleIcon className="size-4" />
         Continue with Google

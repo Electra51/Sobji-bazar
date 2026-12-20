@@ -15,6 +15,7 @@ import {
   ShoppingBag,
   Star,
   Store,
+  UserRound,
   UsersRound,
 } from 'lucide-react'
 
@@ -40,6 +41,7 @@ const sellerNav: NavItem[] = [
   { href: '/seller/orders', label: 'Orders', icon: ShoppingBag },
   { href: '/seller/reviews', label: 'Reviews', icon: Star },
   { href: '/seller/store', label: 'Store settings', icon: Store },
+  { href: '/seller/profile', label: 'Profile', icon: UserRound },
 ]
 
 const adminNav: NavItem[] = [
@@ -60,6 +62,7 @@ const adminNav: NavItem[] = [
   },
   { href: '/admin/reviews', label: 'Reviews', icon: Star },
   { href: '/admin/users', label: 'Users', icon: UsersRound },
+  { href: '/admin/profile', label: 'Profile', icon: UserRound },
 ]
 
 export default function DashboardShell({
@@ -215,7 +218,7 @@ export default function DashboardShell({
               </p>
             </div>
             <Link
-              href="/account"
+              href={isAdminArea ? '/admin/profile' : '/seller/profile'}
               className="hidden rounded-md border px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary hover:text-primary sm:block"
             >
               My account
