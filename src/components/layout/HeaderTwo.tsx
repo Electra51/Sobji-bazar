@@ -4,6 +4,7 @@ import { BadgePercent, EllipsisVertical, PhoneCall } from 'lucide-react'
 import Link from 'next/link'
 
 import { Button } from '@/components/ui/button'
+import { useAuth } from '@/lib/auth'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,6 +20,8 @@ const navLinks = [
 ]
 
 export default function HeaderTwo() {
+  const { user } = useAuth()
+
   return (
     <div className="sticky top-0 z-40 bg-primary text-primary-foreground shadow-sm">
       <div className="mx-auto flex w-full max-w-360 items-center gap-2 px-4 py-2 sm:gap-3 sm:px-6 lg:px-8">
@@ -36,10 +39,13 @@ export default function HeaderTwo() {
         </div>
 
         <div className="ml-auto flex items-center gap-2">
-          <div className="hidden items-center gap-1.5 text-sm font-medium lg:flex">
+          <Link
+            href="/weekly-discount"
+            className="hidden items-center gap-1.5 text-sm font-medium transition-opacity hover:opacity-80 hover:underline lg:flex"
+          >
             <BadgePercent className="size-5" />
             <span>Weekly Discount!</span>
-          </div>
+          </Link>
 
           <div className="hidden items-center gap-2 rounded-md bg-red-600 px-3 py-1.5 text-white lg:flex">
             <PhoneCall className="size-4" />
@@ -66,16 +72,25 @@ export default function HeaderTwo() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
+                {!user ? (
+                  <>
+                    <DropdownMenuItem asChild>
+                      <Link href="/become-seller" className="w-full">
+                        Become a Seller
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                  </>
+                ) : null}
                 <DropdownMenuItem asChild>
-                  <Link href="/become-seller" className="w-full">
-                    Become a Seller
+                  <Link
+                    href="/weekly-discount"
+                    className="flex w-full items-center gap-2"
+                  >
+                    <BadgePercent className="size-4" />
+                    Weekly Discount!
                   </Link>
                 </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <div className="flex items-center gap-2 px-2 py-1.5 text-sm font-medium">
-                  <BadgePercent className="size-4" />
-                  Weekly Discount!
-                </div>
                 <div className="mx-2 my-1 flex items-center gap-2 rounded-md bg-red-600 px-2.5 py-1.5 text-white">
                   <PhoneCall className="size-4" />
                   <div className="leading-tight">

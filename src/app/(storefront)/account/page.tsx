@@ -1,15 +1,51 @@
 'use client'
 
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { api } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
+import type { SellerApplication } from '@/types/api'
 
 export default function AccountPage() {
+  const router = useRouter()
   const { user, loading, logout } = useAuth()
+  const [applicationChecked, setApplicationChecked] = useState(false)
 
-  if (loading) {
+  useEffect(() => {
+    if (loading || !user || user.role !== 'CUSTOMER' || user.seller) return
+
+    let active = true
+
+    api
+      .get<SellerApplication | null>('/api/v1/seller/application')
+      .then((application) => {
+        if (!active) return
+
+        if (application?.status === 'PENDING') {
+          router.replace('/become-seller')
+          return
+        }
+
+        setApplicationChecked(true)
+      })
+      .catch(() => {
+        if (active) setApplicationChecked(true)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [loading, user, router])
+
+  const checkingPendingApplication = Boolean(
+    user && user.role === 'CUSTOMER' && !user.seller && !applicationChecked,
+  )
+
+  if (loading || checkingPendingApplication) {
     return (
       <section className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="h-8 w-40 animate-pulse rounded bg-muted" />

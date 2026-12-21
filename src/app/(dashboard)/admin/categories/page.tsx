@@ -1,172 +1,170 @@
-'use client'
+"use client";
 
-import { useCallback, useEffect, useState } from 'react'
-import { ImagePlus, Pencil, X } from 'lucide-react'
-import toast from 'react-hot-toast'
+import { ImagePlus, Pencil, X } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import toast from "react-hot-toast";
 
-import EmptyState from '@/components/dashboard/EmptyState'
-import PageHeader from '@/components/dashboard/PageHeader'
-import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { ApiError, api, uploadFile } from '@/lib/api'
-import { cn } from '@/lib/utils'
-import type { Category } from '@/types/api'
+import EmptyState from "@/components/dashboard/EmptyState";
+import PageHeader from "@/components/dashboard/PageHeader";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { ApiError, api, uploadFile } from "@/lib/api";
+import { cn } from "@/lib/utils";
+import type { Category } from "@/types/api";
 
 export default function AdminCategoriesPage() {
-  const [categories, setCategories] = useState<Category[]>([])
-  const [loading, setLoading] = useState(true)
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const [name, setName] = useState('')
-  const [image, setImage] = useState('')
-  const [uploading, setUploading] = useState(false)
-  const [editingId, setEditingId] = useState<string | null>(null)
-  const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [pendingId, setPendingId] = useState<string | null>(null)
+  const [name, setName] = useState("");
+  const [image, setImage] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pendingId, setPendingId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    setLoading(true)
+    setLoading(true);
 
     try {
-      setCategories(
-        await api.get<Category[]>('/api/v1/category/admin/all'),
-      )
+      setCategories(await api.get<Category[]>("/api/v1/category/admin/all"));
     } catch (loadError) {
       toast.error(
         loadError instanceof ApiError
           ? loadError.message
-          : 'Could not load categories.',
-      )
+          : "Could not load categories.",
+      );
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }, [])
+  }, []);
 
   useEffect(() => {
-    void load()
-  }, [load])
+    void load();
+  }, [load]);
 
   const resetForm = () => {
-    setName('')
-    setImage('')
-    setEditingId(null)
-    setError(null)
-  }
+    setName("");
+    setImage("");
+    setEditingId(null);
+    setError(null);
+  };
 
   const startEdit = (category: Category) => {
-    setEditingId(category.id)
-    setName(category.name)
-    setImage(category.image ?? '')
-    setError(null)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
+    setEditingId(category.id);
+    setName(category.name);
+    setImage(category.image ?? "");
+    setError(null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const handleFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    event.target.value = ''
+    const file = event.target.files?.[0];
+    event.target.value = "";
 
-    if (!file) return
+    if (!file) return;
 
-    setUploading(true)
+    setUploading(true);
 
     try {
       const uploaded = await uploadFile<{ url: string; publicId: string }>(
-        '/api/v1/category/upload-image',
+        "/api/v1/category/upload-image",
         file,
-      )
-      setImage(uploaded.url)
-      toast.success('Image uploaded')
+      );
+      setImage(uploaded.url);
+      toast.success("Image uploaded");
     } catch (uploadError) {
       toast.error(
         uploadError instanceof ApiError
           ? uploadError.message
-          : 'Could not upload the image.',
-      )
+          : "Could not upload the image.",
+      );
     } finally {
-      setUploading(false)
+      setUploading(false);
     }
-  }
+  };
 
   const saveCategory = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    setError(null)
+    event.preventDefault();
+    setError(null);
 
     if (!name.trim()) {
-      setError('Category name is required.')
-      return
+      setError("Category name is required.");
+      return;
     }
 
-    setSubmitting(true)
+    setSubmitting(true);
 
     try {
-      const payload: Record<string, unknown> = { name: name.trim() }
+      const payload: Record<string, unknown> = { name: name.trim() };
 
       if (editingId) {
-        payload.image = image.trim() ? image.trim() : null
-        await api.patch(`/api/v1/category/${editingId}`, payload)
-        toast.success('Category updated')
+        payload.image = image.trim() ? image.trim() : null;
+        await api.patch(`/api/v1/category/${editingId}`, payload);
+        toast.success("Category updated");
       } else {
-        if (image.trim()) payload.image = image.trim()
-        await api.post('/api/v1/category', payload)
-        toast.success('Category created')
+        if (image.trim()) payload.image = image.trim();
+        await api.post("/api/v1/category", payload);
+        toast.success("Category created");
       }
 
-      resetForm()
-      await load()
+      resetForm();
+      await load();
     } catch (saveError) {
       setError(
         saveError instanceof ApiError
           ? saveError.message
-          : 'Could not save the category.',
-      )
+          : "Could not save the category.",
+      );
     } finally {
-      setSubmitting(false)
+      setSubmitting(false);
     }
-  }
+  };
 
   const toggleActive = async (category: Category) => {
-    setPendingId(category.id)
+    setPendingId(category.id);
 
     try {
       await api.patch(`/api/v1/category/${category.id}`, {
         isActive: !category.isActive,
-      })
-      await load()
+      });
+      await load();
     } catch (toggleError) {
       toast.error(
         toggleError instanceof ApiError
           ? toggleError.message
-          : 'Could not update the category.',
-      )
+          : "Could not update the category.",
+      );
     } finally {
-      setPendingId(null)
+      setPendingId(null);
     }
-  }
+  };
 
   const removeCategory = async (category: Category) => {
-    if (!window.confirm(`Delete "${category.name}"?`)) return
+    if (!window.confirm(`Delete "${category.name}"?`)) return;
 
-    setPendingId(category.id)
+    setPendingId(category.id);
 
     try {
-      await api.delete(`/api/v1/category/${category.id}`)
-      toast.success('Category deleted')
+      await api.delete(`/api/v1/category/${category.id}`);
+      toast.success("Category deleted");
       if (editingId === category.id) {
-        resetForm()
+        resetForm();
       }
-      await load()
+      await load();
     } catch (deleteError) {
       toast.error(
         deleteError instanceof ApiError
           ? deleteError.message
-          : 'Could not delete the category.',
-      )
+          : "Could not delete the category.",
+      );
     } finally {
-      setPendingId(null)
+      setPendingId(null);
     }
-  }
+  };
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -179,7 +177,7 @@ export default function AdminCategoriesPage() {
         <Card className="min-h-0 overflow-y-auto p-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-semibold">
-              {editingId ? 'Edit category' : 'Add category'}
+              {editingId ? "Edit category" : "Add category"}
             </h2>
             {editingId ? (
               <Button
@@ -218,7 +216,7 @@ export default function AdminCategoriesPage() {
                     />
                     <button
                       type="button"
-                      onClick={() => setImage('')}
+                      onClick={() => setImage("")}
                       className="absolute top-1 right-1 rounded-full bg-black/60 p-0.5 text-white transition-colors hover:bg-black"
                       aria-label="Remove image"
                     >
@@ -229,12 +227,12 @@ export default function AdminCategoriesPage() {
 
                 <label
                   className={cn(
-                    'flex size-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-md border border-dashed text-xs text-muted-foreground transition-colors hover:border-primary hover:text-primary',
-                    uploading && 'pointer-events-none opacity-50',
+                    "flex size-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-md border border-dashed text-xs text-muted-foreground transition-colors hover:border-primary hover:text-primary",
+                    uploading && "pointer-events-none opacity-50",
                   )}
                 >
                   <ImagePlus className="size-5" />
-                  {uploading ? 'Uploading…' : 'Upload'}
+                  {uploading ? "Uploading…" : "Upload"}
                   <input
                     type="file"
                     accept="image/*"
@@ -261,17 +259,13 @@ export default function AdminCategoriesPage() {
             <div className="flex flex-wrap gap-2">
               <Button type="submit" disabled={submitting}>
                 {submitting
-                  ? 'Saving…'
+                  ? "Saving…"
                   : editingId
-                    ? 'Save changes'
-                    : 'Create category'}
+                    ? "Save changes"
+                    : "Create category"}
               </Button>
               {editingId ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={resetForm}
-                >
+                <Button type="button" variant="ghost" onClick={resetForm}>
                   Cancel
                 </Button>
               ) : null}
@@ -290,7 +284,7 @@ export default function AdminCategoriesPage() {
           ) : (
             <Card className="overflow-hidden p-0">
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[680px] text-sm">
+                <table className="w-full min-w-170 text-sm">
                   <thead className="border-b bg-muted/50 text-left">
                     <tr>
                       <th className="px-4 py-3 font-medium">Icon</th>
@@ -304,10 +298,7 @@ export default function AdminCategoriesPage() {
                   </thead>
                   <tbody>
                     {categories.map((category) => (
-                      <tr
-                        key={category.id}
-                        className="border-b last:border-0"
-                      >
+                      <tr key={category.id} className="border-b last:border-0">
                         <td className="px-4 py-3">
                           {category.image ? (
                             // eslint-disable-next-line @next/next/no-img-element
@@ -328,11 +319,9 @@ export default function AdminCategoriesPage() {
                             /{category.slug}
                           </p>
                         </td>
+                        <td className="px-4 py-3">{category.quantity ?? 0}</td>
                         <td className="px-4 py-3">
-                          {category.quantity ?? 0}
-                        </td>
-                        <td className="px-4 py-3">
-                          {category.isActive ? 'Yes' : 'No'}
+                          {category.isActive ? "Yes" : "No"}
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex justify-end gap-1">
@@ -351,7 +340,7 @@ export default function AdminCategoriesPage() {
                               disabled={pendingId === category.id}
                               onClick={() => void toggleActive(category)}
                             >
-                              {category.isActive ? 'Hide' : 'Show'}
+                              {category.isActive ? "Hide" : "Show"}
                             </Button>
                             <Button
                               size="sm"
@@ -374,5 +363,5 @@ export default function AdminCategoriesPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

@@ -476,6 +476,14 @@ export default function CheckoutPage() {
                 <dt className="text-muted-foreground">Subtotal</dt>
                 <dd>{formatPrice(cart.summary.subtotal)}</dd>
               </div>
+              {(cart.summary.discountTotal ?? 0) > 0 ? (
+                <div className="flex justify-between text-emerald-700">
+                  <dt>Weekly discount savings</dt>
+                  <dd>
+                    −{formatPrice(cart.summary.discountTotal ?? 0)}
+                  </dd>
+                </div>
+              ) : null}
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">Delivery</dt>
                 <dd>

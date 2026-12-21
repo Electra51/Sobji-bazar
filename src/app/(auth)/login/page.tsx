@@ -11,8 +11,9 @@ import PasswordInput from '@/components/auth/PasswordInput'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { ApiError } from '@/lib/api'
+import { ApiError, api } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
+import type { SellerApplication } from '@/types/api'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -22,7 +23,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
-  const [redirectTo, setRedirectTo] = useState('/account')
+  const [redirectTo, setRedirectTo] = useState<string | null>(null)
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
@@ -39,9 +40,31 @@ export default function LoginPage() {
     setSubmitting(true)
 
     try {
-      await login(email.trim(), password)
+      const loggedInUser = await login(email.trim(), password)
+      let destination =
+        redirectTo ??
+        (loggedInUser.role === 'ADMIN'
+          ? '/admin'
+          : loggedInUser.role === 'SELLER'
+            ? '/seller'
+            : '/account')
+
+      if (!redirectTo && loggedInUser.role === 'CUSTOMER') {
+        try {
+          const application = await api.get<SellerApplication | null>(
+            '/api/v1/seller/application',
+          )
+
+          if (application?.status === 'PENDING') {
+            destination = '/become-seller'
+          }
+        } catch {
+          // Keep the default account redirect if the check fails.
+        }
+      }
+
       toast.success('Welcome back!')
-      router.push(redirectTo)
+      router.push(destination)
     } catch (loginError) {
       setError(
         loginError instanceof ApiError
@@ -131,7 +154,7 @@ export default function LoginPage() {
         type="button"
         variant="outline"
         className="w-full"
-        onClick={() => googleLogin(redirectTo)}
+        onClick={() => googleLogin(redirectTo ?? '/account')}
       >
         <GoogleIcon className="size-4" />
         Continue with Google

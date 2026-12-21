@@ -1,0 +1,226 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
+
+interface HeroSlide {
+  image: string
+  alt: string
+  badge: string
+  title: string
+  subtitle: string
+  href: string
+  theme: 'light' | 'dark'
+}
+
+const slides: HeroSlide[] = [
+  {
+    image: '/images/6029674.jpg',
+    alt: 'Fresh organic fruits and vegetables',
+    badge: '100% Farm Fresh Food',
+    title: 'Fresh Organic',
+    subtitle: 'Food For All',
+    href: '/shop',
+    theme: 'light',
+  },
+  {
+    image: '/images/shop1.jpg',
+    alt: 'Fresh vegetables at the market',
+    badge: 'Farm Fresh Daily',
+    title: 'Farm Fresh',
+    subtitle: 'Handpicked Every Day',
+    href: '/shop',
+    theme: 'dark',
+  },
+  {
+    image: '/images/contact2.jpg',
+    alt: 'Fresh fruits and healthy food',
+    badge: '100% Organic & Fresh',
+    title: 'Healthy Living',
+    subtitle: 'Everything You Need',
+    href: '/shop',
+    theme: 'light',
+  },
+]
+
+export default function HeroCarousel({
+  lowestPrice,
+  scriptClassName,
+}: {
+  lowestPrice: number | null
+  scriptClassName: string
+}) {
+  const [index, setIndex] = useState(0)
+  const [paused, setPaused] = useState(false)
+
+  useEffect(() => {
+    if (paused) return
+
+    const timer = window.setInterval(() => {
+      setIndex((current) => (current + 1) % slides.length)
+    }, 6000)
+
+    return () => window.clearInterval(timer)
+  }, [paused])
+
+  const goTo = (nextIndex: number) => {
+    setIndex((nextIndex + slides.length) % slides.length)
+  }
+
+  const priceText = lowestPrice != null ? `৳${lowestPrice.toFixed(2)}` : null
+
+  return (
+    <div
+      className="relative h-[380px] overflow-hidden rounded-2xl sm:h-[440px]"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Featured grocery promotions"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      {slides.map((slide, slideIndex) => {
+        const active = slideIndex === index
+        const isDark = slide.theme === 'dark'
+        const Heading = slideIndex === 0 ? 'h1' : 'h2'
+
+        return (
+          <div
+            key={slide.title}
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${slideIndex + 1} of ${slides.length}`}
+            aria-hidden={!active}
+            className={cn(
+              'absolute inset-0 transition-opacity duration-700',
+              active ? 'z-10 opacity-100' : 'pointer-events-none opacity-0',
+              isDark ? 'bg-black' : 'bg-[#f7f6f1]',
+            )}
+          >
+            <Image
+              src={slide.image}
+              alt={slide.alt}
+              fill
+              priority={slideIndex === 0}
+              sizes="(min-width: 1280px) 60vw, 100vw"
+              className="object-cover object-center"
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background: isDark
+                  ? 'linear-gradient(to right, rgba(0,0,0,0.84) 0%, rgba(0,0,0,0.66) 45%, rgba(0,0,0,0.12) 100%)'
+                  : 'linear-gradient(to right, #f7f6f1 0%, rgba(247,246,241,0.94) 42%, rgba(247,246,241,0.55) 62%, rgba(247,246,241,0.05) 100%)',
+              }}
+            />
+
+            <div className="relative z-10 flex h-full w-full flex-col items-start justify-center p-6 sm:p-10 lg:p-12">
+              <span
+                className="inline-flex w-fit items-center bg-red-600 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-white sm:text-xs"
+                style={{
+                  clipPath:
+                    'polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%)',
+                }}
+              >
+                {slide.badge}
+              </span>
+
+              <Heading
+                className={cn(
+                  scriptClassName,
+                  'mt-4 text-5xl leading-[1.1] sm:text-6xl lg:text-7xl',
+                  isDark ? 'text-white' : 'text-foreground',
+                )}
+              >
+                {slide.title}
+              </Heading>
+
+              <p
+                className={cn(
+                  'mt-2 text-xl font-semibold sm:text-2xl',
+                  isDark ? 'text-lime-300' : 'text-primary',
+                )}
+              >
+                {slide.subtitle}
+              </p>
+
+              {priceText ? (
+                <div className="mt-5">
+                  <p
+                    className={cn(
+                      'text-xs font-medium uppercase tracking-wide',
+                      isDark ? 'text-white/70' : 'text-muted-foreground',
+                    )}
+                  >
+                    Starting from
+                  </p>
+                  <p
+                    className={cn(
+                      'mt-1 text-3xl font-bold sm:text-4xl',
+                      isDark ? 'text-white' : 'text-foreground',
+                    )}
+                  >
+                    {priceText}
+                  </p>
+                </div>
+              ) : null}
+
+              <div className="mt-6">
+                <Button
+                  asChild
+                  size="lg"
+                  className={cn(
+                    'rounded-full px-7',
+                    isDark && 'bg-white text-foreground hover:bg-white/90',
+                  )}
+                >
+                  <Link href={slide.href}>Shop Now</Link>
+                </Button>
+              </div>
+            </div>
+          </div>
+        )
+      })}
+
+      <div className="absolute right-4 bottom-4 z-20 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => goTo(index - 1)}
+          aria-label="Previous slide"
+          className="flex size-8 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur transition-colors hover:bg-black/60"
+        >
+          <ChevronLeft className="size-4" />
+        </button>
+
+        <div className="flex items-center gap-1.5 rounded-full bg-black/40 px-2.5 py-1.5 backdrop-blur">
+          {slides.map((slide, slideIndex) => (
+            <button
+              key={slide.title}
+              type="button"
+              onClick={() => goTo(slideIndex)}
+              aria-label={`Go to slide ${slideIndex + 1}`}
+              aria-current={slideIndex === index}
+              className={cn(
+                'h-1.5 rounded-full transition-all',
+                slideIndex === index ? 'w-5 bg-white' : 'w-1.5 bg-white/50',
+              )}
+            />
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => goTo(index + 1)}
+          aria-label="Next slide"
+          className="flex size-8 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur transition-colors hover:bg-black/60"
+        >
+          <ChevronRight className="size-4" />
+        </button>
+      </div>
+    </div>
+  )
+}

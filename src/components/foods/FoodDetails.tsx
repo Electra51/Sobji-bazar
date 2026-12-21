@@ -2,10 +2,11 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Minus, Plus, ShoppingCart } from 'lucide-react'
+import { BadgePercent, Minus, Plus, ShoppingCart } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { ApiError, formatPrice } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
@@ -30,8 +31,20 @@ export default function FoodDetails({ product }: { product: Product }) {
     product.variants.find((variant) => variant.id === variantId) ??
     defaultVariant
   const maxStock = selectedVariant?.stock ?? 0
-  const price = selectedVariant?.price ?? product.minPrice
+  const price =
+    selectedVariant?.effectivePrice ??
+    selectedVariant?.price ??
+    product.minPrice
+  const originalPrice =
+    selectedVariant?.originalPrice ??
+    selectedVariant?.price ??
+    product.originalMinPrice ??
+    null
   const mrp = selectedVariant?.mrp ?? null
+  const strikePrice =
+    product.weeklyDiscount != null
+      ? originalPrice
+      : (mrp ?? originalPrice)
   const canAddToCart = Boolean(selectedVariant) && maxStock > 0
 
   const addToCart = async () => {
@@ -57,8 +70,18 @@ export default function FoodDetails({ product }: { product: Product }) {
     }
   }
 
+  const infoSections = [
+    { title: 'Specifications', value: product.specifications },
+    { title: 'Benefits', value: product.benefits },
+    { title: 'Instructions', value: product.instructions },
+    { title: 'Details', value: product.details },
+  ].filter((section): section is { title: string; value: string } =>
+    Boolean(section.value),
+  )
+
   return (
-    <div className="flex flex-col gap-10 md:flex-row md:items-start">
+    <div className="space-y-10">
+      <div className="flex flex-col gap-10 md:flex-row md:items-start">
       <div className="flex-1 space-y-4">
         {selectedImage ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -113,13 +136,32 @@ export default function FoodDetails({ product }: { product: Product }) {
           <p className="max-w-[500px] leading-7">{product.description}</p>
         ) : null}
 
+        {product.weeklyDiscount ? (
+          <div className="inline-flex flex-wrap items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            <BadgePercent className="size-4 shrink-0" />
+            <span className="font-semibold">Weekly Discount</span>
+            <span className="rounded bg-red-600 px-1.5 py-0.5 text-[11px] font-bold text-white">
+              -{product.weeklyDiscount.discountPercent}%
+            </span>
+            <span className="text-xs text-red-600/80">
+              Ends{' '}
+              {new Date(product.weeklyDiscount.endAt).toLocaleString('en-GB', {
+                day: '2-digit',
+                month: 'short',
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
+            </span>
+          </div>
+        ) : null}
+
         <div className="flex items-end gap-3">
           <p className="text-3xl font-semibold">
             {price != null ? formatPrice(price) : 'Price unavailable'}
           </p>
-          {mrp && price != null && mrp > price ? (
+          {strikePrice != null && price != null && strikePrice > price ? (
             <p className="text-lg text-muted-foreground line-through">
-              {formatPrice(mrp)}
+              {formatPrice(strikePrice)}
             </p>
           ) : null}
         </div>
@@ -205,6 +247,20 @@ export default function FoodDetails({ product }: { product: Product }) {
           {adding ? 'Adding…' : 'Add To Cart'}
         </Button>
       </div>
+      </div>
+
+      {infoSections.length > 0 ? (
+        <div className="grid gap-4 md:grid-cols-2">
+          {infoSections.map((section) => (
+            <Card key={section.title} className="p-5">
+              <h2 className="font-semibold">{section.title}</h2>
+              <p className="mt-2 whitespace-pre-line text-sm leading-7 text-muted-foreground">
+                {section.value}
+              </p>
+            </Card>
+          ))}
+        </div>
+      ) : null}
     </div>
   )
 }

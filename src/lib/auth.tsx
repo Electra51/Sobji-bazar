@@ -55,9 +55,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       password,
     })
 
-    setUser(result.user)
+    let loggedInUser = result.user
 
-    return result.user
+    try {
+      loggedInUser = await api.get<AuthUser>('/api/v1/auth/me')
+    } catch {
+      // Fall back to the login response if /auth/me is unavailable.
+    }
+
+    setUser(loggedInUser)
+
+    return loggedInUser
   }, [])
 
   const register = useCallback(

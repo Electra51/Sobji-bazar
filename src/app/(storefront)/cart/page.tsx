@@ -182,9 +182,27 @@ export default function CartPage() {
                       >
                         {item.product.name}
                       </Link>
-                      <p className="text-sm text-muted-foreground">
-                        {item.variant.label ?? item.variant.unit} ·{' '}
-                        {formatPrice(item.unitPrice)}
+                      <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+                        <span>
+                          {item.variant.label ?? item.variant.unit}
+                        </span>
+                        <span>·</span>
+                        {(item.discountAmount ?? 0) > 0 &&
+                        item.originalUnitPrice != null ? (
+                          <>
+                            <span className="line-through">
+                              {formatPrice(item.originalUnitPrice)}
+                            </span>
+                            <span className="font-medium text-red-600">
+                              {formatPrice(item.unitPrice)}
+                            </span>
+                            <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+                              Weekly Discount
+                            </span>
+                          </>
+                        ) : (
+                          <span>{formatPrice(item.unitPrice)}</span>
+                        )}
                       </p>
 
                       {unavailable ? (
@@ -267,6 +285,14 @@ export default function CartPage() {
                 <dt className="text-muted-foreground">Subtotal</dt>
                 <dd>{formatPrice(cart.summary.subtotal)}</dd>
               </div>
+              {(cart.summary.discountTotal ?? 0) > 0 ? (
+                <div className="flex justify-between text-emerald-700">
+                  <dt>Weekly discount savings</dt>
+                  <dd>
+                    −{formatPrice(cart.summary.discountTotal ?? 0)}
+                  </dd>
+                </div>
+              ) : null}
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">Delivery</dt>
                 <dd>
