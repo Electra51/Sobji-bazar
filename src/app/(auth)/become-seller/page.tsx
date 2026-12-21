@@ -1,33 +1,240 @@
 'use client'
 
-import Image from 'next/image'
+import { type ReactNode, useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { type FormEvent, useCallback, useEffect, useState } from 'react'
+import {
+  Check,
+  CheckCircle2,
+  Clock,
+  RefreshCw,
+  ShieldCheck,
+  Store,
+} from 'lucide-react'
 import toast from 'react-hot-toast'
 
-import PasswordInput from '@/components/auth/PasswordInput'
+import BecomeSellerLanding from '@/components/seller-onboarding/BecomeSellerLanding'
+import SellerOnboardingWizard from '@/components/seller-onboarding/SellerOnboardingWizard'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { ApiError, api } from '@/lib/api'
+import { api } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
+import { cn } from '@/lib/utils'
 import type { SellerApplication } from '@/types/api'
-
-const emptyForm = {
-  storeName: '',
-  description: '',
-  contactNumber: '',
-  address: '',
-  registrationNumber: '',
-  nidNumber: '',
-}
 
 const statusStyles: Record<SellerApplication['status'], string> = {
   PENDING: 'bg-amber-100 text-amber-800',
-  APPROVED: 'bg-primary/10 text-primary',
-  REJECTED: 'bg-destructive/10 text-destructive',
+  APPROVED: 'bg-emerald-100 text-emerald-700',
+  REJECTED: 'bg-red-100 text-red-700',
+}
+
+function PendingApplicationView({
+  application,
+  onRefresh,
+  refreshing,
+}: {
+  application: SellerApplication
+  onRefresh: () => void
+  refreshing: boolean
+}) {
+  const timeline = [
+    {
+      title: 'Account created',
+      description: 'Your seller account has been created.',
+      state: 'done' as const,
+    },
+    {
+      title: 'Email verified',
+      description: 'Your email address is verified with OTP.',
+      state: 'done' as const,
+    },
+    {
+      title: 'Store information added',
+      description: 'Store name, category and details saved.',
+      state: 'done' as const,
+    },
+    {
+      title: 'Contact & business details added',
+      description: 'Phone, address, trade license and NID submitted.',
+      state: 'done' as const,
+    },
+    {
+      title: 'Application submitted',
+      description: `Submitted on ${new Date(application.createdAt).toLocaleDateString()}.`,
+      state: 'done' as const,
+    },
+    {
+      title: 'Admin verification',
+      description:
+        'Our admin team is reviewing your application. This usually takes 1–2 business days.',
+      state: 'active' as const,
+    },
+    {
+      title: 'Final decision',
+      description:
+        'You will receive an in-app notification and email once your application is approved or rejected.',
+      state: 'upcoming' as const,
+    },
+  ]
+
+  return (
+    <section className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+      <Link href="/" className="text-sm font-semibold text-primary">
+        Sobji Bazar
+      </Link>
+
+      <Card className="mt-6 p-5 sm:p-7">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+              <Clock className="size-5" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight">
+                Application submitted
+              </h1>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Your seller application is now waiting for admin verification.
+              </p>
+            </div>
+          </div>
+          <span
+            className={cn(
+              'rounded-full px-2.5 py-0.5 text-xs font-medium',
+              statusStyles[application.status],
+            )}
+          >
+            {application.status}
+          </span>
+        </div>
+
+        <div className="mt-6 rounded-xl border bg-muted/30 p-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-white">
+              {application.logo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={application.logo}
+                  alt={`${application.storeName} logo`}
+                  className="h-full w-full object-contain p-1"
+                />
+              ) : (
+                <Store className="size-5 text-muted-foreground" />
+              )}
+            </div>
+            <div className="min-w-0">
+              <p className="font-semibold">{application.storeName}</p>
+              <p className="text-sm text-muted-foreground">
+                {application.storeCategory?.name ?? 'Store category not set'}
+              </p>
+            </div>
+          </div>
+
+          <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="text-xs text-muted-foreground">Phone</dt>
+              <dd className="font-medium">{application.contactNumber}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted-foreground">Trade license</dt>
+              <dd className="font-medium">
+                {application.registrationNumber || '—'}
+              </dd>
+            </div>
+            <div className="sm:col-span-2">
+              <dt className="text-xs text-muted-foreground">Address</dt>
+              <dd className="font-medium">{application.address}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted-foreground">NID</dt>
+              <dd className="font-medium">{application.nidNumber || '—'}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted-foreground">Submitted</dt>
+              <dd className="font-medium">
+                {new Date(application.createdAt).toLocaleString('en-GB', {
+                  day: '2-digit',
+                  month: 'short',
+                  year: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <h2 className="mt-7 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+          Application progress
+        </h2>
+        <ol className="mt-4 space-y-0">
+          {timeline.map((item, index) => (
+            <li key={item.title} className="flex gap-3">
+              <div className="flex flex-col items-center">
+                <span
+                  className={cn(
+                    'flex size-7 shrink-0 items-center justify-center rounded-full',
+                    item.state === 'done'
+                      ? 'bg-primary text-primary-foreground'
+                      : item.state === 'active'
+                        ? 'bg-amber-100 text-amber-700'
+                        : 'bg-muted text-muted-foreground',
+                  )}
+                >
+                  {item.state === 'done' ? (
+                    <Check className="size-4" />
+                  ) : item.state === 'active' ? (
+                    <Clock className="size-4" />
+                  ) : (
+                    <ShieldCheck className="size-4" />
+                  )}
+                </span>
+                {index < timeline.length - 1 ? (
+                  <span
+                    className={cn(
+                      'my-1 h-full w-px flex-1',
+                      item.state === 'done' ? 'bg-primary/40' : 'bg-border',
+                    )}
+                  />
+                ) : null}
+              </div>
+              <div className="pb-5">
+                <p
+                  className={cn(
+                    'text-sm font-medium',
+                    item.state === 'upcoming'
+                      ? 'text-muted-foreground'
+                      : 'text-foreground',
+                  )}
+                >
+                  {item.title}
+                </p>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                  {item.description}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={refreshing}
+            onClick={onRefresh}
+          >
+            <RefreshCw
+              className={cn('size-4', refreshing && 'animate-spin')}
+            />
+            {refreshing ? 'Checking status…' : 'Refresh status'}
+          </Button>
+          <Button asChild variant="ghost">
+            <Link href="/">Back to home</Link>
+          </Button>
+        </div>
+      </Card>
+    </section>
+  )
 }
 
 export default function BecomeSellerPage() {
@@ -35,19 +242,8 @@ export default function BecomeSellerPage() {
 
   const [application, setApplication] = useState<SellerApplication | null>(null)
   const [loadingApplication, setLoadingApplication] = useState(false)
-  const [form, setForm] = useState(emptyForm)
-  const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  // Guest application creates a customer account with these credentials.
-  const [accountName, setAccountName] = useState('')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
-  const [guestSubmitted, setGuestSubmitted] = useState<{
-    email: string
-    application: SellerApplication
-  } | null>(null)
+  const [view, setView] = useState<'landing' | 'wizard'>('landing')
+  const [refreshing, setRefreshing] = useState(false)
 
   const loadApplication = useCallback(async () => {
     setLoadingApplication(true)
@@ -69,442 +265,145 @@ export default function BecomeSellerPage() {
   }, [refresh])
 
   useEffect(() => {
+    if (loading) return
+
     if (user && user.role === 'CUSTOMER' && !user.seller) {
       void loadApplication()
+    } else {
+      setApplication(null)
     }
-  }, [user, loadApplication])
+  }, [loading, user, loadApplication])
 
-  const updateField = (field: keyof typeof emptyForm, value: string) => {
-    setForm((current) => ({ ...current, [field]: value }))
-  }
-
-  const storePayload = () => ({
-    storeName: form.storeName.trim(),
-    description: form.description.trim() || undefined,
-    contactNumber: form.contactNumber.trim(),
-    address: form.address.trim(),
-    registrationNumber: form.registrationNumber.trim() || undefined,
-    nidNumber: form.nidNumber.trim() || undefined,
-  })
-
-  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    setError(null)
-    setSubmitting(true)
+  const checkStatus = async () => {
+    setRefreshing(true)
 
     try {
-      if (!user) {
-        const trimmedName = accountName.trim()
-        const trimmedEmail = email.trim()
-
-        if (trimmedName.length < 2) {
-          setError('Please enter your full name.')
-          return
-        }
-
-        if (!trimmedEmail) {
-          setError('Please enter your email address.')
-          return
-        }
-
-        if (password.length < 8) {
-          setError('Password must be at least 8 characters long.')
-          return
-        }
-
-        if (password !== confirmPassword) {
-          setError('Passwords do not match.')
-          return
-        }
-
-        const result = await api.post<{
-          application: SellerApplication
-          account: { id: string; name: string; email: string }
-        }>('/api/v1/seller/apply-guest', {
-          name: trimmedName,
-          email: trimmedEmail,
-          password,
-          ...storePayload(),
-        })
-
-        setGuestSubmitted({
-          email: result.account.email,
-          application: result.application,
-        })
-        toast.success(
-          'Application submitted! We will email you after admin approval.',
-        )
-        return
-      }
-
-      const result = await api.post<SellerApplication>(
-        '/api/v1/seller/apply',
-        storePayload(),
-      )
-
-      setApplication(result)
-      toast.success('Application submitted. We will review it shortly.')
-    } catch (submitError) {
-      setError(
-        submitError instanceof ApiError
-          ? submitError.message
-          : 'Could not submit your application. Please try again.',
-      )
+      await refresh()
+      await loadApplication()
+      toast.success('Status refreshed')
     } finally {
-      setSubmitting(false)
+      setRefreshing(false)
     }
   }
 
-  const renderStatus = (current: SellerApplication) => (
-    <>
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Seller application</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Submitted {new Date(current.createdAt).toLocaleDateString()}
+  let content: ReactNode
+
+  if (loading) {
+    content = (
+      <section className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="h-96 animate-pulse rounded-xl bg-muted" />
+      </section>
+    )
+  } else if (user?.role === 'ADMIN') {
+    content = (
+      <section className="mx-auto w-full max-w-xl px-4 py-12 sm:px-6 lg:px-8">
+        <Card className="p-6">
+          <h1 className="text-2xl font-semibold">Admin account</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Admin accounts cannot apply to become sellers.
           </p>
-        </div>
-        <span
-          className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${statusStyles[current.status]}`}
-        >
-          {current.status}
-        </span>
-      </div>
-
-      <div className="mt-5 space-y-2 text-sm">
-        <p>
-          <span className="font-medium">Store:</span> {current.storeName}
-        </p>
-        <p>
-          <span className="font-medium">Contact:</span> {current.contactNumber}
-        </p>
-        <p>
-          <span className="font-medium">Address:</span> {current.address}
-        </p>
-      </div>
-
-      <p className="mt-5 text-sm text-muted-foreground">
-        {current.status === 'PENDING'
-          ? 'Our team is reviewing your application.'
-          : 'Your store is approved. If the seller dashboard is not visible yet, refresh the page.'}
-      </p>
-
-      {current.adminNote ? (
-        <p className="mt-2 text-sm text-destructive">{current.adminNote}</p>
-      ) : null}
-    </>
-  )
-
-  const renderGuestSuccess = (submitted: {
-    email: string
-    application: SellerApplication
-  }) => (
-    <Card className="p-6">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Application submitted</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {submitted.application.storeName}
+          <Button asChild className="mt-5">
+            <Link href="/admin">Go to admin dashboard</Link>
+          </Button>
+        </Card>
+      </section>
+    )
+  } else if (user && (user.role === 'SELLER' || user.seller)) {
+    content = (
+      <section className="mx-auto w-full max-w-xl px-4 py-12 sm:px-6 lg:px-8">
+        <Card className="p-6">
+          <div className="flex size-11 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+            <CheckCircle2 className="size-5" />
+          </div>
+          <h1 className="mt-4 text-2xl font-semibold">
+            You are already a seller
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Store: {user.seller?.name ?? 'Your store'} — manage products,
+            orders and your store from the seller dashboard.
           </p>
-        </div>
-        <span
-          className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${statusStyles[submitted.application.status]}`}
-        >
-          {submitted.application.status}
-        </span>
-      </div>
-
-      <p className="mt-4 text-sm text-muted-foreground">
-        Your application has been sent to the admin for review. Once approved,
-        we will email a verification OTP to{' '}
-        <span className="font-medium text-foreground">{submitted.email}</span>.
-        Enter that OTP on the Verify email page, then sign in to access your
-        seller dashboard.
-      </p>
-
-      <div className="mt-5 flex flex-wrap gap-2">
-        <Button asChild variant="outline">
-          <Link href="/login?redirect=/become-seller">Sign in</Link>
-        </Button>
-        <Button asChild variant="ghost">
-          <Link href="/">Back to home</Link>
-        </Button>
-      </div>
-    </Card>
-  )
-
-  const renderForm = (guest: boolean) => (
-    <Card className="p-6">
-      <h1 className="text-2xl font-semibold">Become a seller</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        {guest
-          ? 'Fill in your details to request a seller account. Submitting will create your customer account with this email.'
-          : 'Tell us about your store. Our team reviews applications before going live.'}
-      </p>
-
-      <form className="mt-6 space-y-4" onSubmit={onSubmit}>
-        {guest ? (
-          <div className="space-y-4 rounded-lg border p-4">
-            <h2 className="text-sm font-semibold">Your account</h2>
-
-            <div className="space-y-2">
-              <Label htmlFor="accountName">Full name</Label>
-              <Input
-                id="accountName"
-                required
-                autoComplete="name"
-                value={accountName}
-                onChange={(event) => setAccountName(event.target.value)}
-                placeholder="Your name"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="accountEmail">Email</Label>
-              <Input
-                id="accountEmail"
-                type="email"
-                required
-                autoComplete="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="you@example.com"
-              />
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="accountPassword">Password</Label>
-                <PasswordInput
-                  id="accountPassword"
-                  autoComplete="new-password"
-                  required
-                  minLength={8}
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  placeholder="At least 8 characters"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="accountConfirmPassword">
-                  Confirm password
-                </Label>
-                <PasswordInput
-                  id="accountConfirmPassword"
-                  autoComplete="new-password"
-                  required
-                  value={confirmPassword}
-                  onChange={(event) =>
-                    setConfirmPassword(event.target.value)
-                  }
-                  placeholder="Repeat your password"
-                />
-              </div>
-            </div>
-
-            <p className="text-xs text-muted-foreground">
-              You will verify this email with an OTP after submitting.
-            </p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Button asChild>
+              <Link href="/seller">Go to seller dashboard</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/">Back to home</Link>
+            </Button>
           </div>
-        ) : null}
-
-        {guest ? <h2 className="text-sm font-semibold">Store details</h2> : null}
-
-        <div className="space-y-2">
-          <Label htmlFor="storeName">Store name</Label>
-          <Input
-            id="storeName"
-            required
-            value={form.storeName}
-            onChange={(event) =>
-              updateField('storeName', event.target.value)
-            }
-            placeholder="Fresh Bazar"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="description">Description</Label>
-          <Textarea
-            id="description"
-            rows={3}
-            value={form.description}
-            onChange={(event) =>
-              updateField('description', event.target.value)
-            }
-            placeholder="What do you sell?"
-          />
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor="contactNumber">Contact number</Label>
-            <Input
-              id="contactNumber"
-              required
-              value={form.contactNumber}
-              onChange={(event) =>
-                updateField('contactNumber', event.target.value)
-              }
-              placeholder="01712345678"
-            />
+        </Card>
+      </section>
+    )
+  } else if (view === 'wizard') {
+    content = (
+      <SellerOnboardingWizard
+        user={user}
+        previousApplication={
+          application?.status === 'REJECTED' ? application : null
+        }
+        onSubmitted={(submitted) => {
+          setApplication(submitted)
+          setView('landing')
+          void refresh()
+          toast.success(
+            'Application submitted. Waiting for admin verification.',
+          )
+        }}
+        onCancel={() => setView('landing')}
+      />
+    )
+  } else if (loadingApplication) {
+    content = (
+      <section className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="h-96 animate-pulse rounded-xl bg-muted" />
+      </section>
+    )
+  } else if (application?.status === 'PENDING') {
+    content = (
+      <PendingApplicationView
+        application={application}
+        onRefresh={() => void checkStatus()}
+        refreshing={refreshing}
+      />
+    )
+  } else if (application?.status === 'APPROVED') {
+    content = (
+      <section className="mx-auto w-full max-w-xl px-4 py-12 sm:px-6 lg:px-8">
+        <Card className="p-6">
+          <div className="flex size-11 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+            <CheckCircle2 className="size-5" />
           </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="registrationNumber">Trade license (optional)</Label>
-            <Input
-              id="registrationNumber"
-              value={form.registrationNumber}
-              onChange={(event) =>
-                updateField('registrationNumber', event.target.value)
-              }
-              placeholder="TRAD-123"
-            />
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="address">Store address</Label>
-          <Textarea
-            id="address"
-            rows={2}
-            required
-            value={form.address}
-            onChange={(event) => updateField('address', event.target.value)}
-            placeholder="Area, city"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="nidNumber">NID number (optional)</Label>
-          <Input
-            id="nidNumber"
-            value={form.nidNumber}
-            onChange={(event) => updateField('nidNumber', event.target.value)}
-            placeholder="1990123456789"
-          />
-        </div>
-
-        {error ? (
-          <p className="text-sm text-destructive" role="alert">
-            {error}
+          <h1 className="mt-4 text-2xl font-semibold">
+            Your store is approved
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Sign in to the seller dashboard to start adding your products.
           </p>
-        ) : null}
-
-        <Button type="submit" disabled={submitting}>
-          {submitting
-            ? 'Submitting…'
-            : guest
-              ? 'Create account & submit application'
-              : 'Submit application'}
-        </Button>
-      </form>
-
-      {guest ? (
-        <p className="mt-4 text-sm text-muted-foreground">
-          Already have an account?{' '}
-          <Link
-            href="/login?redirect=/become-seller"
-            className="font-medium text-primary"
-          >
-            Sign in
-          </Link>
-        </p>
-      ) : null}
-    </Card>
-  )
-
-  return (
-    <section className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
-        <div className="relative hidden min-h-[480px] overflow-hidden rounded-2xl lg:block">
-          <Image
-            src="/images/shop.jpg"
-            alt="Market stall with fresh fruit and vegetables"
-            fill
-            priority
-            sizes="(min-width: 1024px) 40vw, 100vw"
-            className="object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
-          <div className="absolute bottom-8 left-8 max-w-xs text-white">
-            <p className="text-2xl font-semibold">Sell on Sobji Bazar</p>
-            <p className="mt-2 text-sm text-white/80">
-              Reach customers across the city, manage orders and grow your
-              store.
-            </p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Button asChild>
+              <Link href="/seller">Go to seller dashboard</Link>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => void refresh()}
+            >
+              Refresh account
+            </Button>
           </div>
-        </div>
+        </Card>
+      </section>
+    )
+  } else {
+    content = (
+      <BecomeSellerLanding
+        user={user}
+        rejectedApplication={
+          application?.status === 'REJECTED' ? application : null
+        }
+        onStart={() => setView('wizard')}
+      />
+    )
+  }
 
-        <div className="space-y-6">
-          <Link
-            href="/"
-            className="inline-block text-sm font-semibold text-primary"
-          >
-            Sobji Bazar
-          </Link>
-
-          {loading ? (
-            <div className="h-72 animate-pulse rounded-xl bg-muted" />
-          ) : guestSubmitted ? (
-            renderGuestSuccess(guestSubmitted)
-          ) : !user ? (
-            renderForm(true)
-          ) : user.role === 'ADMIN' ? (
-            <Card className="p-6">
-              <h1 className="text-2xl font-semibold">Admin account</h1>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Admin accounts cannot apply to become sellers.
-              </p>
-            </Card>
-          ) : user.seller || user.role === 'SELLER' ? (
-            <Card className="p-6">
-              <h1 className="text-2xl font-semibold">
-                You are already a seller
-              </h1>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Store: {user.seller?.name ?? 'Your store'}
-              </p>
-              <Button asChild className="mt-5">
-                <Link href="/account">Go to account</Link>
-              </Button>
-            </Card>
-          ) : loadingApplication ? (
-            <div className="h-72 animate-pulse rounded-xl bg-muted" />
-          ) : application && application.status !== 'REJECTED' ? (
-            <Card className="p-6">{renderStatus(application)}</Card>
-          ) : (
-            <>
-              {application?.status === 'REJECTED' ? (
-                <Card className="border-destructive/30 p-6">
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <h2 className="text-lg font-semibold">
-                        Application rejected
-                      </h2>
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        You can update your details and apply again.
-                      </p>
-                    </div>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${statusStyles[application.status]}`}
-                    >
-                      {application.status}
-                    </span>
-                  </div>
-                  {application.adminNote ? (
-                    <p className="mt-3 text-sm text-destructive">
-                      {application.adminNote}
-                    </p>
-                  ) : null}
-                </Card>
-              ) : null}
-              {renderForm(false)}
-            </>
-          )}
-        </div>
-      </div>
-    </section>
-  )
+  return <>{content}</>
 }

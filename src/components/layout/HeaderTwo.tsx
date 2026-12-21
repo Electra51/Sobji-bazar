@@ -4,6 +4,7 @@ import { BadgePercent, EllipsisVertical, PhoneCall } from 'lucide-react'
 import Link from 'next/link'
 
 import { Button } from '@/components/ui/button'
+import { useAuth } from '@/lib/auth'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,6 +20,8 @@ const navLinks = [
 ]
 
 export default function HeaderTwo() {
+  const { user } = useAuth()
+
   return (
     <div className="sticky top-0 z-40 bg-primary text-primary-foreground shadow-sm">
       <div className="mx-auto flex w-full max-w-360 items-center gap-2 px-4 py-2 sm:gap-3 sm:px-6 lg:px-8">
@@ -69,12 +72,16 @@ export default function HeaderTwo() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuItem asChild>
-                  <Link href="/become-seller" className="w-full">
-                    Become a Seller
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
+                {!user ? (
+                  <>
+                    <DropdownMenuItem asChild>
+                      <Link href="/become-seller" className="w-full">
+                        Become a Seller
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                  </>
+                ) : null}
                 <DropdownMenuItem asChild>
                   <Link
                     href="/weekly-discount"

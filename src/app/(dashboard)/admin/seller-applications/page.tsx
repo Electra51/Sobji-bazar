@@ -134,16 +134,44 @@ export default function AdminSellerApplicationsPage() {
             {data.items.map((application) => (
               <Card key={application.id} className="p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <p className="font-semibold">
-                      {application.storeName}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {application.user?.name} · {application.user?.email}
-                    </p>
+                  <div className="flex items-start gap-3">
+                    <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted">
+                      {application.logo ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={application.logo}
+                          alt={`${application.storeName} logo`}
+                          className="h-full w-full object-contain p-1"
+                        />
+                      ) : (
+                        <span className="text-[10px] text-muted-foreground">
+                          No logo
+                        </span>
+                      )}
+                    </div>
+                    <div>
+                      <p className="font-semibold">
+                        {application.storeName}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {application.user?.name} · {application.user?.email}
+                        {application.user?.emailVerified ? ' · Email verified' : ''}
+                      </p>
+                      {application.storeCategory ? (
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          Store category: {application.storeCategory.name}
+                        </p>
+                      ) : null}
+                    </div>
                   </div>
                   <StatusBadge status={application.status} />
                 </div>
+
+                {application.description ? (
+                  <p className="mt-3 text-sm text-muted-foreground">
+                    {application.description}
+                  </p>
+                ) : null}
 
                 <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
                   <p>
@@ -154,14 +182,16 @@ export default function AdminSellerApplicationsPage() {
                     <span className="text-muted-foreground">Address:</span>{' '}
                     {application.address}
                   </p>
-                  {application.registrationNumber ? (
-                    <p>
-                      <span className="text-muted-foreground">
-                        Trade license:
-                      </span>{' '}
-                      {application.registrationNumber}
-                    </p>
-                  ) : null}
+                  <p>
+                    <span className="text-muted-foreground">
+                      Trade license:
+                    </span>{' '}
+                    {application.registrationNumber || '—'}
+                  </p>
+                  <p>
+                    <span className="text-muted-foreground">NID:</span>{' '}
+                    {application.nidNumber || '—'}
+                  </p>
                   <p>
                     <span className="text-muted-foreground">Submitted:</span>{' '}
                     {new Date(application.createdAt).toLocaleDateString()}

@@ -17,12 +17,14 @@ export default function AuthButtons() {
     )
   }
 
-  const canBecomeSeller =
-    !user || (user.role === 'CUSTOMER' && !user.seller)
+  const hasPendingApplication =
+    user?.role === 'CUSTOMER' &&
+    user.sellerApplications?.[0]?.status === 'PENDING'
+  const accountHref = hasPendingApplication ? '/become-seller' : '/account'
 
   return (
     <div className="flex items-center gap-1.5 sm:gap-2">
-      {canBecomeSeller ? (
+      {!user ? (
         <Button
           asChild
           variant="outline"
@@ -35,7 +37,9 @@ export default function AuthButtons() {
 
       {user ? (
         <Button asChild size="sm" variant="outline">
-          <Link href="/account">Hi, {user.name.split(' ')[0] || 'there'}</Link>
+          <Link href={accountHref}>
+            Hi, {user.name.split(' ')[0] || 'there'}
+          </Link>
         </Button>
       ) : (
         <Button asChild size="sm">

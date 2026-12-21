@@ -11,8 +11,9 @@ import PasswordInput from '@/components/auth/PasswordInput'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { ApiError } from '@/lib/api'
+import { ApiError, api } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
+import type { SellerApplication } from '@/types/api'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -40,13 +41,27 @@ export default function LoginPage() {
 
     try {
       const loggedInUser = await login(email.trim(), password)
-      const destination =
+      let destination =
         redirectTo ??
         (loggedInUser.role === 'ADMIN'
           ? '/admin'
           : loggedInUser.role === 'SELLER'
             ? '/seller'
             : '/account')
+
+      if (!redirectTo && loggedInUser.role === 'CUSTOMER') {
+        try {
+          const application = await api.get<SellerApplication | null>(
+            '/api/v1/seller/application',
+          )
+
+          if (application?.status === 'PENDING') {
+            destination = '/become-seller'
+          }
+        } catch {
+          // Keep the default account redirect if the check fails.
+        }
+      }
 
       toast.success('Welcome back!')
       router.push(destination)

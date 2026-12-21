@@ -1,5 +1,5 @@
-import CategorySection from "@/components/home/CategorySection";
 import BestSellingFeaturedSection from "@/components/home/BestSellingFeaturedSection";
+import CategorySection from "@/components/home/CategorySection";
 import CleaningEssentialsSection from "@/components/home/CleaningEssentialsSection";
 import DailyNecessitiesSection from "@/components/home/DailyNecessitiesSection";
 import DealOfWeekSection from "@/components/home/DealOfWeekSection";
@@ -17,9 +17,10 @@ export default function HomePage() {
     <div className="space-y-16">
       <Hero />
       <CategorySection />
+      <ThirdSection />
       <RecommendedSection />
       <SecondSection />
-      <ThirdSection />
+
       <DailyNecessitiesSection />
       <FreshVegetablesSection />
 

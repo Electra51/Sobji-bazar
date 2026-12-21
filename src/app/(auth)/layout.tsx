@@ -4,8 +4,8 @@ export default function AuthGroupLayout({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/20">
-      <div className="w-full">{children}</div>
+    <div className="flex min-h-screen bg-muted/20">
+      <div className="my-auto w-full">{children}</div>
     </div>
   )
 }

@@ -172,6 +172,10 @@ export interface AuthUser {
   createdAt?: string
   customer?: AuthCustomer | null
   seller?: AuthSeller | null
+  sellerApplications?: Array<{
+    id: string
+    status: 'PENDING' | 'APPROVED' | 'REJECTED'
+  }>
 }
 
 export interface AuthResult {
@@ -188,6 +192,13 @@ export interface SellerApplication {
   id: string
   storeName: string
   description?: string | null
+  logo?: string | null
+  storeCategoryId?: string | null
+  storeCategory?: {
+    id: string
+    name: string
+    slug: string
+  } | null
   contactNumber: string
   address: string
   registrationNumber?: string | null
