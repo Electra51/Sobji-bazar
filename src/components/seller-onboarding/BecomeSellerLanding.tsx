@@ -85,7 +85,7 @@ const onboardingSteps = [
   {
     icon: Store,
     title: 'Store information',
-    description: 'Add your store name, description, logo and store category.',
+    description: 'Add your store name, description and logo.',
   },
   {
     icon: ClipboardCheck,
@@ -118,7 +118,7 @@ const faqs = [
   {
     question: 'What documents do I need for the application?',
     answer:
-      'You will need your store name, a short description, an optional store logo, a store category, your phone number, store address, trade license number and NID number.',
+      'You will need your store name, a short description, an optional store logo, your phone number, store address, trade license number and NID number.',
   },
   {
     question: 'How long does admin verification take?',

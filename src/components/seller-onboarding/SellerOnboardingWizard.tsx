@@ -29,7 +29,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { ApiError, api, uploadFile } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { cn } from '@/lib/utils'
-import type { AuthUser, Category, SellerApplication } from '@/types/api'
+import type { AuthUser, SellerApplication } from '@/types/api'
 
 interface SellerOnboardingWizardProps {
   user: AuthUser | null
@@ -41,7 +41,7 @@ interface SellerOnboardingWizardProps {
 const wizardSteps = [
   { number: 1, title: 'Account', description: 'Basic account details' },
   { number: 2, title: 'Verify email', description: 'Email OTP verification' },
-  { number: 3, title: 'Store info', description: 'Store name, logo & category' },
+  { number: 3, title: 'Store info', description: 'Store name, description & logo' },
   {
     number: 4,
     title: 'Contact & business',
@@ -84,11 +84,6 @@ export default function SellerOnboardingWizard({
     previousApplication?.description ?? '',
   )
   const [logo, setLogo] = useState(previousApplication?.logo ?? '')
-  const [storeCategoryId, setStoreCategoryId] = useState(
-    previousApplication?.storeCategoryId ?? '',
-  )
-  const [categories, setCategories] = useState<Category[]>([])
-  const [loadingCategories, setLoadingCategories] = useState(true)
   const [uploadingLogo, setUploadingLogo] = useState(false)
   const logoInputRef = useRef<HTMLInputElement>(null)
 
@@ -107,26 +102,6 @@ export default function SellerOnboardingWizard({
   // Step 5 — terms & submit
   const [agreedToTerms, setAgreedToTerms] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-
-  useEffect(() => {
-    let active = true
-
-    api
-      .get<Category[]>('/api/v1/category')
-      .then((data) => {
-        if (active) setCategories(data)
-      })
-      .catch(() => {
-        if (active) setError('Could not load store categories.')
-      })
-      .finally(() => {
-        if (active) setLoadingCategories(false)
-      })
-
-    return () => {
-      active = false
-    }
-  }, [])
 
   useEffect(() => {
     if (resendCooldown <= 0) return
@@ -297,11 +272,6 @@ export default function SellerOnboardingWizard({
       return
     }
 
-    if (!storeCategoryId) {
-      setError('Please choose a store category.')
-      return
-    }
-
     goToStep(4)
   }
 
@@ -349,7 +319,6 @@ export default function SellerOnboardingWizard({
           storeName: storeName.trim(),
           description: description.trim() || undefined,
           ...(logo ? { logo } : {}),
-          storeCategoryId,
           contactNumber: contactNumber.trim(),
           address: address.trim(),
           registrationNumber: registrationNumber.trim(),
@@ -368,9 +337,6 @@ export default function SellerOnboardingWizard({
     }
   }
 
-  const selectedCategory = categories.find(
-    (category) => category.id === storeCategoryId,
-  )
   const displayName = user?.name ?? fullName.trim()
   const displayEmail = user?.email ?? email.trim()
 
@@ -636,33 +602,7 @@ export default function SellerOnboardingWizard({
               />
             </div>
 
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="store-category">Store category</Label>
-                <select
-                  id="store-category"
-                  value={storeCategoryId}
-                  onChange={(event) => setStoreCategoryId(event.target.value)}
-                  disabled={loadingCategories}
-                  required
-                  className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50"
-                >
-                  <option value="">
-                    {loadingCategories
-                      ? 'Loading categories…'
-                      : 'Select a store category'}
-                  </option>
-                  {categories.map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.name}
-                    </option>
-                  ))}
-                </select>
-                <p className="text-xs text-muted-foreground">
-                  Choose the category that best describes your main products.
-                </p>
-              </div>
-
+            <div>
               <div className="space-y-2">
                 <Label>
                   Store logo{' '}
@@ -899,14 +839,6 @@ export default function SellerOnboardingWizard({
                   <div>
                     <dt className="text-xs text-muted-foreground">Store name</dt>
                     <dd className="font-medium">{storeName.trim()}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs text-muted-foreground">
-                      Store category
-                    </dt>
-                    <dd className="font-medium">
-                      {selectedCategory?.name ?? '—'}
-                    </dd>
                   </div>
                   <div className="sm:col-span-2">
                     <dt className="text-xs text-muted-foreground">

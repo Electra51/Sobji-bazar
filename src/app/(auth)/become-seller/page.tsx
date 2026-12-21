@@ -123,9 +123,11 @@ function PendingApplicationView({
             </div>
             <div className="min-w-0">
               <p className="font-semibold">{application.storeName}</p>
-              <p className="text-sm text-muted-foreground">
-                {application.storeCategory?.name ?? 'Store category not set'}
-              </p>
+              {application.description ? (
+                <p className="line-clamp-2 text-sm text-muted-foreground">
+                  {application.description}
+                </p>
+              ) : null}
             </div>
           </div>
 
