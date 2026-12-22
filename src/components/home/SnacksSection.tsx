@@ -1,33 +1,32 @@
-import { api, safeApi } from '@/lib/api'
-import type { Paginated, Product } from '@/types/api'
-import FeaturedCategoryRail from './FeaturedCategoryRail'
+import { api, safeApi } from "@/lib/api";
+import type { Paginated, Product } from "@/types/api";
+import FeaturedCategoryRail from "./FeaturedCategoryRail";
 
-const snackPattern =
-  /snack|noodle|pasta|packaged|canned|beverage|drink|juice/i
+const snackPattern = /snack|noodle|pasta|packaged|canned|beverage|drink|juice/i;
 
 export default async function SnacksSection() {
   const products = await safeApi(() =>
-    api.get<Paginated<Product>>('/api/v1/product?limit=50&sort=newest'),
-  )
+    api.get<Paginated<Product>>("/api/v1/product?limit=50&sort=newest"),
+  );
 
-  const all = products?.items ?? []
+  const all = products?.items ?? [];
 
   if (all.length === 0) {
-    return null
+    return null;
   }
 
   const matched = all.filter(
     (product) =>
       snackPattern.test(product.category.name) ||
       snackPattern.test(product.category.slug),
-  )
+  );
 
-  const items = (matched.length > 0 ? matched : all).slice(0, 12)
+  const items = (matched.length > 0 ? matched : all).slice(0, 12);
 
   return (
     <section className="mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-8">
-      <div className="text-center">
-        <h2 className="text-xl font-bold tracking-wide text-foreground uppercase sm:text-2xl">
+      <div className="text-start">
+        <h2 className="text-xl font-bold tracking-wide text-foreground sm:text-2xl">
           Snacks, Noodles &amp; More
         </h2>
       </div>
@@ -37,5 +36,5 @@ export default async function SnacksSection() {
         label="Snacks, noodles and more products"
       />
     </section>
-  )
+  );
 }

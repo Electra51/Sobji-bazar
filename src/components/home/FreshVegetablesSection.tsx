@@ -1,44 +1,44 @@
-import Image from 'next/image'
+import Image from "next/image";
 
-import VegetableRail from './VegetableRail'
-import { api, safeApi } from '@/lib/api'
-import type { Category, Paginated, Product } from '@/types/api'
+import { api, safeApi } from "@/lib/api";
+import type { Category, Paginated, Product } from "@/types/api";
+import VegetableRail from "./VegetableRail";
 
 export default async function FreshVegetablesSection() {
   const category = await safeApi(() =>
-    api.get<Category>('/api/v1/category/vegetables'),
-  )
+    api.get<Category>("/api/v1/category/vegetables"),
+  );
 
-  let items: Product[] = []
-  let sectionTitle = 'Fresh Picks'
+  let items: Product[] = [];
+  let sectionTitle = "Fresh Picks";
 
   if (category) {
     const data = await safeApi(() =>
       api.get<Paginated<Product>>(
         `/api/v1/product?categoryId=${category.id}&limit=12&sort=newest`,
       ),
-    )
-    items = data?.items ?? []
+    );
+    items = data?.items ?? [];
 
     if (items.length > 0) {
-      sectionTitle = `Fresh ${category.name}`
+      sectionTitle = `Fresh ${category.name}`;
     }
   }
 
   if (items.length === 0) {
     const data = await safeApi(() =>
-      api.get<Paginated<Product>>('/api/v1/product?limit=12&sort=newest'),
-    )
-    items = data?.items ?? []
+      api.get<Paginated<Product>>("/api/v1/product?limit=12&sort=newest"),
+    );
+    items = data?.items ?? [];
   }
 
   if (items.length === 0) {
-    return null
+    return null;
   }
 
   return (
     <section className="mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-8">
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-green-600 to-green-500">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#6b8e23] via-[#83bd0f] to-[#86ba1d]">
         <div className="grid items-center gap-6 px-6 py-7 sm:grid-cols-[1fr_auto] sm:px-10 sm:py-8 lg:px-14">
           <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
             {sectionTitle}
@@ -58,5 +58,5 @@ export default async function FreshVegetablesSection() {
 
       <VegetableRail products={items} />
     </section>
-  )
+  );
 }

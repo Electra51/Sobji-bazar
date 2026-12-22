@@ -1,100 +1,100 @@
-'use client'
+"use client";
 
-import { useEffect, useState } from 'react'
-import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
-import { ChevronRight, Plus, RefreshCw } from 'lucide-react'
-import toast from 'react-hot-toast'
+import { ChevronRight, Plus, RefreshCw } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 
-import RatingStars from './RatingStars'
-import WishlistButton from './WishlistButton'
-import { Button } from '@/components/ui/button'
-import { ApiError, formatPrice } from '@/lib/api'
-import { useAuth } from '@/lib/auth'
-import { useCart } from '@/lib/cart'
-import { cn } from '@/lib/utils'
-import type { Product, ProductVariant } from '@/types/api'
+import { Button } from "@/components/ui/button";
+import { ApiError, formatPrice } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { useCart } from "@/lib/cart";
+import { cn } from "@/lib/utils";
+import type { Product, ProductVariant } from "@/types/api";
+import RatingStars from "./RatingStars";
+import WishlistButton from "./WishlistButton";
 
 const unitLabels: Record<string, string> = {
-  KG: 'Kg',
-  GRAM: 'Gram',
-  PIECE: 'Piece',
-  PACK: 'Pack',
-  LITRE: 'Litre',
-  ML: 'ml',
-}
+  KG: "Kg",
+  GRAM: "Gram",
+  PIECE: "Piece",
+  PACK: "Pack",
+  LITRE: "Litre",
+  ML: "ml",
+};
 
 const getImage = (product: Product) =>
   product.primaryImage ??
   product.images?.find((item) => item.isPrimary)?.url ??
   product.images?.[0]?.url ??
-  null
+  null;
 
 const getVariantLabel = (variant: ProductVariant) =>
-  variant.label ?? unitLabels[variant.unit] ?? variant.unit
+  variant.label ?? unitLabels[variant.unit] ?? variant.unit;
 
 const getPriceRange = (product: Product) => {
-  const variants = product.variants.filter((variant) => variant.isActive)
-  const prices = variants.map((variant) => variant.price)
+  const variants = product.variants.filter((variant) => variant.isActive);
+  const prices = variants.map((variant) => variant.price);
   const minPrice =
-    product.minPrice ?? (prices.length ? Math.min(...prices) : null)
+    product.minPrice ?? (prices.length ? Math.min(...prices) : null);
   const maxPrice =
-    product.maxPrice ?? (prices.length ? Math.max(...prices) : null)
+    product.maxPrice ?? (prices.length ? Math.max(...prices) : null);
 
-  return { minPrice, maxPrice }
-}
+  return { minPrice, maxPrice };
+};
 
 const formatRange = (minPrice: number | null, maxPrice: number | null) => {
-  if (minPrice == null) return 'Price unavailable'
-  if (maxPrice == null || minPrice === maxPrice) return formatPrice(minPrice)
-  return `${formatPrice(minPrice)} – ${formatPrice(maxPrice)}`
-}
+  if (minPrice == null) return "Price unavailable";
+  if (maxPrice == null || minPrice === maxPrice) return formatPrice(minPrice);
+  return `${formatPrice(minPrice)} – ${formatPrice(maxPrice)}`;
+};
 
 function useAddToBag(product: Product) {
-  const router = useRouter()
-  const pathname = usePathname()
-  const { user } = useAuth()
-  const { addItem } = useCart()
+  const router = useRouter();
+  const pathname = usePathname();
+  const { user } = useAuth();
+  const { addItem } = useCart();
 
-  const variants = product.variants.filter((variant) => variant.isActive)
+  const variants = product.variants.filter((variant) => variant.isActive);
   const variant =
-    variants.find((item) => item.isDefault) ?? variants[0] ?? null
-  const [adding, setAdding] = useState(false)
-  const outOfStock = !variant || variant.stock <= 0
+    variants.find((item) => item.isDefault) ?? variants[0] ?? null;
+  const [adding, setAdding] = useState(false);
+  const outOfStock = !variant || variant.stock <= 0;
 
   const addToBag = async () => {
-    if (!variant || outOfStock) return
+    if (!variant || outOfStock) return;
 
     if (!user) {
-      toast('Please sign in to add items to your bag.')
-      router.push(`/login?redirect=${encodeURIComponent(pathname || '/')}`)
-      return
+      toast("Please sign in to add items to your bag.");
+      router.push(`/login?redirect=${encodeURIComponent(pathname || "/")}`);
+      return;
     }
 
-    setAdding(true)
+    setAdding(true);
 
     try {
-      await addItem(variant.id, 1)
-      toast.success('Added to bag')
+      await addItem(variant.id, 1);
+      toast.success("Added to bag");
     } catch (error) {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not add this item to your bag.',
-      )
+          : "Could not add this item to your bag.",
+      );
     } finally {
-      setAdding(false)
+      setAdding(false);
     }
-  }
+  };
 
-  return { adding, outOfStock, addToBag }
+  return { adding, outOfStock, addToBag };
 }
 
 function FeaturedCard({ product }: { product: Product }) {
-  const variants = product.variants.filter((variant) => variant.isActive)
+  const variants = product.variants.filter((variant) => variant.isActive);
   const defaultVariant =
-    variants.find((variant) => variant.isDefault) ?? variants[0]
-  const [variantId, setVariantId] = useState(defaultVariant?.id ?? '')
+    variants.find((variant) => variant.isDefault) ?? variants[0];
+  const [variantId, setVariantId] = useState(defaultVariant?.id ?? "");
 
   useEffect(() => {
     if (
@@ -103,21 +103,24 @@ function FeaturedCard({ product }: { product: Product }) {
         (variant) => variant.isActive && variant.id === variantId,
       )
     ) {
-      return
+      return;
     }
 
-    setVariantId(defaultVariant?.id ?? '')
-  }, [defaultVariant?.id, product.variants, variantId])
+    setVariantId(defaultVariant?.id ?? "");
+  }, [defaultVariant?.id, product.variants, variantId]);
 
   const selectedVariant =
-    variants.find((variant) => variant.id === variantId) ?? defaultVariant
-  const image = getImage(product)
-  const price = selectedVariant?.effectivePrice ?? selectedVariant?.price ?? product.minPrice
-  const mrp = selectedVariant?.mrp ?? null
+    variants.find((variant) => variant.id === variantId) ?? defaultVariant;
+  const image = getImage(product);
+  const price =
+    selectedVariant?.effectivePrice ??
+    selectedVariant?.price ??
+    product.minPrice;
+  const mrp = selectedVariant?.mrp ?? null;
   const discount =
     mrp != null && price != null && mrp > price
       ? Math.round(((mrp - price) / mrp) * 100)
-      : null
+      : null;
 
   return (
     <article className="relative flex h-full flex-col rounded-xl border bg-card p-5">
@@ -149,7 +152,7 @@ function FeaturedCard({ product }: { product: Product }) {
       {variants.length > 0 ? (
         <div className="mt-4 flex flex-wrap gap-2">
           {variants.map((variant) => {
-            const active = variant.id === selectedVariant?.id
+            const active = variant.id === selectedVariant?.id;
 
             return (
               <button
@@ -159,22 +162,22 @@ function FeaturedCard({ product }: { product: Product }) {
                 onClick={() => setVariantId(variant.id)}
                 aria-pressed={active}
                 className={cn(
-                  'rounded-md border px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+                  "rounded-md border px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
                   active
-                    ? 'border-emerald-600 bg-emerald-50 text-emerald-700'
-                    : 'bg-white text-foreground hover:border-foreground/40',
+                    ? "border-emerald-600 bg-emerald-50 text-emerald-700"
+                    : "bg-white text-foreground hover:border-foreground/40",
                 )}
               >
                 {getVariantLabel(variant)}
               </button>
-            )
+            );
           })}
         </div>
       ) : null}
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <span className="text-lg font-bold text-foreground">
-          {price != null ? formatPrice(price) : 'Price unavailable'}
+          {price != null ? formatPrice(price) : "Price unavailable"}
         </span>
         {mrp != null && price != null && mrp > price ? (
           <span className="text-sm text-muted-foreground line-through">
@@ -202,20 +205,20 @@ function FeaturedCard({ product }: { product: Product }) {
         {product.name}
       </Link>
     </article>
-  )
+  );
 }
 
 function SmallCard({ product }: { product: Product }) {
-  const { minPrice, maxPrice } = getPriceRange(product)
-  const variants = product.variants.filter((variant) => variant.isActive)
+  const { minPrice, maxPrice } = getPriceRange(product);
+  const variants = product.variants.filter((variant) => variant.isActive);
   const defaultVariant =
-    variants.find((variant) => variant.isDefault) ?? variants[0]
-  const mrp = defaultVariant?.mrp ?? null
-  const price = defaultVariant?.effectivePrice ?? defaultVariant?.price ?? minPrice
-  const isRange =
-    minPrice != null && maxPrice != null && minPrice !== maxPrice
-  const image = getImage(product)
-  const { adding, outOfStock, addToBag } = useAddToBag(product)
+    variants.find((variant) => variant.isDefault) ?? variants[0];
+  const mrp = defaultVariant?.mrp ?? null;
+  const price =
+    defaultVariant?.effectivePrice ?? defaultVariant?.price ?? minPrice;
+  const isRange = minPrice != null && maxPrice != null && minPrice !== maxPrice;
+  const image = getImage(product);
+  const { adding, outOfStock, addToBag } = useAddToBag(product);
 
   return (
     <article className="group relative flex flex-col rounded-xl border bg-card p-4">
@@ -268,7 +271,7 @@ function SmallCard({ product }: { product: Product }) {
         ) : (
           <>
             <span className="text-sm font-bold text-foreground">
-              {price != null ? formatPrice(price) : 'Price unavailable'}
+              {price != null ? formatPrice(price) : "Price unavailable"}
             </span>
             {mrp != null && price != null && mrp > price ? (
               <span className="text-xs text-muted-foreground line-through">
@@ -293,7 +296,7 @@ function SmallCard({ product }: { product: Product }) {
         {product.name}
       </Link>
     </article>
-  )
+  );
 }
 
 function BestSellingCard({ products }: { products: Product[] }) {
@@ -307,8 +310,8 @@ function BestSellingCard({ products }: { products: Product[] }) {
 
       <ul className="mt-4 space-y-4">
         {products.map((product) => {
-          const { minPrice, maxPrice } = getPriceRange(product)
-          const image = getImage(product)
+          const { minPrice, maxPrice } = getPriceRange(product);
+          const image = getImage(product);
 
           return (
             <li key={product.id}>
@@ -347,11 +350,11 @@ function BestSellingCard({ products }: { products: Product[] }) {
                 </div>
               </Link>
             </li>
-          )
+          );
         })}
       </ul>
     </aside>
-  )
+  );
 }
 
 export default function TopRatedProducts({
@@ -359,16 +362,16 @@ export default function TopRatedProducts({
   grid,
   bestSelling,
 }: {
-  featured: Product
-  grid: Product[]
-  bestSelling: Product[]
+  featured: Product;
+  grid: Product[];
+  bestSelling: Product[];
 }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_330px]">
       <div className="min-w-0">
         <div className="flex items-center gap-3 sm:gap-4">
           <h2 className="shrink-0 text-xl font-bold text-foreground sm:text-2xl">
-            Top Rated Products
+            Featured Products
           </h2>
           <span className="hidden h-0.5 w-10 shrink-0 rounded-full bg-emerald-600 sm:block" />
           <span className="hidden h-px flex-1 bg-border sm:block" />
@@ -388,7 +391,7 @@ export default function TopRatedProducts({
         <div className="mt-6 grid gap-4 md:grid-cols-3">
           <div
             className={cn(
-              grid.length === 0 ? 'md:col-span-3' : 'md:row-span-2',
+              grid.length === 0 ? "md:col-span-3" : "md:row-span-2",
             )}
           >
             <FeaturedCard product={featured} />
@@ -402,5 +405,5 @@ export default function TopRatedProducts({
 
       <BestSellingCard products={bestSelling} />
     </div>
-  )
+  );
 }

@@ -1,4 +1,3 @@
-import BestSellingFeaturedSection from "@/components/home/BestSellingFeaturedSection";
 import CategorySection from "@/components/home/CategorySection";
 import CleaningEssentialsSection from "@/components/home/CleaningEssentialsSection";
 import DailyNecessitiesSection from "@/components/home/DailyNecessitiesSection";
@@ -11,25 +10,30 @@ import SnacksSection from "@/components/home/SnacksSection";
 import SpiceSection from "@/components/home/SpiceSection";
 import ThirdSection from "@/components/home/ThirdSection";
 import TopRatedSection from "@/components/home/TopRatedSection";
+import TrustFeaturesSection from "@/components/home/TrustFeaturesSection";
 
 export default function HomePage() {
   return (
     <div className="space-y-16">
       <Hero />
       <CategorySection />
+
+      <TopRatedSection />
       <ThirdSection />
       <RecommendedSection />
+      <DealOfWeekSection />
       <SecondSection />
 
+      <SpiceSection />
+      <SnacksSection />
       <DailyNecessitiesSection />
       <FreshVegetablesSection />
 
-      <DealOfWeekSection />
-      <SpiceSection />
-      <SnacksSection />
       <CleaningEssentialsSection />
-      <TopRatedSection />
-      <BestSellingFeaturedSection />
+
+      <TrustFeaturesSection />
+
+      {/* <BestSellingFeaturedSection /> */}
     </div>
   );
 }

@@ -149,7 +149,7 @@ function OfferProductCard({ offer }: { offer: WeeklyDiscountOffer }) {
     if (!selectedVariant || outOfStock) return
 
     if (!user) {
-      toast('Please sign in to add items to your bag.')
+      toast('Please sign in to add items to your cart.')
       router.push(`/login?redirect=${encodeURIComponent(pathname || '/')}`)
       return
     }
@@ -158,12 +158,12 @@ function OfferProductCard({ offer }: { offer: WeeklyDiscountOffer }) {
 
     try {
       await addItem(selectedVariant.id, 1)
-      toast.success('Added to bag')
+      toast.success('Added to cart')
     } catch (error) {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not add this item to your bag.',
+          : 'Could not add this item to your cart.',
       )
     } finally {
       setAdding(false)
@@ -254,12 +254,12 @@ function OfferProductCard({ offer }: { offer: WeeklyDiscountOffer }) {
 
         <Button
           type="button"
-          className="h-9 w-full rounded-full bg-red-600 text-xs font-semibold text-white hover:bg-red-700"
+          className="h-9 w-full rounded-full bg-primary text-xs font-semibold text-primary-foreground hover:bg-primary/90"
           disabled={outOfStock || adding}
           onClick={() => void addToBag()}
         >
           <Plus className="size-4" />
-          {adding ? 'Adding…' : outOfStock ? 'Out of Stock' : 'Add to Bag'}
+          {adding ? 'Adding…' : outOfStock ? 'Out of Stock' : 'Add to Cart'}
         </Button>
       </div>
     </article>
