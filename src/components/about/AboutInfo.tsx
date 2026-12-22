@@ -1,20 +1,15 @@
-import { Card } from "@/components/ui/card";
-import AboutWriteInfo from "./AboutWriteInfo";
-import QuiltedImageList from "./QuiltedImageList";
+import AboutWriteInfo from './AboutWriteInfo'
+import QuiltedImageList from './QuiltedImageList'
 
 export default function AboutInfo() {
   return (
     <section className="mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-8">
-      <Card className="gap-0 overflow-hidden py-0 md:flex-row">
-        <div className="flex flex-col md:w-1/2">
-          <div className="p-6">
-            <AboutWriteInfo />
-          </div>
+      <div className="grid items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
+        <div className="rounded-2xl border bg-card p-5 shadow-sm sm:p-8">
+          <AboutWriteInfo />
         </div>
-        <div className="w-full md:w-1/2">
-          <QuiltedImageList />
-        </div>
-      </Card>
+        <QuiltedImageList />
+      </div>
     </section>
-  );
+  )
 }
