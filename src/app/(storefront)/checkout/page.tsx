@@ -32,7 +32,12 @@ const toDateInputValue = (date: Date) => {
 export default function CheckoutPage() {
   const router = useRouter()
   const { user, loading: authLoading } = useAuth()
-  const { cart, loading: cartLoading, refresh } = useCart()
+  const {
+    cart,
+    loading: cartLoading,
+    merging,
+    refresh,
+  } = useCart()
 
   const [addresses, setAddresses] = useState<Address[]>([])
   const [selectedAddressId, setSelectedAddressId] = useState('')
@@ -82,6 +87,12 @@ export default function CheckoutPage() {
     setDate((current) => current || today)
     setMinDate(today)
   }, [])
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.replace('/login?redirect=/checkout')
+    }
+  }, [authLoading, user, router])
 
   useEffect(() => {
     if (user && user.role !== 'ADMIN') {
@@ -191,7 +202,7 @@ export default function CheckoutPage() {
     }
   }
 
-  if (authLoading || (user && cartLoading)) {
+  if (authLoading || merging || cartLoading) {
     return (
       <section className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="h-8 w-40 animate-pulse rounded bg-muted" />
@@ -205,16 +216,13 @@ export default function CheckoutPage() {
 
   if (!user) {
     return (
-      <section className="mx-auto w-full max-w-md px-4 py-16 sm:px-6 lg:px-8">
-        <Card className="p-6 text-center">
-          <h1 className="text-xl font-semibold">Sign in to checkout</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Please sign in to place your order and choose a delivery address.
+      <section className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-md rounded-xl border p-6 text-center">
+          <div className="mx-auto size-7 animate-spin rounded-full border-2 border-muted border-t-primary" />
+          <p className="mt-4 text-sm text-muted-foreground">
+            Redirecting to sign in…
           </p>
-          <Button asChild className="mt-5">
-            <Link href="/login?redirect=/checkout">Sign in</Link>
-          </Button>
-        </Card>
+        </div>
       </section>
     )
   }

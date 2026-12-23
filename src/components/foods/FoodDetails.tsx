@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { BadgePercent, Minus, Plus, ShoppingCart } from 'lucide-react'
 import toast from 'react-hot-toast'
 
@@ -9,13 +8,10 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { ApiError, formatPrice } from '@/lib/api'
-import { useAuth } from '@/lib/auth'
 import { useCart } from '@/lib/cart'
 import type { Product } from '@/types/api'
 
 export default function FoodDetails({ product }: { product: Product }) {
-  const router = useRouter()
-  const { user } = useAuth()
   const { addItem, adding } = useCart()
 
   const defaultVariant =
@@ -49,14 +45,6 @@ export default function FoodDetails({ product }: { product: Product }) {
 
   const addToCart = async () => {
     if (!selectedVariant || !canAddToCart) return
-
-    if (!user) {
-      toast('Please sign in to add items to your cart.')
-      router.push(
-        `/login?redirect=${encodeURIComponent(`/product/${product.slug}`)}`,
-      )
-      return
-    }
 
     try {
       await addItem(selectedVariant.id, quantity)

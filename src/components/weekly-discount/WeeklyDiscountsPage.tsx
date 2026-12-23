@@ -2,14 +2,12 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
 import { BadgePercent, Clock, Plus, ShoppingBag } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ApiError, formatPrice } from '@/lib/api'
-import { useAuth } from '@/lib/auth'
 import { useCart } from '@/lib/cart'
 import { cn } from '@/lib/utils'
 import type {
@@ -96,9 +94,6 @@ function OfferCountdown({ endsAt }: { endsAt: string }) {
 }
 
 function OfferProductCard({ offer }: { offer: WeeklyDiscountOffer }) {
-  const router = useRouter()
-  const pathname = usePathname()
-  const { user } = useAuth()
   const { addItem } = useCart()
   const product = offer.product
 
@@ -147,12 +142,6 @@ function OfferProductCard({ offer }: { offer: WeeklyDiscountOffer }) {
 
   const addToBag = async () => {
     if (!selectedVariant || outOfStock) return
-
-    if (!user) {
-      toast('Please sign in to add items to your cart.')
-      router.push(`/login?redirect=${encodeURIComponent(pathname || '/')}`)
-      return
-    }
 
     setAdding(true)
 

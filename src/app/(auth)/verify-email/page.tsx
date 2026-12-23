@@ -20,12 +20,19 @@ export default function VerifyEmailPage() {
   const [otp, setOtp] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [redirectTo, setRedirectTo] = useState<string | null>(null)
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     const queryEmail = params.get('email')
+    const next = params.get('redirect')
+
     if (queryEmail) {
       setEmail(queryEmail)
+    }
+
+    if (next && next.startsWith('/') && !next.startsWith('//')) {
+      setRedirectTo(next)
     }
   }, [])
 
@@ -41,7 +48,11 @@ export default function VerifyEmailPage() {
       })
       await refresh()
       toast.success('Email verified. You can sign in now.')
-      router.push('/login')
+      router.push(
+        redirectTo
+          ? `/login?redirect=${encodeURIComponent(redirectTo)}`
+          : '/login',
+      )
     } catch (verifyError) {
       setError(
         verifyError instanceof ApiError
@@ -60,7 +71,10 @@ export default function VerifyEmailPage() {
       footer={
         <p>
           Already verified?{' '}
-          <Link href="/login" className="font-medium text-primary">
+          <Link
+            href={`/login${redirectTo ? `?redirect=${encodeURIComponent(redirectTo)}` : ''}`}
+            className="font-medium text-primary"
+          >
             Sign in
           </Link>
         </p>

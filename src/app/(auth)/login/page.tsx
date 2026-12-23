@@ -77,6 +77,9 @@ export default function LoginPage() {
   }
 
   const needsVerification = error?.toLowerCase().includes('verif')
+  const redirectQuery = redirectTo
+    ? `?redirect=${encodeURIComponent(redirectTo)}`
+    : ''
 
   return (
     <AuthLayout
@@ -85,7 +88,7 @@ export default function LoginPage() {
       footer={
         <p>
           New to Sobji Bazar?{' '}
-          <Link href="/register" className="font-medium text-primary">
+          <Link href={`/register${redirectQuery}`} className="font-medium text-primary">
             Create an account
           </Link>
         </p>
@@ -130,7 +133,7 @@ export default function LoginPage() {
             <p className="text-sm text-destructive">{error}</p>
             {needsVerification ? (
               <Link
-                href={`/verify-email?email=${encodeURIComponent(email.trim())}`}
+                href={`/verify-email?email=${encodeURIComponent(email.trim())}${redirectTo ? `&redirect=${encodeURIComponent(redirectTo)}` : ''}`}
                 className="text-sm font-medium text-primary"
               >
                 Verify your email

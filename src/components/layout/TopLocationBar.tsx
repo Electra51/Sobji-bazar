@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Check, ChevronDown, MapPin } from 'lucide-react'
+import Link from 'next/link'
+import { Check, ChevronDown, Headphones, MapPin, Truck } from 'lucide-react'
 
 import {
   DropdownMenu,
@@ -82,6 +83,21 @@ export default function TopLocationBar() {
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
+
+        <div className="ml-auto hidden items-center gap-4 text-xs text-muted-foreground sm:flex">
+          <span className="inline-flex items-center gap-1.5">
+            <Truck className="size-3.5 text-primary" />
+            Free delivery on ৳1000+
+          </span>
+          <span className="h-3.5 w-px bg-border" />
+          <Link
+            href="/contact"
+            className="inline-flex items-center gap-1.5 transition-colors hover:text-primary"
+          >
+            <Headphones className="size-3.5 text-primary" />
+            Help &amp; Support
+          </Link>
+        </div>
       </div>
     </div>
   )

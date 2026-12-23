@@ -45,6 +45,7 @@ export default function WishlistButton({ productId }: { productId: string }) {
       // Ignore storage access errors.
     }
 
+    window.dispatchEvent(new Event('sobjibazar-wishlist-updated'))
     toast.success(next ? 'Added to wishlist' : 'Removed from wishlist')
   }
 

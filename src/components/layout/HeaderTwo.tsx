@@ -2,9 +2,11 @@
 
 import { BadgePercent, EllipsisVertical, PhoneCall } from 'lucide-react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/lib/auth'
+import { cn } from '@/lib/utils'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,44 +22,66 @@ const navLinks = [
 ]
 
 export default function HeaderTwo() {
+  const pathname = usePathname()
   const { user } = useAuth()
 
-  return (
-    <div className="sticky top-0 z-40 bg-primary text-primary-foreground shadow-sm">
-      <div className="mx-auto flex w-full max-w-360 items-center gap-2 px-4 py-2 sm:gap-3 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-0.5 sm:gap-1">
-          {navLinks.map((link) => (
-            <Button
-              key={link.href}
-              asChild
-              variant="ghost"
-              className="px-2 text-primary-foreground hover:bg-white/15 hover:text-primary-foreground sm:px-3"
-            >
-              <Link href={link.href}>{link.label}</Link>
-            </Button>
-          ))}
-        </div>
+  const isActive = (href: string) =>
+    href === '/'
+      ? pathname === '/'
+      : pathname === href || pathname.startsWith(`${href}/`)
 
-        <div className="ml-auto flex items-center gap-2">
+  return (
+    <div className="sticky top-0 z-40 border-b border-black/5 bg-primary text-primary-foreground shadow-sm">
+      <div className="mx-auto flex w-full max-w-360 items-center gap-2 px-4 py-2 sm:gap-3 sm:px-6 lg:px-8">
+        <nav className="flex items-center gap-1" aria-label="Main navigation">
+          {navLinks.map((link) => {
+            const active = isActive(link.href)
+
+            return (
+              <Button
+                key={link.href}
+                asChild
+                variant="ghost"
+                className={cn(
+                  'rounded-full px-3 text-primary-foreground hover:bg-white/15 hover:text-primary-foreground sm:px-3.5',
+                  active && 'bg-white/15 font-semibold',
+                )}
+              >
+                <Link href={link.href} aria-current={active ? 'page' : undefined}>
+                  {link.label}
+                </Link>
+              </Button>
+            )
+          })}
+        </nav>
+
+        <div className="ml-auto flex items-center gap-2 lg:gap-3">
           <Link
             href="/weekly-discount"
-            className="hidden items-center gap-1.5 text-sm font-medium transition-opacity hover:opacity-80 hover:underline lg:flex"
+            className="hidden items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-sm font-medium transition-colors hover:bg-white/20 lg:flex"
           >
-            <BadgePercent className="size-5" />
-            <span>Weekly Discount!</span>
+            <BadgePercent className="size-4" />
+            <span>Weekly Discount</span>
           </Link>
 
-          <div className="hidden items-center gap-2 rounded-md bg-red-600 px-3 py-1.5 text-white lg:flex">
-            <PhoneCall className="size-4" />
-            <div className="leading-tight">
-              <p className="text-[10px] leading-none text-white/80">
+          <span className="hidden h-5 w-px bg-white/20 lg:block" />
+
+          <a
+            href="tel:+9888256666"
+            className="hidden items-center gap-2 rounded-lg bg-red-600 px-3 py-1.5 text-white shadow-sm transition-colors hover:bg-red-700 lg:flex"
+          >
+            <span className="flex size-7 items-center justify-center rounded-full bg-white/15">
+              <PhoneCall className="size-3.5" />
+            </span>
+            <span className="leading-tight">
+              <span className="block text-[10px] leading-none text-white/80">
                 Hotline Number
-              </p>
-              <p className="mt-0.5 text-xs font-semibold leading-none">
+              </span>
+              <span className="mt-0.5 block text-xs font-semibold leading-none">
                 +9888-256-666
-              </p>
-            </div>
-          </div>
+              </span>
+            </span>
+          </a>
 
           <div className="lg:hidden">
             <DropdownMenu>
@@ -91,17 +115,20 @@ export default function HeaderTwo() {
                     Weekly Discount!
                   </Link>
                 </DropdownMenuItem>
-                <div className="mx-2 my-1 flex items-center gap-2 rounded-md bg-red-600 px-2.5 py-1.5 text-white">
+                <a
+                  href="tel:+9888256666"
+                  className="mx-2 my-1 flex items-center gap-2 rounded-md bg-red-600 px-2.5 py-1.5 text-white"
+                >
                   <PhoneCall className="size-4" />
-                  <div className="leading-tight">
-                    <p className="text-[10px] leading-none text-white/80">
+                  <span className="leading-tight">
+                    <span className="block text-[10px] leading-none text-white/80">
                       Hotline Number
-                    </p>
-                    <p className="mt-0.5 text-xs font-semibold leading-none">
+                    </span>
+                    <span className="mt-0.5 block text-xs font-semibold leading-none">
                       +9888-256-666
-                    </p>
-                  </div>
-                </div>
+                    </span>
+                  </span>
+                </a>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>

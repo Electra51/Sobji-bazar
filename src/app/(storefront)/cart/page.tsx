@@ -16,6 +16,7 @@ export default function CartPage() {
   const {
     cart,
     loading,
+    merging,
     updateItem,
     removeItem,
     clearCart,
@@ -71,7 +72,7 @@ export default function CartPage() {
     }
   }
 
-  if (authLoading || (user && loading)) {
+  if (authLoading || loading || merging) {
     return (
       <section className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="h-8 w-40 animate-pulse rounded bg-muted" />
@@ -79,28 +80,6 @@ export default function CartPage() {
           <div className="h-72 animate-pulse rounded-xl bg-muted" />
           <div className="h-64 animate-pulse rounded-xl bg-muted" />
         </div>
-      </section>
-    )
-  }
-
-  if (!user) {
-    return (
-      <section className="mx-auto w-full max-w-md px-4 py-16 sm:px-6 lg:px-8">
-        <Card className="p-6 text-center">
-          <h1 className="text-xl font-semibold">Sign in to view your cart</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Your cart is saved to your account so you can continue on any
-            device.
-          </p>
-          <div className="mt-5 flex justify-center gap-2">
-            <Button asChild>
-              <Link href="/login?redirect=/cart">Sign in</Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/">Continue shopping</Link>
-            </Button>
-          </div>
-        </Card>
       </section>
     )
   }
@@ -308,9 +287,23 @@ export default function CartPage() {
             </dl>
 
             {canCheckout ? (
-              <Button asChild className="mt-5 w-full">
-                <Link href="/checkout">Proceed to checkout</Link>
-              </Button>
+              user ? (
+                <Button asChild className="mt-5 w-full">
+                  <Link href="/checkout">Proceed to checkout</Link>
+                </Button>
+              ) : (
+                <>
+                  <Button asChild className="mt-5 w-full">
+                    <Link href="/login?redirect=/checkout">
+                      Sign in to checkout
+                    </Link>
+                  </Button>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Your cart items will be saved to your account after you
+                    sign in.
+                  </p>
+                </>
+              )
             ) : (
               <>
                 <Button className="mt-5 w-full" disabled>
