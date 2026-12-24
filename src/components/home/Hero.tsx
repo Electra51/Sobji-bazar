@@ -1,9 +1,10 @@
-import Image from 'next/image'
-import Link from 'next/link'
 import { Dancing_Script } from 'next/font/google'
 
 import HeroCarousel from './HeroCarousel'
-import { api, formatPrice, safeApi } from '@/lib/api'
+import PromoBannerCard from './PromoBannerCard'
+import { api, safeApi } from '@/lib/api'
+import { cn } from '@/lib/utils'
+import type { Banner, PublicBanners } from '@/types/api'
 
 const script = Dancing_Script({
   subsets: ['latin'],
@@ -11,114 +12,155 @@ const script = Dancing_Script({
   display: 'swap',
 })
 
+const fallbackBanners: PublicBanners = {
+  heroSlides: [
+    {
+      id: 'fallback-hero-1',
+      type: 'HERO_SLIDE',
+      theme: 'dark',
+      badge: 'Farm Fresh Daily',
+      title: 'Farm Fresh',
+      subtitle: 'Handpicked Every Day',
+      image: '/images/shop1.jpg',
+      href: '/shop',
+      ctaLabel: 'Shop Now',
+      priceLabel: 'Starting from',
+      price: null,
+      sortOrder: 0,
+      isActive: true,
+    },
+    {
+      id: 'fallback-hero-2',
+      type: 'HERO_SLIDE',
+      theme: 'light',
+      badge: '100% Farm Fresh Food',
+      title: 'Fresh Organic',
+      subtitle: 'Food For All',
+      image: '/images/6029674.jpg',
+      href: '/shop',
+      ctaLabel: 'Shop Now',
+      priceLabel: 'Starting from',
+      price: null,
+      sortOrder: 1,
+      isActive: true,
+    },
+    {
+      id: 'fallback-hero-3',
+      type: 'HERO_SLIDE',
+      theme: 'light',
+      badge: '100% Organic & Fresh',
+      title: 'Healthy Living',
+      subtitle: 'Everything You Need',
+      image: '/images/contact2.jpg',
+      href: '/shop',
+      ctaLabel: 'Shop Now',
+      priceLabel: 'Starting from',
+      price: null,
+      sortOrder: 2,
+      isActive: true,
+    },
+  ],
+  promoCards: [
+    {
+      id: 'fallback-promo-1',
+      type: 'PROMO_CARD',
+      theme: 'light',
+      description: '100% Organic & Fresh',
+      title: 'Fresh Farm Vegetables',
+      image: '/images/shop1.jpg',
+      href: '/category/vegetables',
+      ctaLabel: 'Shop Now',
+      priceLabel: 'From',
+      price: null,
+      sortOrder: 0,
+      isActive: true,
+    },
+    {
+      id: 'fallback-promo-2',
+      type: 'PROMO_CARD',
+      theme: 'blue',
+      title: 'Daily Grocery',
+      subtitle: 'Everything You Need',
+      image: '/images/shop.jpg',
+      href: '/shop',
+      ctaLabel: 'Shop Now',
+      sortOrder: 1,
+      isActive: true,
+    },
+    {
+      id: 'fallback-promo-3',
+      type: 'PROMO_CARD',
+      theme: 'pink',
+      title: 'Seasonal Fruits',
+      subtitle: 'All Fresh & Organic',
+      discountText: '15% OFF',
+      image: '/images/contact2.jpg',
+      href: '/category/fruits',
+      ctaLabel: 'Shop Now',
+      sortOrder: 2,
+      isActive: true,
+    },
+  ],
+}
+
 export default async function Hero() {
-  const priceData = await safeApi(() =>
-    api.get<{ lowestPrice: number | null }>(
-      '/api/v1/product/lowest-price',
+  const [bannerData, priceData] = await Promise.all([
+    safeApi(() => api.get<PublicBanners>('/api/v1/banner')),
+    safeApi(() =>
+      api.get<{ lowestPrice: number | null }>('/api/v1/product/lowest-price'),
     ),
-  )
+  ])
+
   const lowestPrice = priceData?.lowestPrice ?? null
+  const banners = bannerData ?? fallbackBanners
+  const heroSlides: Banner[] = banners.heroSlides
+  const promoCards: Banner[] = banners.promoCards
+
+  if (heroSlides.length === 0 && promoCards.length === 0) {
+    return null
+  }
+
+  const hasSide = promoCards.length > 0
+  const hasMain = heroSlides.length > 0
 
   return (
     <section className="mx-auto w-full max-w-360 px-4 pt-4 sm:px-6 lg:px-8">
-      <div className="grid gap-4 xl:grid-cols-[1.55fr_1fr]">
-        <HeroCarousel
-          lowestPrice={lowestPrice}
-          scriptClassName={script.className}
-        />
+      <div
+        className={cn(
+          'grid gap-4',
+          hasMain && hasSide && 'xl:grid-cols-[1.55fr_1fr]',
+        )}
+      >
+        {hasMain ? (
+          <HeroCarousel
+            slides={heroSlides}
+            lowestPrice={lowestPrice}
+            scriptClassName={script.className}
+          />
+        ) : null}
 
-        {/* Promo cards */}
-        <div className="grid gap-4">
-          <Link
-            href="/category/vegetables"
-            className="group relative flex min-h-[190px] items-center overflow-hidden rounded-2xl bg-[#eef1f5] p-5 transition-shadow hover:shadow-md sm:p-6"
-          >
-            <div className="relative z-10 max-w-[58%]">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground sm:text-xs">
-                100% Organic &amp; Fresh
-              </p>
-              <h2 className="mt-1 text-xl font-bold text-foreground sm:text-2xl">
-                Fresh Farm Vegetables
-              </h2>
-              {lowestPrice != null ? (
-                <p className="mt-2 text-2xl font-bold text-red-600">
-                  From {formatPrice(lowestPrice)}
-                </p>
-              ) : null}
-              <span className="mt-4 inline-flex h-9 items-center rounded-full bg-white px-4 text-sm font-medium text-foreground shadow-sm transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                Shop Now
-              </span>
-            </div>
+        {hasSide ? (
+          <div className="grid gap-4">
+            <PromoBannerCard
+              banner={promoCards[0]}
+              lowestPrice={lowestPrice}
+              layout="wide"
+            />
 
-            <div className="absolute top-1/2 right-3 h-[84%] w-[40%] -translate-y-1/2 overflow-hidden rounded-xl sm:right-5">
-              <Image
-                src="/images/shop1.jpg"
-                alt="Fresh vegetables at the market"
-                fill
-                sizes="(min-width: 1280px) 20vw, 40vw"
-                className="object-cover transition-transform duration-300 group-hover:scale-105"
-              />
-            </div>
-          </Link>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Link
-              href="/shop"
-              className="group relative flex min-h-[200px] flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-blue-600 to-blue-800 p-5 text-white transition-shadow hover:shadow-md"
-            >
-              <div className="relative z-10 max-w-[64%]">
-                <h2 className="text-lg font-bold sm:text-xl">Daily Grocery</h2>
-                <p className="mt-1 text-xs text-blue-100">
-                  Everything You Need
-                </p>
-                <span className="mt-4 inline-flex h-8 items-center rounded-full bg-white px-4 text-xs font-semibold text-blue-700 transition-colors group-hover:bg-blue-50">
-                  Shop Now
-                </span>
+            {promoCards.length > 1 ? (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {promoCards.slice(1).map((banner) => (
+                  <PromoBannerCard
+                    key={banner.id}
+                    banner={banner}
+                    lowestPrice={lowestPrice}
+                    layout="compact"
+                  />
+                ))}
               </div>
-
-              <div className="absolute right-2 bottom-2 h-[58%] w-[44%] overflow-hidden rounded-xl border-2 border-white/30 shadow-lg">
-                <Image
-                  src="/images/shop.jpg"
-                  alt="Baskets of fresh vegetables"
-                  fill
-                  sizes="(min-width: 1280px) 15vw, 45vw"
-                  className="object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-              </div>
-            </Link>
-
-            <Link
-              href="/category/fruits"
-              className="group relative flex min-h-[200px] flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-rose-100 to-pink-200 p-5 text-foreground transition-shadow hover:shadow-md"
-            >
-              <div className="relative z-10 max-w-[60%]">
-                <h2 className="text-lg font-bold sm:text-xl">Seasonal Fruits</h2>
-                <p className="mt-1 text-xs font-medium text-rose-700">
-                  All Fresh &amp; Organic
-                </p>
-                <span className="mt-4 inline-flex h-8 items-center rounded-full bg-white px-4 text-xs font-semibold text-rose-700 shadow-sm transition-colors group-hover:bg-rose-50">
-                  Shop Now
-                </span>
-              </div>
-
-              <span className="absolute top-4 left-[52%] z-10 flex size-14 items-center justify-center rounded-full bg-red-600 text-center text-[11px] font-bold leading-tight text-white shadow-md">
-                15%
-                <br />
-                OFF
-              </span>
-
-              <div className="absolute right-2 bottom-2 h-[62%] w-[42%] overflow-hidden rounded-xl shadow-md">
-                <Image
-                  src="/images/contact2.jpg"
-                  alt="Fresh fruits and healthy food"
-                  fill
-                  sizes="(min-width: 1280px) 15vw, 42vw"
-                  className="object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-              </div>
-            </Link>
+            ) : null}
           </div>
-        </div>
+        ) : null}
       </div>
     </section>
   )

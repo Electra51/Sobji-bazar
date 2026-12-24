@@ -534,3 +534,31 @@ export interface Order {
     email: string
   }
 }
+
+export type BannerType = 'HERO_SLIDE' | 'PROMO_CARD'
+export type BannerTheme = 'dark' | 'light' | 'blue' | 'pink' | 'green'
+
+export interface Banner {
+  id: string
+  type: BannerType
+  theme: BannerTheme
+  badge?: string | null
+  title: string
+  subtitle?: string | null
+  description?: string | null
+  image: string
+  href: string
+  ctaLabel: string
+  priceLabel?: string | null
+  price?: number | null
+  discountText?: string | null
+  sortOrder: number
+  isActive: boolean
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface PublicBanners {
+  heroSlides: Banner[]
+  promoCards: Banner[]
+}

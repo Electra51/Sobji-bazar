@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import {
   BadgePercent,
   ClipboardCheck,
+  Image as ImageIcon,
   Clock,
   ExternalLink,
   FolderTree,
@@ -55,6 +56,7 @@ const adminNav: NavItem[] = [
   },
   { href: '/admin/sellers', label: 'Sellers', icon: Store },
   { href: '/admin/categories', label: 'Categories', icon: FolderTree },
+  { href: '/admin/banners', label: 'Banners', icon: ImageIcon },
   { href: '/admin/products', label: 'Products', icon: Package },
   {
     href: '/admin/weekly-discounts',
