@@ -547,6 +547,7 @@ export interface Banner {
   subtitle?: string | null
   description?: string | null
   image: string
+  images?: string[]
   href: string
   ctaLabel: string
   priceLabel?: string | null

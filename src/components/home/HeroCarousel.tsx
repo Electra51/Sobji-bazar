@@ -89,8 +89,8 @@ export default function HeroCarousel({
               className="absolute inset-0"
               style={{
                 background: isDark
-                  ? 'linear-gradient(to right, rgba(0,0,0,0.84) 0%, rgba(0,0,0,0.66) 45%, rgba(0,0,0,0.12) 100%)'
-                  : 'linear-gradient(to right, #f7f6f1 0%, rgba(247,246,241,0.94) 42%, rgba(247,246,241,0.55) 62%, rgba(247,246,241,0.05) 100%)',
+                  ? 'linear-gradient(to right, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.44) 36%, rgba(0,0,0,0.14) 58%, rgba(0,0,0,0.02) 78%, rgba(0,0,0,0) 100%)'
+                  : 'linear-gradient(to right, rgba(247,246,241,0.92) 0%, rgba(247,246,241,0.78) 34%, rgba(247,246,241,0.34) 54%, rgba(247,246,241,0.06) 72%, rgba(247,246,241,0) 88%)',
               }}
             />
 

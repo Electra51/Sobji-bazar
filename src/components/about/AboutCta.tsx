@@ -1,12 +1,12 @@
-import Link from 'next/link'
-import { ArrowRight, Store } from 'lucide-react'
+import { ArrowRight, Store } from "lucide-react";
+import Link from "next/link";
 
-import { Button } from '@/components/ui/button'
+import { Button } from "@/components/ui/button";
 
 export default function AboutCta() {
   return (
     <section className="mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-8">
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary to-emerald-600 p-6 text-primary-foreground sm:p-10">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary to-primary p-6 text-primary-foreground sm:p-10">
         <div className="absolute -top-16 -right-16 size-56 rounded-full bg-white/10" />
         <div className="absolute -bottom-20 left-1/3 size-56 rounded-full bg-white/5" />
 
@@ -50,5 +50,5 @@ export default function AboutCta() {
         </div>
       </div>
     </section>
-  )
+  );
 }

@@ -1,5 +1,8 @@
-import Link from "next/link";
+"use client";
+
 import { ArrowRight, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
 import { formatPrice } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -90,6 +93,24 @@ export default function PromoBannerCard({
     ? banner.discountText.trim().split(/\s+/)
     : [];
   const isWide = layout === "wide";
+  const galleryImages = isWide
+    ? Array.from(
+        new Set([banner.image, ...(banner.images ?? [])].filter(Boolean)),
+      )
+    : [banner.image];
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const safeImageIndex =
+    galleryImages.length > 0 ? activeImageIndex % galleryImages.length : 0;
+
+  useEffect(() => {
+    if (!isWide || galleryImages.length <= 1) return;
+
+    const timer = window.setInterval(() => {
+      setActiveImageIndex((current) => current + 1);
+    }, 4000);
+
+    return () => window.clearInterval(timer);
+  }, [isWide, galleryImages.length]);
 
   if (!isWide && banner.theme === "green") {
     const badgeText = banner.badge || banner.description;
@@ -100,7 +121,7 @@ export default function PromoBannerCard({
     return (
       <Link
         href={banner.href}
-        className="group relative flex min-h-[210px] flex-col overflow-hidden rounded-2xl bg-gradient-to-br from-[#eefbe8] via-[#e3f6dc] to-[#d2f0c8] p-5 text-[#0d3b1e] transition-shadow hover:shadow-md"
+        className="group relative flex min-h-52.5 flex-col overflow-hidden rounded-2xl bg-linear-to-br from-[#eefbe8] via-[#e3f6dc] to-[#d2f0c8] p-5 text-[#0d3b1e] transition-shadow hover:shadow-md"
       >
         {badgeText ? (
           <span className="relative z-10 inline-flex w-fit max-w-[88%] items-center gap-1.5 rounded-full bg-[#1f8a3b] py-1 pr-3 pl-1 text-[10px] font-bold uppercase tracking-wide text-white shadow-sm">
@@ -145,7 +166,7 @@ export default function PromoBannerCard({
         </div>
 
         <div
-          className="absolute inset-0 z-[1]"
+          className="absolute inset-0 z-1"
           style={{
             background:
               "linear-gradient(to right, rgba(238,251,232,0.98) 0%, rgba(238,251,232,0.94) 38%, rgba(227,246,220,0.62) 58%, rgba(210,240,200,0.22) 78%, rgba(210,240,200,0.05) 100%)",
@@ -159,9 +180,7 @@ export default function PromoBannerCard({
                 <span className="text-[9px] font-semibold normal-case">
                   {discountMatch[1]}
                 </span>
-                <span className="text-sm font-black">
-                  {discountMatch[2]}
-                </span>
+                <span className="text-sm font-black">{discountMatch[2]}</span>
               </span>
             ) : (
               banner.discountText
@@ -235,7 +254,7 @@ export default function PromoBannerCard({
         <span
           className={cn(
             "absolute z-10 flex size-14 items-center justify-center rounded-full bg-red-600 p-1 text-center text-[11px] font-bold leading-tight text-white shadow-md",
-            isWide ? "top-4 right-[46%]" : "top-4 left-[52%]",
+            isWide ? "top-4 right-[46%]" : "top-7 left-[68%]",
           )}
         >
           <span className="flex flex-col items-center">
@@ -255,22 +274,41 @@ export default function PromoBannerCard({
               ? "right-0 bottom-0 h-[66%] w-[80%]"
               : banner.theme === "green"
                 ? "right-0 bottom-0 h-[62%] w-[54%]"
-                : cn("right-2 bottom-2 h-[58%] w-[54%] rounded-xl", styles.image),
+                : cn(
+                    "right-2 bottom-2 h-[58%] w-[54%] rounded-xl",
+                    styles.image,
+                  ),
         )}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={banner.image}
-          alt={banner.title}
-          className={cn(
-            "h-full w-full transition-transform duration-300 group-hover:scale-105",
-            !isWide && banner.theme === "pink"
-              ? "object-contain object-bottom-right mix-blend-multiply"
-              : !isWide && banner.theme === "green"
-                ? "object-contain object-bottom-right"
-                : "object-cover object-center",
-          )}
-        />
+        {isWide ? (
+          galleryImages.map((image, index) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={`${image}-${index}`}
+              src={image}
+              alt={banner.title}
+              aria-hidden={index !== safeImageIndex}
+              className={cn(
+                "absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-700 group-hover:scale-105",
+                index === safeImageIndex ? "opacity-100" : "opacity-0",
+              )}
+            />
+          ))
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={banner.image}
+            alt={banner.title}
+            className={cn(
+              "h-full w-full transition-transform duration-300 group-hover:scale-105",
+              banner.theme === "pink"
+                ? "object-contain object-bottom-right mix-blend-multiply"
+                : banner.theme === "green"
+                  ? "object-contain object-bottom-right"
+                  : "object-cover object-center",
+            )}
+          />
+        )}
       </div>
 
       {isWide ? (

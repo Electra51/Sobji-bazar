@@ -1,41 +1,41 @@
-'use client'
+"use client";
 
-import { BadgePercent, EllipsisVertical, PhoneCall } from 'lucide-react'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { BadgePercent, EllipsisVertical, PhoneCall } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
-import { Button } from '@/components/ui/button'
-import { useAuth } from '@/lib/auth'
-import { cn } from '@/lib/utils'
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+} from "@/components/ui/dropdown-menu";
+import { useAuth } from "@/lib/auth";
+import { cn } from "@/lib/utils";
 
 const navLinks = [
-  { href: '/', label: 'Home' },
-  { href: '/shop', label: 'Shop' },
-  { href: '/about', label: 'About' },
-]
+  { href: "/", label: "Home" },
+  { href: "/shop", label: "Shop" },
+  { href: "/about", label: "About" },
+];
 
 export default function HeaderTwo() {
-  const pathname = usePathname()
-  const { user } = useAuth()
+  const pathname = usePathname();
+  const { user } = useAuth();
 
   const isActive = (href: string) =>
-    href === '/'
-      ? pathname === '/'
-      : pathname === href || pathname.startsWith(`${href}/`)
+    href === "/"
+      ? pathname === "/"
+      : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <div className="sticky top-0 z-40 border-b border-black/5 bg-primary text-primary-foreground shadow-sm">
       <div className="mx-auto flex w-full max-w-360 items-center gap-2 px-4 py-2 sm:gap-3 sm:px-6 lg:px-8">
         <nav className="flex items-center gap-1" aria-label="Main navigation">
           {navLinks.map((link) => {
-            const active = isActive(link.href)
+            const active = isActive(link.href);
 
             return (
               <Button
@@ -43,22 +43,25 @@ export default function HeaderTwo() {
                 asChild
                 variant="ghost"
                 className={cn(
-                  'rounded-full px-3 text-primary-foreground hover:bg-white/15 hover:text-primary-foreground sm:px-3.5',
-                  active && 'bg-white/15 font-semibold',
+                  "rounded-full px-3 text-primary-foreground hover:bg-white/15 hover:text-primary-foreground sm:px-3.5",
+                  active && "bg-white/15 font-semibold",
                 )}
               >
-                <Link href={link.href} aria-current={active ? 'page' : undefined}>
+                <Link
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                >
                   {link.label}
                 </Link>
               </Button>
-            )
+            );
           })}
         </nav>
 
         <div className="ml-auto flex items-center gap-2 lg:gap-3">
           <Link
             href="/weekly-discount"
-            className="hidden items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-sm font-medium transition-colors hover:bg-white/20 lg:flex"
+            className="hidden items-center gap-1.5 rounded-full  px-3 py-1.5 text-sm font-normal transition-colors hover:underline hover:font-medium lg:flex"
           >
             <BadgePercent className="size-4" />
             <span>Weekly Discount</span>
@@ -68,9 +71,9 @@ export default function HeaderTwo() {
 
           <a
             href="tel:+9888256666"
-            className="hidden items-center gap-2 rounded-lg bg-red-600 px-3 py-1.5 text-white shadow-sm transition-colors hover:bg-red-700 lg:flex"
+            className="hidden items-center gap-2 rounded-sm bg-red-600 px-3 py-2 text-white shadow-sm transition-colors hover:bg-red-700 lg:flex"
           >
-            <span className="flex size-7 items-center justify-center rounded-full bg-white/15">
+            <span className="flex size-7 items-center justify-center rounded-full bg-white/25">
               <PhoneCall className="size-3.5" />
             </span>
             <span className="leading-tight">
@@ -135,5 +138,5 @@ export default function HeaderTwo() {
         </div>
       </div>
     </div>
-  )
+  );
 }

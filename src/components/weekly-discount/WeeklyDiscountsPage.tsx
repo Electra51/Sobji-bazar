@@ -1,78 +1,78 @@
-'use client'
+"use client";
 
-import { useEffect, useMemo, useState } from 'react'
-import Link from 'next/link'
-import { BadgePercent, Clock, Plus, ShoppingBag } from 'lucide-react'
-import toast from 'react-hot-toast'
+import { BadgePercent, Clock, Plus, ShoppingBag } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import toast from "react-hot-toast";
 
-import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
-import { ApiError, formatPrice } from '@/lib/api'
-import { useCart } from '@/lib/cart'
-import { cn } from '@/lib/utils'
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { ApiError, formatPrice } from "@/lib/api";
+import { useCart } from "@/lib/cart";
+import { cn } from "@/lib/utils";
 import type {
   Product,
   WeeklyDiscountCurrent,
   WeeklyDiscountOffer,
-} from '@/types/api'
+} from "@/types/api";
 
 const unitLabels: Record<string, string> = {
-  KG: 'Kg',
-  GRAM: 'Gram',
-  PIECE: 'Piece',
-  PACK: 'Pack',
-  LITRE: 'Litre',
-  ML: 'ml',
-}
+  KG: "Kg",
+  GRAM: "Gram",
+  PIECE: "Piece",
+  PACK: "Pack",
+  LITRE: "Litre",
+  ML: "ml",
+};
 
 const getImage = (product: Product) =>
   product.primaryImage ??
   product.images?.find((item) => item.isPrimary)?.url ??
   product.images?.[0]?.url ??
-  null
+  null;
 
 const formatEndsAt = (value: string) =>
-  new Date(value).toLocaleString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+  new Date(value).toLocaleString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 
 function OfferCountdown({ endsAt }: { endsAt: string }) {
-  const [remaining, setRemaining] = useState<number | null>(null)
+  const [remaining, setRemaining] = useState<number | null>(null);
 
   useEffect(() => {
-    const target = new Date(endsAt).getTime()
+    const target = new Date(endsAt).getTime();
 
-    const update = () => setRemaining(Math.max(0, target - Date.now()))
-    update()
+    const update = () => setRemaining(Math.max(0, target - Date.now()));
+    update();
 
-    const timer = window.setInterval(update, 1000)
-    return () => window.clearInterval(timer)
-  }, [endsAt])
+    const timer = window.setInterval(update, 1000);
+    return () => window.clearInterval(timer);
+  }, [endsAt]);
 
   if (remaining === null) {
-    return null
+    return null;
   }
 
   if (remaining <= 0) {
     return (
       <p className="text-sm font-medium text-white/90">This offer has ended</p>
-    )
+    );
   }
 
-  const totalSeconds = Math.floor(remaining / 1000)
-  const days = Math.floor(totalSeconds / 86400)
-  const hours = Math.floor((totalSeconds % 86400) / 3600)
-  const minutes = Math.floor((totalSeconds % 3600) / 60)
-  const seconds = totalSeconds % 60
+  const totalSeconds = Math.floor(remaining / 1000);
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
   const units = [
-    { label: 'Days', value: days },
-    { label: 'Hours', value: hours },
-    { label: 'Mins', value: minutes },
-    { label: 'Secs', value: seconds },
-  ]
+    { label: "Days", value: days },
+    { label: "Hours", value: hours },
+    { label: "Mins", value: minutes },
+    { label: "Secs", value: seconds },
+  ];
 
   return (
     <div className="flex items-center gap-2">
@@ -82,7 +82,7 @@ function OfferCountdown({ endsAt }: { endsAt: string }) {
           className="flex min-w-14 flex-col items-center rounded-lg bg-white/15 px-2.5 py-2 backdrop-blur-sm"
         >
           <span className="text-lg font-bold leading-none tabular-nums">
-            {String(unit.value).padStart(2, '0')}
+            {String(unit.value).padStart(2, "0")}
           </span>
           <span className="mt-1 text-[10px] font-medium uppercase tracking-wide text-white/80">
             {unit.label}
@@ -90,19 +90,19 @@ function OfferCountdown({ endsAt }: { endsAt: string }) {
         </div>
       ))}
     </div>
-  )
+  );
 }
 
 function OfferProductCard({ offer }: { offer: WeeklyDiscountOffer }) {
-  const { addItem } = useCart()
-  const product = offer.product
+  const { addItem } = useCart();
+  const product = offer.product;
 
-  const variants = product.variants.filter((variant) => variant.isActive)
+  const variants = product.variants.filter((variant) => variant.isActive);
   const defaultVariant =
-    variants.find((variant) => variant.isDefault) ?? variants[0]
+    variants.find((variant) => variant.isDefault) ?? variants[0];
 
-  const [variantId, setVariantId] = useState(defaultVariant?.id ?? '')
-  const [adding, setAdding] = useState(false)
+  const [variantId, setVariantId] = useState(defaultVariant?.id ?? "");
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => {
     if (
@@ -111,53 +111,53 @@ function OfferProductCard({ offer }: { offer: WeeklyDiscountOffer }) {
         (variant) => variant.isActive && variant.id === variantId,
       )
     ) {
-      return
+      return;
     }
 
-    setVariantId(defaultVariant?.id ?? '')
-  }, [defaultVariant?.id, product.variants, variantId])
+    setVariantId(defaultVariant?.id ?? "");
+  }, [defaultVariant?.id, product.variants, variantId]);
 
   const selectedVariant =
-    variants.find((variant) => variant.id === variantId) ?? defaultVariant
-  const image = getImage(product)
+    variants.find((variant) => variant.id === variantId) ?? defaultVariant;
+  const image = getImage(product);
   const price =
     selectedVariant?.effectivePrice ??
     selectedVariant?.price ??
-    product.minPrice
+    product.minPrice;
   const originalPrice =
     selectedVariant?.originalPrice ??
     selectedVariant?.price ??
     product.originalMinPrice ??
-    null
+    null;
   const hasDiscount =
-    originalPrice != null && price != null && originalPrice > price
+    originalPrice != null && price != null && originalPrice > price;
   const discountPercent =
-    selectedVariant?.discountPercent ?? offer.discountPercent
+    selectedVariant?.discountPercent ?? offer.discountPercent;
   const unitLabel = selectedVariant?.label
     ? selectedVariant.label
     : selectedVariant?.unit
       ? unitLabels[selectedVariant.unit]
-      : ''
-  const outOfStock = !selectedVariant || selectedVariant.stock <= 0
+      : "";
+  const outOfStock = !selectedVariant || selectedVariant.stock <= 0;
 
   const addToBag = async () => {
-    if (!selectedVariant || outOfStock) return
+    if (!selectedVariant || outOfStock) return;
 
-    setAdding(true)
+    setAdding(true);
 
     try {
-      await addItem(selectedVariant.id, 1)
-      toast.success('Added to cart')
+      await addItem(selectedVariant.id, 1);
+      toast.success("Added to cart");
     } catch (error) {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not add this item to your cart.',
-      )
+          : "Could not add this item to your cart.",
+      );
     } finally {
-      setAdding(false)
+      setAdding(false);
     }
-  }
+  };
 
   return (
     <article className="relative flex flex-col rounded-xl border bg-card p-4 transition-shadow hover:shadow-md">
@@ -167,7 +167,7 @@ function OfferProductCard({ offer }: { offer: WeeklyDiscountOffer }) {
             -{discountPercent}%
           </span>
         ) : null}
-        <span className="rounded-md bg-emerald-600 px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm">
+        <span className="rounded-md bg-primary px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm">
           Weekly Discount
         </span>
       </div>
@@ -206,7 +206,7 @@ function OfferProductCard({ offer }: { offer: WeeklyDiscountOffer }) {
           </span>
         ) : null}
         <span className="text-lg font-bold text-red-600">
-          {price != null ? formatPrice(price) : 'Price unavailable'}
+          {price != null ? formatPrice(price) : "Price unavailable"}
         </span>
         {unitLabel ? (
           <span className="text-[11px] text-muted-foreground">
@@ -235,7 +235,7 @@ function OfferProductCard({ offer }: { offer: WeeklyDiscountOffer }) {
                 disabled={variant.stock <= 0}
               >
                 {variant.label ?? unitLabels[variant.unit] ?? variant.unit}
-                {variant.stock <= 0 ? ' (Out of stock)' : ''}
+                {variant.stock <= 0 ? " (Out of stock)" : ""}
               </option>
             ))}
           </select>
@@ -248,70 +248,72 @@ function OfferProductCard({ offer }: { offer: WeeklyDiscountOffer }) {
           onClick={() => void addToBag()}
         >
           <Plus className="size-4" />
-          {adding ? 'Adding…' : outOfStock ? 'Out of Stock' : 'Add to Cart'}
+          {adding ? "Adding…" : outOfStock ? "Out of Stock" : "Add to Cart"}
         </Button>
       </div>
     </article>
-  )
+  );
 }
 
 export default function WeeklyDiscountsPage({
   initialOffers,
   current,
 }: {
-  initialOffers: WeeklyDiscountOffer[]
-  current: WeeklyDiscountCurrent | null
+  initialOffers: WeeklyDiscountOffer[];
+  current: WeeklyDiscountCurrent | null;
 }) {
-  const [offers] = useState(initialOffers)
-  const [sort, setSort] = useState<'discount' | 'ending' | 'price' | 'newest'>(
-    'discount',
-  )
-  const [categoryId, setCategoryId] = useState<string>('all')
+  const [offers] = useState(initialOffers);
+  const [sort, setSort] = useState<"discount" | "ending" | "price" | "newest">(
+    "discount",
+  );
+  const [categoryId, setCategoryId] = useState<string>("all");
 
   const categories = useMemo(() => {
-    const map = new Map<string, string>()
+    const map = new Map<string, string>();
 
     for (const offer of offers) {
-      map.set(offer.product.category.id, offer.product.category.name)
+      map.set(offer.product.category.id, offer.product.category.name);
     }
 
-    return [...map.entries()].map(([id, name]) => ({ id, name }))
-  }, [offers])
+    return [...map.entries()].map(([id, name]) => ({ id, name }));
+  }, [offers]);
 
   const visibleOffers = useMemo(() => {
     const filtered =
-      categoryId === 'all'
+      categoryId === "all"
         ? offers
-        : offers.filter((offer) => offer.product.category.id === categoryId)
+        : offers.filter((offer) => offer.product.category.id === categoryId);
 
     return [...filtered].sort((first, second) => {
-      if (sort === 'ending') {
-        return new Date(first.endAt).getTime() - new Date(second.endAt).getTime()
+      if (sort === "ending") {
+        return (
+          new Date(first.endAt).getTime() - new Date(second.endAt).getTime()
+        );
       }
 
-      if (sort === 'price') {
+      if (sort === "price") {
         return (
           (first.product.minPrice ?? Number.MAX_SAFE_INTEGER) -
           (second.product.minPrice ?? Number.MAX_SAFE_INTEGER)
-        )
+        );
       }
 
-      if (sort === 'newest') {
+      if (sort === "newest") {
         return (
           new Date(second.createdAt).getTime() -
           new Date(first.createdAt).getTime()
-        )
+        );
       }
 
-      return second.discountPercent - first.discountPercent
-    })
-  }, [offers, categoryId, sort])
+      return second.discountPercent - first.discountPercent;
+    });
+  }, [offers, categoryId, sort]);
 
-  const endsAt = current?.endsAt ?? offers[0]?.endAt ?? null
+  const endsAt = current?.endsAt ?? offers[0]?.endAt ?? null;
 
   return (
     <section className="mx-auto w-full max-w-360 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-lime-600 p-6 text-white shadow-sm sm:p-8">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-700 via-primary to-lime-600 p-6 text-white shadow-sm sm:p-8">
         <div className="absolute -top-16 -right-16 size-56 rounded-full bg-white/10" />
         <div className="absolute -bottom-20 left-1/3 size-56 rounded-full bg-white/5" />
 
@@ -325,14 +327,14 @@ export default function WeeklyDiscountsPage({
               Weekly Discount
             </h1>
             <p className="mt-2 text-sm text-white/85 sm:text-base">
-              Save more on your weekly grocery run. These deals are approved
-              by our team and refresh every week — grab them before the
-              countdown ends.
+              Save more on your weekly grocery run. These deals are approved by
+              our team and refresh every week — grab them before the countdown
+              ends.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-medium">
                 {current?.activeCount ?? offers.length} active offer
-                {(current?.activeCount ?? offers.length) === 1 ? '' : 's'}
+                {(current?.activeCount ?? offers.length) === 1 ? "" : "s"}
               </span>
               {(current?.maxDiscountPercent ?? 0) > 0 ? (
                 <span className="rounded-full bg-yellow-400 px-3 py-1 text-xs font-bold text-foreground">
@@ -362,8 +364,8 @@ export default function WeeklyDiscountsPage({
             No weekly discounts right now
           </h2>
           <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-            New weekly offers are added regularly. Check back soon or browse
-            the full shop in the meantime.
+            New weekly offers are added regularly. Check back soon or browse the
+            full shop in the meantime.
           </p>
           <Button asChild className="mt-5">
             <Link href="/shop">Browse shop</Link>
@@ -380,13 +382,13 @@ export default function WeeklyDiscountsPage({
               <button
                 type="button"
                 role="tab"
-                aria-selected={categoryId === 'all'}
-                onClick={() => setCategoryId('all')}
+                aria-selected={categoryId === "all"}
+                onClick={() => setCategoryId("all")}
                 className={cn(
-                  'shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition-colors',
-                  categoryId === 'all'
-                    ? 'bg-primary text-primary-foreground'
-                    : 'border bg-white text-muted-foreground hover:text-foreground',
+                  "shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
+                  categoryId === "all"
+                    ? "bg-primary text-primary-foreground"
+                    : "border bg-white text-muted-foreground hover:text-foreground",
                 )}
               >
                 All offers
@@ -399,10 +401,10 @@ export default function WeeklyDiscountsPage({
                   aria-selected={categoryId === category.id}
                   onClick={() => setCategoryId(category.id)}
                   className={cn(
-                    'shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition-colors',
+                    "shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
                     categoryId === category.id
-                      ? 'bg-primary text-primary-foreground'
-                      : 'border bg-white text-muted-foreground hover:text-foreground',
+                      ? "bg-primary text-primary-foreground"
+                      : "border bg-white text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {category.name}
@@ -415,10 +417,10 @@ export default function WeeklyDiscountsPage({
               onChange={(event) =>
                 setSort(
                   event.target.value as
-                    | 'discount'
-                    | 'ending'
-                    | 'price'
-                    | 'newest',
+                    | "discount"
+                    | "ending"
+                    | "price"
+                    | "newest",
                 )
               }
               aria-label="Sort weekly discounts"
@@ -445,5 +447,5 @@ export default function WeeklyDiscountsPage({
         </>
       )}
     </section>
-  )
+  );
 }

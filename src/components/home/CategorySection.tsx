@@ -1,22 +1,24 @@
-import Link from 'next/link'
+import Link from "next/link";
 
-import { Card } from '@/components/ui/card'
-import { api, safeApi } from '@/lib/api'
-import type { Category } from '@/types/api'
+import { Card } from "@/components/ui/card";
+import { api, safeApi } from "@/lib/api";
+import type { Category } from "@/types/api";
 
 export default async function CategorySection() {
   const categories = await safeApi(() =>
-    api.get<Category[]>('/api/v1/category/top?limit=6'),
-  )
+    api.get<Category[]>("/api/v1/category/top?limit=6"),
+  );
 
   if (!categories?.length) {
-    return null
+    return null;
   }
 
   return (
     <section className="mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-8">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-6">
         <h2 className="text-xl font-semibold">Top categories</h2>
+        <span className="hidden h-0.5 w-10 shrink-0 rounded-full bg-primary sm:block" />
+        <span className="hidden h-px flex-1 bg-border sm:block" />
       </div>
 
       <div className="my-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
@@ -39,13 +41,13 @@ export default async function CategorySection() {
                 {category.name}
               </span>
               <span className="text-xs text-muted-foreground">
-                {category.quantity ?? 0}{' '}
-                {category.quantity === 1 ? 'product' : 'products'}
+                {category.quantity ?? 0}{" "}
+                {category.quantity === 1 ? "product" : "products"}
               </span>
             </Card>
           </Link>
         ))}
       </div>
     </section>
-  )
+  );
 }

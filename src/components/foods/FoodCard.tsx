@@ -1,40 +1,40 @@
-'use client'
+"use client";
 
-import { useEffect, useState } from 'react'
-import Link from 'next/link'
-import { Plus } from 'lucide-react'
-import toast from 'react-hot-toast'
+import { Plus } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 
-import RatingStars from '@/components/home/RatingStars'
-import WishlistButton from '@/components/home/WishlistButton'
-import { Button } from '@/components/ui/button'
-import { ApiError, formatPrice } from '@/lib/api'
-import { useCart } from '@/lib/cart'
-import type { Product } from '@/types/api'
+import RatingStars from "@/components/home/RatingStars";
+import WishlistButton from "@/components/home/WishlistButton";
+import { Button } from "@/components/ui/button";
+import { ApiError, formatPrice } from "@/lib/api";
+import { useCart } from "@/lib/cart";
+import type { Product } from "@/types/api";
 
 const unitLabels: Record<string, string> = {
-  KG: 'Kg',
-  GRAM: 'Gram',
-  PIECE: 'Piece',
-  PACK: 'Pack',
-  LITRE: 'Litre',
-  ML: 'ml',
-}
+  KG: "Kg",
+  GRAM: "Gram",
+  PIECE: "Piece",
+  PACK: "Pack",
+  LITRE: "Litre",
+  ML: "ml",
+};
 
 const formatDiscount = (amount: number) =>
   Number.isInteger(amount)
     ? `৳${amount}`
-    : `৳${amount.toFixed(2).replace(/\.?0+$/, '')}`
+    : `৳${amount.toFixed(2).replace(/\.?0+$/, "")}`;
 
 export default function FoodCard({ product }: { product: Product }) {
-  const { addItem } = useCart()
+  const { addItem } = useCart();
 
-  const variants = product.variants.filter((variant) => variant.isActive)
+  const variants = product.variants.filter((variant) => variant.isActive);
   const defaultVariant =
-    variants.find((variant) => variant.isDefault) ?? variants[0]
+    variants.find((variant) => variant.isDefault) ?? variants[0];
 
-  const [variantId, setVariantId] = useState(defaultVariant?.id ?? '')
-  const [adding, setAdding] = useState(false)
+  const [variantId, setVariantId] = useState(defaultVariant?.id ?? "");
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => {
     if (
@@ -43,58 +43,58 @@ export default function FoodCard({ product }: { product: Product }) {
         (variant) => variant.isActive && variant.id === variantId,
       )
     ) {
-      return
+      return;
     }
 
-    setVariantId(defaultVariant?.id ?? '')
-  }, [defaultVariant?.id, product.variants, variantId])
+    setVariantId(defaultVariant?.id ?? "");
+  }, [defaultVariant?.id, product.variants, variantId]);
 
   const selectedVariant =
-    variants.find((variant) => variant.id === variantId) ?? defaultVariant
+    variants.find((variant) => variant.id === variantId) ?? defaultVariant;
   const image =
     product.primaryImage ??
     product.images?.find((item) => item.isPrimary)?.url ??
     product.images?.[0]?.url ??
-    null
+    null;
   const price =
     selectedVariant?.effectivePrice ??
     selectedVariant?.price ??
-    product.minPrice
+    product.minPrice;
   const originalPrice =
-    selectedVariant?.originalPrice ?? selectedVariant?.price ?? null
-  const mrp = selectedVariant?.mrp ?? null
+    selectedVariant?.originalPrice ?? selectedVariant?.price ?? null;
+  const mrp = selectedVariant?.mrp ?? null;
   const comparePrice =
-    product.weeklyDiscount != null ? originalPrice : (mrp ?? originalPrice)
+    product.weeklyDiscount != null ? originalPrice : (mrp ?? originalPrice);
   const hasDiscount =
-    comparePrice != null && price != null && comparePrice > price
+    comparePrice != null && price != null && comparePrice > price;
   const discountAmount = hasDiscount
     ? Math.round((comparePrice - price) * 100) / 100
-    : 0
+    : 0;
   const unitLabel = selectedVariant?.label
     ? selectedVariant.label
     : selectedVariant?.unit
       ? unitLabels[selectedVariant.unit]
-      : ''
-  const outOfStock = !selectedVariant || selectedVariant.stock <= 0
+      : "";
+  const outOfStock = !selectedVariant || selectedVariant.stock <= 0;
 
   const addToBag = async () => {
-    if (!selectedVariant || outOfStock) return
+    if (!selectedVariant || outOfStock) return;
 
-    setAdding(true)
+    setAdding(true);
 
     try {
-      await addItem(selectedVariant.id, 1)
-      toast.success('Added to cart')
+      await addItem(selectedVariant.id, 1);
+      toast.success("Added to cart");
     } catch (error) {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not add this item to your cart.',
-      )
+          : "Could not add this item to your cart.",
+      );
     } finally {
-      setAdding(false)
+      setAdding(false);
     }
-  }
+  };
 
   return (
     <article className="relative flex h-full w-full flex-col items-center rounded-xl border bg-card p-4 pt-6 text-center shadow-sm transition-shadow hover:shadow-md">
@@ -107,7 +107,7 @@ export default function FoodCard({ product }: { product: Product }) {
         <span
           className="absolute top-0 left-2 z-10 flex w-14 flex-col items-center bg-red-600 px-1 pt-1 pb-2 text-[10px] font-bold leading-tight text-white"
           style={{
-            clipPath: 'polygon(0 0, 100% 0, 100% 88%, 50% 100%, 0 88%)',
+            clipPath: "polygon(0 0, 100% 0, 100% 88%, 50% 100%, 0 88%)",
           }}
         >
           <span>{formatDiscount(discountAmount)}</span>
@@ -134,7 +134,7 @@ export default function FoodCard({ product }: { product: Product }) {
           )}
 
           {product.weeklyDiscount ? (
-            <span className="absolute bottom-0 left-0 rounded-md bg-emerald-600 px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm">
+            <span className="absolute bottom-0 left-0 rounded-md bg-primary px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm">
               Weekly Discount
             </span>
           ) : null}
@@ -155,7 +155,7 @@ export default function FoodCard({ product }: { product: Product }) {
           </span>
         ) : null}
         <span className="text-base font-bold text-red-600">
-          {price != null ? formatPrice(price) : 'Price unavailable'}
+          {price != null ? formatPrice(price) : "Price unavailable"}
         </span>
         {unitLabel ? (
           <span className="text-[11px] text-muted-foreground">
@@ -186,7 +186,7 @@ export default function FoodCard({ product }: { product: Product }) {
                 disabled={variant.stock <= 0}
               >
                 {variant.label ?? unitLabels[variant.unit] ?? variant.unit}
-                {variant.stock <= 0 ? ' (Out of stock)' : ''}
+                {variant.stock <= 0 ? " (Out of stock)" : ""}
               </option>
             ))}
           </select>
@@ -199,9 +199,9 @@ export default function FoodCard({ product }: { product: Product }) {
           onClick={() => void addToBag()}
         >
           <Plus className="size-4" />
-          {adding ? 'Adding…' : outOfStock ? 'Out of Stock' : 'Add to Cart'}
+          {adding ? "Adding…" : outOfStock ? "Out of Stock" : "Add to Cart"}
         </Button>
       </div>
     </article>
-  )
+  );
 }

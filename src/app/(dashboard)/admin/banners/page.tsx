@@ -47,6 +47,7 @@ interface BannerFormState {
   subtitle: string
   description: string
   image: string
+  images: string[]
   href: string
   ctaLabel: string
   priceLabel: string
@@ -64,6 +65,7 @@ const emptyForm: BannerFormState = {
   subtitle: '',
   description: '',
   image: '',
+  images: [],
   href: '/shop',
   ctaLabel: 'Shop Now',
   priceLabel: '',
@@ -81,6 +83,7 @@ const toFormState = (banner: Banner): BannerFormState => ({
   subtitle: banner.subtitle ?? '',
   description: banner.description ?? '',
   image: banner.image,
+  images: banner.images ?? [],
   href: banner.href,
   ctaLabel: banner.ctaLabel ?? 'Shop Now',
   priceLabel: banner.priceLabel ?? '',
@@ -98,9 +101,11 @@ export default function AdminBannersPage() {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [uploadingGallery, setUploadingGallery] = useState(false)
   const [pendingId, setPendingId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const galleryInputRef = useRef<HTMLInputElement>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -179,6 +184,49 @@ export default function AdminBannersPage() {
     }
   }
 
+  const handleGalleryUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const files = Array.from(event.target.files ?? [])
+    event.target.value = ''
+
+    const imageFiles = files.filter((file) => file.type.startsWith('image/'))
+
+    if (imageFiles.length === 0) {
+      setError('Please choose image files.')
+      return
+    }
+
+    setError(null)
+    setUploadingGallery(true)
+
+    try {
+      const urls: string[] = []
+
+      for (const file of imageFiles) {
+        const uploaded = await uploadFile<{ url: string; publicId: string }>(
+          '/api/v1/banner/upload-image',
+          file,
+        )
+        urls.push(uploaded.url)
+      }
+
+      setForm((current) => ({
+        ...current,
+        images: [...current.images, ...urls].slice(0, 10),
+      }))
+      toast.success(`${urls.length} gallery image(s) uploaded`)
+    } catch (uploadError) {
+      setError(
+        uploadError instanceof ApiError
+          ? uploadError.message
+          : 'Could not upload the gallery images.',
+      )
+    } finally {
+      setUploadingGallery(false)
+    }
+  }
+
   const saveBanner = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setError(null)
@@ -205,6 +253,7 @@ export default function AdminBannersPage() {
       theme: form.theme,
       title: form.title.trim(),
       image: form.image.trim(),
+      images: form.images,
       href: form.href.trim() || '/shop',
       ctaLabel: form.ctaLabel.trim() || 'Shop Now',
       sortOrder: Number(form.sortOrder) || 0,
@@ -619,6 +668,121 @@ export default function AdminBannersPage() {
                     ))}
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-2 rounded-lg border bg-muted/30 p-4">
+            <div>
+              <Label>Gallery images (image carousel)</Label>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Main banner image + এই gallery-র image মিলে ২+ হলে wide promo
+                card-এ text একই থেকে শুধু image auto-rotate হবে (কোনো dot দেখাবে
+                না)। Main image সবসময় প্রথম slide হিসেবে থাকবে।
+              </p>
+            </div>
+
+            <input
+              ref={galleryInputRef}
+              type="file"
+              accept="image/*"
+              multiple
+              className="hidden"
+              onChange={(event) => void handleGalleryUpload(event)}
+            />
+
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={uploadingGallery}
+                onClick={() => galleryInputRef.current?.click()}
+              >
+                {uploadingGallery ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <Upload className="size-4" />
+                )}
+                {uploadingGallery ? 'Uploading…' : 'Upload multiple images'}
+              </Button>
+              {form.images.length > 0 ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  disabled={uploadingGallery}
+                  onClick={() => updateField('images', [])}
+                >
+                  <X className="size-4" />
+                  Clear gallery
+                </Button>
+              ) : null}
+            </div>
+
+            {form.images.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {form.images.map((src, index) => (
+                  <div
+                    key={`${src}-${index}`}
+                    className="relative h-16 w-24 overflow-hidden rounded-md border bg-background"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={src}
+                      alt={`Gallery image ${index + 1}`}
+                      className="h-full w-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateField(
+                          'images',
+                          form.images.filter((_, itemIndex) => itemIndex !== index),
+                        )
+                      }
+                      aria-label={`Remove gallery image ${index + 1}`}
+                      className="absolute top-1 right-1 flex size-5 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
+                    >
+                      <X className="size-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+
+            <div>
+              <p className="text-xs text-muted-foreground">
+                Add a sample image to gallery:
+              </p>
+              <div className="mt-1.5 flex flex-wrap gap-2">
+                {sampleImages.map((src) => {
+                  const alreadyAdded = form.images.includes(src)
+                  return (
+                    <button
+                      key={src}
+                      type="button"
+                      disabled={alreadyAdded || form.images.length >= 10}
+                      onClick={() =>
+                        updateField('images', [...form.images, src])
+                      }
+                      aria-label={`Add ${src} to gallery`}
+                      className={cn(
+                        'h-12 w-16 overflow-hidden rounded-md border-2 transition-opacity',
+                        alreadyAdded
+                          ? 'border-primary opacity-40'
+                          : 'border-transparent hover:border-primary/40',
+                      )}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={src}
+                        alt=""
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
+                  )
+                })}
               </div>
             </div>
           </div>

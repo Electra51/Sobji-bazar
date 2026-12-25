@@ -1,34 +1,43 @@
 import { api, safeApi } from "@/lib/api";
-import type { Paginated, Product } from "@/types/api";
+import type { Category, Paginated, Product } from "@/types/api";
 import FeaturedCategoryRail from "./FeaturedCategoryRail";
 
-const cleaningPattern = /clean|household|detergent|hygiene/i;
+const HOUSEHOLD_CLEANING_SLUG = "household-cleaning";
+const householdCleaningPattern = /household|cleaning/i;
 
 export default async function CleaningEssentialsSection() {
-  const products = await safeApi(() =>
-    api.get<Paginated<Product>>("/api/v1/product?limit=50&sort=newest"),
+  const categories = await safeApi(() =>
+    api.get<Category[]>("/api/v1/category"),
   );
 
-  const all = products?.items ?? [];
+  const category = categories?.find(
+    (item) =>
+      item.slug === HOUSEHOLD_CLEANING_SLUG ||
+      householdCleaningPattern.test(item.name),
+  );
 
-  if (all.length === 0) {
+  if (!category) {
     return null;
   }
 
-  const matched = all.filter(
-    (product) =>
-      cleaningPattern.test(product.category.name) ||
-      cleaningPattern.test(product.category.slug),
+  const products = await safeApi(() =>
+    api.get<Paginated<Product>>(
+      `/api/v1/product?categoryId=${category.id}&limit=6&sort=newest`,
+    ),
   );
 
-  const items = (matched.length > 0 ? matched : all).slice(0, 12);
+  const items = (products?.items ?? []).slice(0, 6);
+
+  if (items.length === 0) {
+    return null;
+  }
 
   return (
     <section className="mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-8">
-      <div className="text-start">
-        <h2 className="text-xl font-bold tracking-wide text-foreground sm:text-2xl">
-          Everyday Cleaning Essentials
-        </h2>
+      <div className="text-start flex justify-center items-center gap-5">
+        <h2 className="text-xl font-semibold">Everyday Cleaning Essentials</h2>
+        <span className="hidden h-0.5 w-10 shrink-0 rounded-full bg-primary sm:block" />
+        <span className="hidden h-px flex-1 bg-border sm:block" />
       </div>
 
       <FeaturedCategoryRail
