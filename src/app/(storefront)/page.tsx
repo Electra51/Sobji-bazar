@@ -3,10 +3,10 @@ import CleaningEssentialsSection from "@/components/home/CleaningEssentialsSecti
 import DailyNecessitiesSection from "@/components/home/DailyNecessitiesSection";
 import DealOfWeekSection from "@/components/home/DealOfWeekSection";
 import FreshVegetablesSection from "@/components/home/FreshVegetablesSection";
+import FrozenFoodsSection from "@/components/home/FrozenFoodsSection";
 import Hero from "@/components/home/Hero";
 import RecommendedSection from "@/components/home/RecommendedSection";
 import SecondSection from "@/components/home/SecondSection";
-import SnacksSection from "@/components/home/SnacksSection";
 import SpiceSection from "@/components/home/SpiceSection";
 import ThirdSection from "@/components/home/ThirdSection";
 import TopRatedSection from "@/components/home/TopRatedSection";
@@ -25,7 +25,7 @@ export default function HomePage() {
       <SecondSection />
 
       <SpiceSection />
-      <SnacksSection />
+      <FrozenFoodsSection />
       <DailyNecessitiesSection />
       <FreshVegetablesSection />
 

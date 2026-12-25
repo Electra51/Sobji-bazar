@@ -22,6 +22,7 @@ type SortOption = 'newest' | 'name' | 'price_asc' | 'price_desc'
 interface ShopBrowserProps {
   categories: Category[]
   initialSearch?: string
+  initialCategoryIds?: string[]
   initialProducts: Product[]
   initialTotal: number
   initialTotalPages: number
@@ -32,6 +33,7 @@ interface ShopBrowserProps {
 export default function ShopBrowser({
   categories,
   initialSearch = '',
+  initialCategoryIds = [],
   initialProducts,
   initialTotal,
   initialTotalPages,
@@ -44,7 +46,8 @@ export default function ShopBrowser({
   const [loading, setLoading] = useState(false)
 
   const [search, setSearch] = useState(initialSearch)
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([])
+  const [selectedCategories, setSelectedCategories] =
+    useState<string[]>(initialCategoryIds)
   const [expandedCategories, setExpandedCategories] = useState<
     Record<string, boolean>
   >({})
