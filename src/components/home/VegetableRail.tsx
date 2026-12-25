@@ -2,20 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 import { Button } from '@/components/ui/button'
 import { ApiError, formatPrice } from '@/lib/api'
-import { useAuth } from '@/lib/auth'
 import { useCart } from '@/lib/cart'
 import type { Product } from '@/types/api'
 
 function ProductCard({ product }: { product: Product }) {
-  const router = useRouter()
-  const pathname = usePathname()
-  const { user } = useAuth()
   const { addItem } = useCart()
 
   const variants = product.variants.filter((variant) => variant.isActive)
@@ -51,12 +46,6 @@ function ProductCard({ product }: { product: Product }) {
 
   const addToBag = async () => {
     if (!selectedVariant || outOfStock) return
-
-    if (!user) {
-      toast('Please sign in to add items to your cart.')
-      router.push(`/login?redirect=${encodeURIComponent(pathname || '/')}`)
-      return
-    }
 
     setAdding(true)
 

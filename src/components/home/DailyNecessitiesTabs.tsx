@@ -1,35 +1,30 @@
-'use client'
+"use client";
 
-import { useCallback, useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
-import toast from 'react-hot-toast'
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import toast from "react-hot-toast";
 
-import { Button } from '@/components/ui/button'
-import { ApiError, formatPrice } from '@/lib/api'
-import { useAuth } from '@/lib/auth'
-import { useCart } from '@/lib/cart'
-import { cn } from '@/lib/utils'
-import type { Product } from '@/types/api'
+import { Button } from "@/components/ui/button";
+import { ApiError, formatPrice } from "@/lib/api";
+import { useCart } from "@/lib/cart";
+import { cn } from "@/lib/utils";
+import type { Product } from "@/types/api";
 
 interface ProductGroup {
-  category: { id: string; name: string; slug: string }
-  products: Product[]
+  category: { id: string; name: string; slug: string };
+  products: Product[];
 }
 
 function ProductCard({ product }: { product: Product }) {
-  const router = useRouter()
-  const pathname = usePathname()
-  const { user } = useAuth()
-  const { addItem } = useCart()
+  const { addItem } = useCart();
 
-  const variants = product.variants.filter((variant) => variant.isActive)
+  const variants = product.variants.filter((variant) => variant.isActive);
   const defaultVariant =
-    variants.find((variant) => variant.isDefault) ?? variants[0]
+    variants.find((variant) => variant.isDefault) ?? variants[0];
 
-  const [variantId, setVariantId] = useState(defaultVariant?.id ?? '')
-  const [adding, setAdding] = useState(false)
+  const [variantId, setVariantId] = useState(defaultVariant?.id ?? "");
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => {
     if (
@@ -38,50 +33,47 @@ function ProductCard({ product }: { product: Product }) {
         (variant) => variant.isActive && variant.id === variantId,
       )
     ) {
-      return
+      return;
     }
 
-    setVariantId(defaultVariant?.id ?? '')
-  }, [defaultVariant?.id, product.variants, variantId])
+    setVariantId(defaultVariant?.id ?? "");
+  }, [defaultVariant?.id, product.variants, variantId]);
 
   const selectedVariant =
-    variants.find((variant) => variant.id === variantId) ?? defaultVariant
+    variants.find((variant) => variant.id === variantId) ?? defaultVariant;
   const image =
     product.primaryImage ??
     product.images?.find((item) => item.isPrimary)?.url ??
     product.images?.[0]?.url ??
-    null
-  const price = selectedVariant?.effectivePrice ?? selectedVariant?.price ?? product.minPrice
-  const unitLabel = selectedVariant?.label ?? selectedVariant?.unit ?? ''
-  const outOfStock = !selectedVariant || selectedVariant.stock <= 0
+    null;
+  const price =
+    selectedVariant?.effectivePrice ??
+    selectedVariant?.price ??
+    product.minPrice;
+  const unitLabel = selectedVariant?.label ?? selectedVariant?.unit ?? "";
+  const outOfStock = !selectedVariant || selectedVariant.stock <= 0;
 
   const addToBag = async () => {
-    if (!selectedVariant || outOfStock) return
+    if (!selectedVariant || outOfStock) return;
 
-    if (!user) {
-      toast('Please sign in to add items to your cart.')
-      router.push(`/login?redirect=${encodeURIComponent(pathname || '/')}`)
-      return
-    }
-
-    setAdding(true)
+    setAdding(true);
 
     try {
-      await addItem(selectedVariant.id, 1)
-      toast.success('Added to cart')
+      await addItem(selectedVariant.id, 1);
+      toast.success("Added to cart");
     } catch (error) {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not add this item to your cart.',
-      )
+          : "Could not add this item to your cart.",
+      );
     } finally {
-      setAdding(false)
+      setAdding(false);
     }
-  }
+  };
 
   return (
-    <article className="flex w-[200px] shrink-0 snap-start flex-col items-center border-r p-4 text-center last:border-r-0 sm:w-[220px]">
+    <article className="flex w-50 shrink-0 snap-start flex-col items-center border-r p-4 text-center last:border-r-0 sm:w-55">
       <Link
         href={`/product/${product.slug}`}
         className="flex w-full flex-col items-center"
@@ -111,7 +103,7 @@ function ProductCard({ product }: { product: Product }) {
 
       <div className="mt-2 flex flex-wrap items-baseline justify-center gap-1">
         <span className="text-base font-bold text-red-600">
-          {price != null ? formatPrice(price) : '—'}
+          {price != null ? formatPrice(price) : "—"}
         </span>
         {unitLabel ? (
           <span className="text-[11px] text-muted-foreground">
@@ -126,7 +118,7 @@ function ProductCard({ product }: { product: Product }) {
             value={variantId}
             onChange={(event) => setVariantId(event.target.value)}
             aria-label={`Choose variant for ${product.name}`}
-            className="mx-auto mb-2 flex h-8 w-full max-w-[130px] rounded-md border border-input bg-background px-2 text-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="mx-auto mb-2 flex h-8 w-full max-w-32.5 rounded-md border border-input bg-background px-2 text-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             {variants.map((variant) => (
               <option
@@ -135,7 +127,7 @@ function ProductCard({ product }: { product: Product }) {
                 disabled={variant.stock <= 0}
               >
                 {variant.label ?? variant.unit}
-                {variant.stock <= 0 ? ' (Out of stock)' : ''}
+                {variant.stock <= 0 ? " (Out of stock)" : ""}
               </option>
             ))}
           </select>
@@ -148,71 +140,73 @@ function ProductCard({ product }: { product: Product }) {
           onClick={() => void addToBag()}
         >
           <Plus className="size-4" />
-          {adding ? 'Adding…' : outOfStock ? 'Out of Stock' : 'Add to Cart'}
+          {adding ? "Adding…" : outOfStock ? "Out of Stock" : "Add to Cart"}
         </Button>
       </div>
     </article>
-  )
+  );
 }
 
 export default function DailyNecessitiesTabs({
   groups,
 }: {
-  groups: ProductGroup[]
+  groups: ProductGroup[];
 }) {
-  const [activeId, setActiveId] = useState(groups[0]?.category.id ?? '')
-  const railRef = useRef<HTMLDivElement>(null)
-  const [canScrollLeft, setCanScrollLeft] = useState(false)
-  const [canScrollRight, setCanScrollRight] = useState(false)
+  const [activeId, setActiveId] = useState(groups[0]?.category.id ?? "");
+  const railRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
 
   const activeGroup =
-    groups.find((group) => group.category.id === activeId) ?? groups[0]
-  const products = activeGroup?.products ?? []
+    groups.find((group) => group.category.id === activeId) ?? groups[0];
+  const products = activeGroup?.products ?? [];
 
   const updateArrows = useCallback(() => {
-    const rail = railRef.current
-    if (!rail) return
+    const rail = railRef.current;
+    if (!rail) return;
 
-    setCanScrollLeft(rail.scrollLeft > 4)
-    setCanScrollRight(rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 4)
-  }, [])
-
-  useEffect(() => {
-    const rail = railRef.current
-    if (rail) rail.scrollLeft = 0
-
-    const frame = window.requestAnimationFrame(updateArrows)
-    return () => window.cancelAnimationFrame(frame)
-  }, [activeId, updateArrows])
+    setCanScrollLeft(rail.scrollLeft > 4);
+    setCanScrollRight(
+      rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 4,
+    );
+  }, []);
 
   useEffect(() => {
-    window.addEventListener('resize', updateArrows)
-    return () => window.removeEventListener('resize', updateArrows)
-  }, [updateArrows])
+    const rail = railRef.current;
+    if (rail) rail.scrollLeft = 0;
+
+    const frame = window.requestAnimationFrame(updateArrows);
+    return () => window.cancelAnimationFrame(frame);
+  }, [activeId, updateArrows]);
+
+  useEffect(() => {
+    window.addEventListener("resize", updateArrows);
+    return () => window.removeEventListener("resize", updateArrows);
+  }, [updateArrows]);
 
   const scroll = (direction: number) => {
-    const rail = railRef.current
-    if (!rail) return
+    const rail = railRef.current;
+    if (!rail) return;
 
     rail.scrollBy({
       left: direction * Math.max(rail.clientWidth * 0.8, 320),
-      behavior: 'smooth',
-    })
-  }
+      behavior: "smooth",
+    });
+  };
 
   if (groups.length === 0 || !activeGroup) {
-    return null
+    return null;
   }
 
   return (
     <div>
       <div
-        className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex gap-2 items-center overflow-x-auto pb-1 scrollbar-none [&::-webkit-scrollbar]:hidden"
         role="tablist"
         aria-label="Daily necessities categories"
       >
         {groups.map((group) => {
-          const active = group.category.id === activeGroup.category.id
+          const active = group.category.id === activeGroup.category.id;
 
           return (
             <button
@@ -222,16 +216,18 @@ export default function DailyNecessitiesTabs({
               aria-selected={active}
               onClick={() => setActiveId(group.category.id)}
               className={cn(
-                'shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition-colors',
+                "shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
                 active
-                  ? 'bg-yellow-400 font-semibold text-foreground'
-                  : 'border bg-white text-muted-foreground hover:text-foreground',
+                  ? "bg-yellow-400 font-semibold text-foreground"
+                  : "border bg-white text-muted-foreground hover:text-foreground",
               )}
             >
               {group.category.name}
             </button>
-          )
+          );
         })}
+        <span className="hidden h-0.5 w-10 shrink-0 rounded-full bg-primary sm:block" />
+        <span className="hidden h-px flex-1 bg-border sm:block" />
       </div>
 
       <div className="relative mt-3">
@@ -239,7 +235,7 @@ export default function DailyNecessitiesTabs({
           <div
             ref={railRef}
             onScroll={updateArrows}
-            className="flex snap-x overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex snap-x overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden"
             role="tabpanel"
             aria-label={activeGroup.category.name}
           >
@@ -272,5 +268,5 @@ export default function DailyNecessitiesTabs({
         ) : null}
       </div>
     </div>
-  )
+  );
 }

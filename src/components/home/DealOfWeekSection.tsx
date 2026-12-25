@@ -1,75 +1,74 @@
-import Image from 'next/image'
-import Link from 'next/link'
+import Image from "next/image";
+import Link from "next/link";
 
-import DealCountdown from './DealCountdown'
-import RatingStars from './RatingStars'
-import WishlistButton from './WishlistButton'
-import { api, formatPrice, safeApi } from '@/lib/api'
-import type { Paginated, Product } from '@/types/api'
+import { api, formatPrice, safeApi } from "@/lib/api";
+import type { Paginated, Product } from "@/types/api";
+import DealCountdown from "./DealCountdown";
+import RatingStars from "./RatingStars";
+import WishlistButton from "./WishlistButton";
 
 const getActiveVariants = (product: Product) =>
-  product.variants.filter((variant) => variant.isActive)
+  product.variants.filter((variant) => variant.isActive);
 
 const getProductPricing = (product: Product) => {
-  const variants = getActiveVariants(product)
-  const prices = variants.map((variant) => variant.price)
+  const variants = getActiveVariants(product);
+  const prices = variants.map((variant) => variant.price);
   const minPrice =
-    product.minPrice ?? (prices.length ? Math.min(...prices) : null)
+    product.minPrice ?? (prices.length ? Math.min(...prices) : null);
   const maxPrice =
-    product.maxPrice ?? (prices.length ? Math.max(...prices) : null)
+    product.maxPrice ?? (prices.length ? Math.max(...prices) : null);
   const defaultVariant =
-    variants.find((variant) => variant.isDefault) ?? variants[0]
-  const mrp = defaultVariant?.mrp ?? null
-  const price = defaultVariant?.effectivePrice ?? defaultVariant?.price ?? minPrice
-  const hasDiscount = mrp != null && price != null && mrp > price
+    variants.find((variant) => variant.isDefault) ?? variants[0];
+  const mrp = defaultVariant?.mrp ?? null;
+  const price =
+    defaultVariant?.effectivePrice ?? defaultVariant?.price ?? minPrice;
+  const hasDiscount = mrp != null && price != null && mrp > price;
   const percent =
     hasDiscount && mrp != null && price != null
       ? Math.round(((mrp - price) / mrp) * 100)
-      : null
-  const isRange =
-    minPrice != null && maxPrice != null && minPrice !== maxPrice
+      : null;
+  const isRange = minPrice != null && maxPrice != null && minPrice !== maxPrice;
   const priceText = isRange
     ? `${formatPrice(minPrice)} – ${formatPrice(maxPrice)}`
     : price != null
       ? formatPrice(price)
-      : 'Price unavailable'
+      : "Price unavailable";
 
-  return { mrp, price, percent, isRange, priceText }
-}
+  return { mrp, price, percent, isRange, priceText };
+};
 
 const getProductImage = (product: Product) =>
   product.primaryImage ??
   product.images?.find((image) => image.isPrimary)?.url ??
   product.images?.[0]?.url ??
-  null
+  null;
 
 const productHasDiscount = (product: Product) =>
   getActiveVariants(product).some(
     (variant) => variant.mrp != null && variant.mrp > variant.price,
-  )
+  );
 
 export default async function DealOfWeekSection() {
   const products = await safeApi(() =>
-    api.get<Paginated<Product>>('/api/v1/product?limit=12&sort=newest'),
-  )
+    api.get<Paginated<Product>>("/api/v1/product?limit=12&sort=newest"),
+  );
 
-  const allItems = products?.items ?? []
+  const allItems = products?.items ?? [];
 
   if (allItems.length === 0) {
-    return null
+    return null;
   }
 
   // Show discounted products first so the "deal" section features real offers.
   const items = [...allItems].sort(
     (first, second) =>
-      Number(productHasDiscount(second)) -
-      Number(productHasDiscount(first)),
-  )
+      Number(productHasDiscount(second)) - Number(productHasDiscount(first)),
+  );
 
-  const featured = items[0]
-  const smallProducts = items.slice(1, 7)
-  const featuredPricing = getProductPricing(featured)
-  const featuredImage = getProductImage(featured)
+  const featured = items[0];
+  const smallProducts = items.slice(1, 7);
+  const featuredPricing = getProductPricing(featured);
+  const featuredImage = getProductImage(featured);
 
   return (
     <section className="mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-8">
@@ -78,13 +77,15 @@ export default async function DealOfWeekSection() {
           <h2 className="text-xl font-semibold text-foreground sm:text-2xl">
             Deal Of The Week
           </h2>
+          <span className="hidden h-0.5 w-10 shrink-0 rounded-full bg-primary sm:block" />
+          <span className="hidden h-px flex-1 bg-border sm:block" />
           <DealCountdown />
         </div>
 
         <div className="mt-5 rounded-2xl bg-[#e3f4e8] p-4 sm:p-5 lg:p-6">
           <div className="grid gap-4 lg:grid-cols-[0.85fr_1.15fr_1.5fr]">
             {/* Promo image */}
-            <div className="relative hidden min-h-[420px] overflow-hidden rounded-xl lg:block">
+            <div className="relative hidden min-h-105 overflow-hidden rounded-xl lg:block">
               <Image
                 src="/images/shop.jpg"
                 alt="Fresh groceries deal"
@@ -92,7 +93,7 @@ export default async function DealOfWeekSection() {
                 sizes="(min-width: 1024px) 25vw, 100vw"
                 className="object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-green-950/35 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-linear-to-t from-green-950/35 via-transparent to-transparent" />
             </div>
 
             {/* Featured product */}
@@ -150,8 +151,8 @@ export default async function DealOfWeekSection() {
             {smallProducts.length > 0 ? (
               <div className="grid gap-3 sm:grid-cols-2">
                 {smallProducts.map((product) => {
-                  const pricing = getProductPricing(product)
-                  const image = getProductImage(product)
+                  const pricing = getProductPricing(product);
+                  const image = getProductImage(product);
 
                   return (
                     <article
@@ -211,7 +212,7 @@ export default async function DealOfWeekSection() {
                         </div>
                       </Link>
                     </article>
-                  )
+                  );
                 })}
               </div>
             ) : null}
@@ -219,5 +220,5 @@ export default async function DealOfWeekSection() {
         </div>
       </div>
     </section>
-  )
+  );
 }

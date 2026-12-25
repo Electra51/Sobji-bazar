@@ -11,10 +11,26 @@ export const metadata: Metadata = {
 
 const SHOP_PAGE_SIZE = 12
 
-export default async function ShopPage() {
+interface ShopPageProps {
+  searchParams: Promise<{ search?: string }>
+}
+
+export default async function ShopPage({ searchParams }: ShopPageProps) {
+  const params = await searchParams
+  const search = typeof params.search === 'string' ? params.search.trim() : ''
+
+  const productQuery = new URLSearchParams({
+    limit: '100',
+    sort: 'newest',
+  })
+
+  if (search) productQuery.set('search', search)
+
   const [products, categories] = await Promise.all([
     safeApi(() =>
-      api.get<Paginated<Product>>(`/api/v1/product?limit=100&sort=newest`),
+      api.get<Paginated<Product>>(
+        `/api/v1/product?${productQuery.toString()}`,
+      ),
     ),
     safeApi(() => api.get<Category[]>('/api/v1/category?tree=true')),
   ])
@@ -46,13 +62,15 @@ export default async function ShopPage() {
         </p>
       </div>
 
-      {total === 0 && allProducts.length === 0 ? (
+      {total === 0 && allProducts.length === 0 && !search ? (
         <p className="rounded-md border border-dashed p-8 text-center text-muted-foreground">
           No products available yet.
         </p>
       ) : (
         <ShopBrowser
+          key={search || 'all'}
           categories={categories ?? []}
+          initialSearch={search}
           initialProducts={initialProducts}
           initialTotal={total}
           initialTotalPages={Math.max(

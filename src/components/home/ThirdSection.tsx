@@ -1,44 +1,43 @@
-import Image from 'next/image'
-import Link from 'next/link'
-import { ChevronRight, Star } from 'lucide-react'
+import { ChevronRight, Star } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 
-import WishlistButton from './WishlistButton'
-import { Button } from '@/components/ui/button'
-import { api, formatPrice, safeApi } from '@/lib/api'
-import { cn } from '@/lib/utils'
-import type { Paginated, Product } from '@/types/api'
+import { Button } from "@/components/ui/button";
+import { api, formatPrice, safeApi } from "@/lib/api";
+import { cn } from "@/lib/utils";
+import type { Paginated, Product } from "@/types/api";
+import WishlistButton from "./WishlistButton";
 
 const getPricing = (product: Product) => {
-  const variants = product.variants.filter((variant) => variant.isActive)
-  const prices = variants.map((variant) => variant.price)
+  const variants = product.variants.filter((variant) => variant.isActive);
+  const prices = variants.map((variant) => variant.price);
   const minPrice =
-    product.minPrice ?? (prices.length ? Math.min(...prices) : null)
+    product.minPrice ?? (prices.length ? Math.min(...prices) : null);
   const maxPrice =
-    product.maxPrice ?? (prices.length ? Math.max(...prices) : null)
+    product.maxPrice ?? (prices.length ? Math.max(...prices) : null);
   const defaultVariant =
-    variants.find((variant) => variant.isDefault) ?? variants[0]
-  const mrp = defaultVariant?.mrp ?? null
+    variants.find((variant) => variant.isDefault) ?? variants[0];
+  const mrp = defaultVariant?.mrp ?? null;
   const discount =
     mrp && defaultVariant && mrp > defaultVariant.price
       ? Math.round(((mrp - defaultVariant.price) / mrp) * 100)
-      : null
+      : null;
 
-  return { minPrice, maxPrice, defaultVariant, mrp, discount }
-}
+  return { minPrice, maxPrice, defaultVariant, mrp, discount };
+};
 
 function TrendingCard({ product }: { product: Product }) {
   const { minPrice, maxPrice, defaultVariant, mrp, discount } =
-    getPricing(product)
+    getPricing(product);
   const image =
     product.primaryImage ??
     product.images?.find((item) => item.isPrimary)?.url ??
     product.images?.[0]?.url ??
-    null
-  const rating = product.averageRating ?? 0
-  const reviewCount = product.reviewCount ?? 0
-  const filledStars = Math.round(rating)
-  const isRange =
-    minPrice != null && maxPrice != null && minPrice !== maxPrice
+    null;
+  const rating = product.averageRating ?? 0;
+  const reviewCount = product.reviewCount ?? 0;
+  const filledStars = Math.round(rating);
+  const isRange = minPrice != null && maxPrice != null && minPrice !== maxPrice;
 
   return (
     <article className="group relative flex gap-4 rounded-xl border bg-card p-4 transition-shadow hover:shadow-md">
@@ -76,7 +75,7 @@ function TrendingCard({ product }: { product: Product }) {
                 <span className="text-sm font-bold text-foreground">
                   {minPrice != null
                     ? formatPrice(minPrice)
-                    : 'Price unavailable'}
+                    : "Price unavailable"}
                 </span>
                 {mrp && defaultVariant && mrp > defaultVariant.price ? (
                   <span className="text-xs text-muted-foreground line-through">
@@ -102,15 +101,15 @@ function TrendingCard({ product }: { product: Product }) {
               <Star
                 key={index}
                 className={cn(
-                  'size-3.5',
+                  "size-3.5",
                   index < filledStars
-                    ? 'fill-yellow-400 text-yellow-400'
-                    : 'fill-muted text-muted-foreground/30',
+                    ? "fill-yellow-400 text-yellow-400"
+                    : "fill-muted text-muted-foreground/30",
                 )}
               />
             ))}
             <span className="ml-1 text-xs text-muted-foreground">
-              {reviewCount > 0 ? `(${rating.toFixed(2)})` : '(New)'}
+              {reviewCount > 0 ? `(${rating.toFixed(2)})` : "(New)"}
             </span>
           </div>
         </div>
@@ -118,26 +117,26 @@ function TrendingCard({ product }: { product: Product }) {
 
       <WishlistButton productId={product.id} />
     </article>
-  )
+  );
 }
 
 export default async function ThirdSection() {
   const products = await safeApi(() =>
-    api.get<Paginated<Product>>('/api/v1/product?limit=8&sort=newest'),
-  )
+    api.get<Paginated<Product>>("/api/v1/product?limit=8&sort=newest"),
+  );
 
-  const items = products?.items ?? []
+  const items = products?.items ?? [];
 
   if (items.length === 0) {
-    return null
+    return null;
   }
 
   return (
     <section className="mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-8">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold sm:text-2xl">
-          Trending Products
-        </h2>
+        <h2 className="text-xl font-semibold">Trending Products</h2>
+        <span className="hidden h-0.5 w-10 shrink-0 rounded-full bg-primary sm:block" />
+        <span className="hidden h-px flex-1 bg-border sm:block" />
         <Button asChild variant="outline" size="sm">
           <Link href="/shop">
             See More
@@ -153,15 +152,14 @@ export default async function ThirdSection() {
       </div>
 
       {/* Deal banner */}
-      <div className="relative overflow-hidden rounded-2xl border bg-gradient-to-r from-[#f4f5f7] via-white to-[#efeee8]">
+      <div className="relative overflow-hidden rounded-2xl border bg-linear-to-r from-[#f4f5f7] via-white to-[#efeee8]">
         <div className="grid items-center gap-6 p-6 sm:p-8 lg:grid-cols-[1.2fr_auto_1fr] lg:p-10">
           <div>
             <p className="text-sm font-semibold text-foreground">
               Daily Grocery
             </p>
             <h3 className="mt-1 text-2xl font-bold leading-tight sm:text-3xl">
-              Tuesday Night{" "}
-              <span className="text-primary">Weekend Deal!</span>
+              Tuesday Night <span className="text-primary">Weekend Deal!</span>
             </h3>
             <p className="mt-2 text-sm text-muted-foreground">
               Fresh groceries at up to 15% off — limited time only.
@@ -195,5 +193,5 @@ export default async function ThirdSection() {
         </div>
       </div>
     </section>
-  )
+  );
 }

@@ -164,7 +164,7 @@ function FeaturedCard({ product }: { product: Product }) {
                 className={cn(
                   "rounded-md border px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
                   active
-                    ? "border-emerald-600 bg-emerald-50 text-emerald-700"
+                    ? "border-primary bg-emerald-50 text-emerald-700"
                     : "bg-white text-foreground hover:border-foreground/40",
                 )}
               >
@@ -250,14 +250,14 @@ function SmallCard({ product }: { product: Product }) {
           onClick={() => void addToBag()}
           disabled={adding || outOfStock}
           aria-label={`Add ${product.name} to bag`}
-          className="flex size-8 items-center justify-center rounded-full border bg-white text-muted-foreground shadow-sm transition-colors hover:border-emerald-600 hover:text-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex size-8 items-center justify-center rounded-full border bg-white text-muted-foreground shadow-sm transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Plus className="size-4" />
         </button>
         <Link
           href={`/product/${product.slug}`}
           aria-label={`View ${product.name}`}
-          className="flex size-8 items-center justify-center rounded-full border bg-white text-muted-foreground shadow-sm transition-colors hover:border-emerald-600 hover:text-emerald-600"
+          className="flex size-8 items-center justify-center rounded-full border bg-white text-muted-foreground shadow-sm transition-colors hover:border-primary hover:text-primary"
         >
           <RefreshCw className="size-3.5" />
         </Link>
@@ -302,9 +302,9 @@ function SmallCard({ product }: { product: Product }) {
 function BestSellingCard({ products }: { products: Product[] }) {
   return (
     <aside className="h-fit rounded-xl border bg-card p-5">
-      <h3 className="text-lg font-bold text-foreground">Best Selling</h3>
+      <h3 className="text-xl font-semibold">Best Selling</h3>
       <div className="mt-2 flex items-center gap-2">
-        <span className="h-0.5 w-10 rounded-full bg-emerald-600" />
+        <span className="h-0.5 w-10 rounded-full bg-primary" />
         <span className="h-px flex-1 bg-border" />
       </div>
 
@@ -370,10 +370,8 @@ export default function TopRatedProducts({
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_330px]">
       <div className="min-w-0">
         <div className="flex items-center gap-3 sm:gap-4">
-          <h2 className="shrink-0 text-xl font-bold text-foreground sm:text-2xl">
-            Featured Products
-          </h2>
-          <span className="hidden h-0.5 w-10 shrink-0 rounded-full bg-emerald-600 sm:block" />
+          <h2 className="shrink-0 text-xl font-semibold">Featured Products</h2>
+          <span className="hidden h-0.5 w-10 shrink-0 rounded-full bg-primary sm:block" />
           <span className="hidden h-px flex-1 bg-border sm:block" />
           <Button
             asChild

@@ -7,6 +7,7 @@ import {
   Minus,
   Plus,
   SlidersHorizontal,
+  X,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 
@@ -20,6 +21,7 @@ type SortOption = 'newest' | 'name' | 'price_asc' | 'price_desc'
 
 interface ShopBrowserProps {
   categories: Category[]
+  initialSearch?: string
   initialProducts: Product[]
   initialTotal: number
   initialTotalPages: number
@@ -29,6 +31,7 @@ interface ShopBrowserProps {
 
 export default function ShopBrowser({
   categories,
+  initialSearch = '',
   initialProducts,
   initialTotal,
   initialTotalPages,
@@ -40,6 +43,7 @@ export default function ShopBrowser({
   const [totalPages, setTotalPages] = useState(initialTotalPages)
   const [loading, setLoading] = useState(false)
 
+  const [search, setSearch] = useState(initialSearch)
   const [selectedCategories, setSelectedCategories] = useState<string[]>([])
   const [expandedCategories, setExpandedCategories] = useState<
     Record<string, boolean>
@@ -59,6 +63,7 @@ export default function ShopBrowser({
 
   const priceDirty = draftMin !== appliedMin || draftMax !== appliedMax
   const hasActiveFilters =
+    search.trim().length > 0 ||
     selectedCategories.length > 0 ||
     inStock ||
     onSale ||
@@ -72,6 +77,10 @@ export default function ShopBrowser({
       limit: String(limit),
       sort,
     })
+
+    if (search.trim()) {
+      params.set('search', search.trim())
+    }
 
     if (selectedCategories.length > 0) {
       params.set('categoryIds', selectedCategories.join(','))
@@ -117,6 +126,7 @@ export default function ShopBrowser({
     page,
     limit,
     sort,
+    search,
     selectedCategories,
     appliedMin,
     appliedMax,
@@ -158,6 +168,7 @@ export default function ShopBrowser({
   }
 
   const clearFilters = () => {
+    setSearch('')
     setSelectedCategories([])
     setInStock(false)
     setOnSale(false)
@@ -378,6 +389,22 @@ export default function ShopBrowser({
               <span className="font-semibold text-foreground">{total}</span>{' '}
               product{total === 1 ? '' : 's'} found
             </p>
+            {search.trim() ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+                Search: &ldquo;{search.trim()}&rdquo;
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch('')
+                    setPage(1)
+                  }}
+                  aria-label="Clear search"
+                  className="rounded-full p-0.5 transition-colors hover:bg-primary/20"
+                >
+                  <X className="size-3.5" />
+                </button>
+              </span>
+            ) : null}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">

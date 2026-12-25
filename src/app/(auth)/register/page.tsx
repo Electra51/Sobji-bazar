@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 
 import AuthLayout from '@/components/auth/AuthLayout'
@@ -24,6 +24,16 @@ export default function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [redirectTo, setRedirectTo] = useState<string | null>(null)
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const next = params.get('redirect')
+
+    if (next && next.startsWith('/') && !next.startsWith('//')) {
+      setRedirectTo(next)
+    }
+  }, [])
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -44,7 +54,12 @@ export default function RegisterPage() {
     try {
       await register(name.trim(), email.trim(), password)
       toast.success('Account created. Check your email for the OTP.')
-      router.push(`/verify-email?email=${encodeURIComponent(email.trim())}`)
+      const redirectQuery = redirectTo
+        ? `&redirect=${encodeURIComponent(redirectTo)}`
+        : ''
+      router.push(
+        `/verify-email?email=${encodeURIComponent(email.trim())}${redirectQuery}`,
+      )
     } catch (registerError) {
       setError(
         registerError instanceof ApiError
@@ -63,7 +78,10 @@ export default function RegisterPage() {
       footer={
         <p>
           Already have an account?{' '}
-          <Link href="/login" className="font-medium text-primary">
+          <Link
+            href={`/login${redirectTo ? `?redirect=${encodeURIComponent(redirectTo)}` : ''}`}
+            className="font-medium text-primary"
+          >
             Sign in
           </Link>
         </p>
@@ -140,7 +158,7 @@ export default function RegisterPage() {
         type="button"
         variant="outline"
         className="w-full"
-        onClick={() => googleLogin('/account')}
+        onClick={() => googleLogin(redirectTo ?? '/account')}
       >
         <GoogleIcon className="size-4" />
         Continue with Google

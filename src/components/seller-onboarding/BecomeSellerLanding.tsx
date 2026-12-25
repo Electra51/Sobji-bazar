@@ -1,8 +1,5 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import Image from 'next/image'
-import Link from 'next/link'
 import {
   ArrowRight,
   BadgePercent,
@@ -19,156 +16,156 @@ import {
   Store,
   TrendingUp,
   UserPlus,
-} from 'lucide-react'
+} from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
 
-import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
-import { cn } from '@/lib/utils'
-import type { AuthUser, SellerApplication } from '@/types/api'
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+import type { AuthUser, SellerApplication } from "@/types/api";
 
 interface BecomeSellerLandingProps {
-  onStart: () => void
-  user: AuthUser | null
-  rejectedApplication: SellerApplication | null
+  onStart: () => void;
+  user: AuthUser | null;
+  rejectedApplication: SellerApplication | null;
 }
 
 const benefits = [
   {
     icon: Store,
-    title: 'Your own online store',
+    title: "Your own online store",
     description:
-      'Get a branded storefront with your store name, logo and description that customers can discover.',
+      "Get a branded storefront with your store name, logo and description that customers can discover.",
   },
   {
     icon: TrendingUp,
-    title: 'Reach more customers',
+    title: "Reach more customers",
     description:
-      'Show your products to local shoppers looking for fresh groceries, daily essentials and more.',
+      "Show your products to local shoppers looking for fresh groceries, daily essentials and more.",
   },
   {
     icon: Package,
-    title: 'Easy product management',
+    title: "Easy product management",
     description:
-      'Upload category-wise products with variants, stock, pricing and product details from your dashboard.',
+      "Upload category-wise products with variants, stock, pricing and product details from your dashboard.",
   },
   {
     icon: LayoutDashboard,
-    title: 'Order management dashboard',
+    title: "Order management dashboard",
     description:
-      'Receive orders, update their status, track earnings and reply to customer reviews in one place.',
+      "Receive orders, update their status, track earnings and reply to customer reviews in one place.",
   },
   {
     icon: BadgePercent,
-    title: 'Run weekly discounts',
+    title: "Run weekly discounts",
     description:
-      'Request weekly offers on your approved products to attract more buyers and boost sales.',
+      "Request weekly offers on your approved products to attract more buyers and boost sales.",
   },
   {
     icon: ShieldCheck,
-    title: 'Trusted marketplace',
+    title: "Trusted marketplace",
     description:
-      'Every seller and product is admin-verified so customers shop with confidence.',
+      "Every seller and product is admin-verified so customers shop with confidence.",
   },
-]
+];
 
 const onboardingSteps = [
   {
     icon: UserPlus,
-    title: 'Account information',
-    description: 'Create your seller account with full name, email and password.',
+    title: "Account information",
+    description:
+      "Create your seller account with full name, email and password.",
   },
   {
     icon: Mail,
-    title: 'Email verification',
-    description: 'Verify your email address with the 6-digit OTP we send you.',
+    title: "Email verification",
+    description: "Verify your email address with the 6-digit OTP we send you.",
   },
   {
     icon: Store,
-    title: 'Store information',
-    description: 'Add your store name, description and logo.',
+    title: "Store information",
+    description: "Add your store name, description and logo.",
   },
   {
     icon: ClipboardCheck,
-    title: 'Contact & business details',
-    description: 'Provide phone number, address, trade license and NID.',
+    title: "Contact & business details",
+    description: "Provide phone number, address, trade license and NID.",
   },
   {
     icon: CheckCircle2,
-    title: 'Review & submit',
-    description: 'Review your information, accept the terms and submit.',
+    title: "Review & submit",
+    description: "Review your information, accept the terms and submit.",
   },
   {
     icon: ShieldCheck,
-    title: 'Admin verification',
-    description: 'Our team reviews your application and approves or rejects it.',
+    title: "Admin verification",
+    description:
+      "Our team reviews your application and approves or rejects it.",
   },
-]
+];
 
 const faqs = [
   {
-    question: 'How do I become a seller on Sobji Bazar?',
+    question: "How do I become a seller on Sobji Bazar?",
     answer:
       'Click "Become a Seller", create an account, verify your email with the OTP, then submit your store and business details. Our admin team reviews your application and notifies you once it is approved or rejected.',
   },
   {
-    question: 'Is there any fee to open a store?',
+    question: "Is there any fee to open a store?",
     answer:
-      'Applying is completely free. Once you start selling, a commission is applied per delivered order as per the seller agreement. You can see your commission rate and earnings in your seller dashboard.',
+      "Applying is completely free. Once you start selling, a commission is applied per delivered order as per the seller agreement. You can see your commission rate and earnings in your seller dashboard.",
   },
   {
-    question: 'What documents do I need for the application?',
+    question: "What documents do I need for the application?",
     answer:
-      'You will need your store name, a short description, an optional store logo, your phone number, store address, trade license number and NID number.',
+      "You will need your store name, a short description, an optional store logo, your phone number, store address, trade license number and NID number.",
   },
   {
-    question: 'How long does admin verification take?',
+    question: "How long does admin verification take?",
     answer:
-      'Most applications are reviewed within 1–2 business days. You will receive an in-app notification and an email once your application is approved or rejected. You can also check the status anytime on the Become a Seller page.',
+      "Most applications are reviewed within 1–2 business days. You will receive an in-app notification and an email once your application is approved or rejected. You can also check the status anytime on the Become a Seller page.",
   },
   {
-    question: 'Why do I need to verify my email first?',
+    question: "Why do I need to verify my email first?",
     answer:
-      'Email verification keeps your seller account secure and ensures we can reach you about orders, payouts and application updates. It only takes a minute with the 6-digit OTP.',
+      "Email verification keeps your seller account secure and ensures we can reach you about orders, payouts and application updates. It only takes a minute with the 6-digit OTP.",
   },
   {
-    question: 'Can I re-apply if my application is rejected?',
+    question: "Can I re-apply if my application is rejected?",
     answer:
-      'Yes. If your application is rejected, sign in and open the Become a Seller page. You will see the rejection reason and can update your details and submit a new application.',
+      "Yes. If your application is rejected, sign in and open the Become a Seller page. You will see the rejection reason and can update your details and submit a new application.",
   },
   {
-    question: 'When can I start adding products?',
+    question: "When can I start adding products?",
     answer:
-      'Once the admin approves your application, your account is upgraded to a seller account. Sign in and open the seller dashboard to add your products. Each new product is reviewed by admin before going live.',
+      "Once the admin approves your application, your account is upgraded to a seller account. Sign in and open the seller dashboard to add your products. Each new product is reviewed by admin before going live.",
   },
-]
+];
 
 export default function BecomeSellerLanding({
   onStart,
   user,
   rejectedApplication,
 }: BecomeSellerLandingProps) {
-  const [openFaq, setOpenFaq] = useState<number | null>(0)
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
   const ctaLabel = user
-    ? 'Continue to store details'
-    : 'Start seller registration'
+    ? "Continue to store details"
+    : "Start seller registration";
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href="/"
-          className="text-sm font-semibold text-primary"
-        >
+        <Link href="/" className="text-sm font-semibold text-primary">
           Sobji Bazar
         </Link>
         <div className="flex items-center gap-3 text-sm">
           {user ? (
             <>
               <span className="text-muted-foreground">
-                Signed in as{' '}
-                <span className="font-medium text-foreground">
-                  {user.name}
-                </span>
+                Signed in as{" "}
+                <span className="font-medium text-foreground">{user.name}</span>
               </span>
               <Link
                 href="/"
@@ -203,7 +200,7 @@ export default function BecomeSellerLanding({
               <p className="mt-1 text-sm text-muted-foreground">
                 {rejectedApplication.adminNote
                   ? `Reason: ${rejectedApplication.adminNote}`
-                  : 'Update your details and submit a new application.'}
+                  : "Update your details and submit a new application."}
               </p>
             </div>
             <Button type="button" size="sm" onClick={onStart}>
@@ -221,7 +218,7 @@ export default function BecomeSellerLanding({
             Sell on Sobji Bazar
           </span>
           <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
-            Grow your grocery business with{' '}
+            Grow your grocery business with{" "}
             <span className="text-primary">Sobji Bazar</span>
           </h1>
           <p className="mt-4 max-w-xl text-base text-muted-foreground">
@@ -323,7 +320,7 @@ export default function BecomeSellerLanding({
                     <step.icon className="size-5" />
                   </div>
                   <span className="text-sm font-bold text-muted-foreground/60">
-                    {String(index + 1).padStart(2, '0')}
+                    {String(index + 1).padStart(2, "0")}
                   </span>
                 </div>
                 <h3 className="mt-4 font-semibold">{step.title}</h3>
@@ -349,7 +346,7 @@ export default function BecomeSellerLanding({
 
         <div className="mx-auto mt-6 max-w-3xl space-y-3">
           {faqs.map((faq, index) => {
-            const open = openFaq === index
+            const open = openFaq === index;
 
             return (
               <Card key={faq.question} className="gap-0 overflow-hidden py-0">
@@ -364,8 +361,8 @@ export default function BecomeSellerLanding({
                   </span>
                   <ChevronDown
                     className={cn(
-                      'size-4 shrink-0 text-muted-foreground transition-transform',
-                      open && 'rotate-180',
+                      "size-4 shrink-0 text-muted-foreground transition-transform",
+                      open && "rotate-180",
                     )}
                   />
                 </button>
@@ -375,19 +372,19 @@ export default function BecomeSellerLanding({
                   </p>
                 ) : null}
               </Card>
-            )
+            );
           })}
         </div>
       </div>
 
-      <div className="mt-16 overflow-hidden rounded-2xl bg-gradient-to-r from-primary to-emerald-600 p-6 text-primary-foreground sm:p-10">
+      <div className="mt-16 overflow-hidden rounded-2xl bg-gradient-to-r from-primary to-primary p-6 text-primary-foreground sm:p-10">
         <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-2xl font-bold">Ready to open your store?</h2>
             <p className="mt-1.5 max-w-xl text-sm text-white/85">
               {user
-                ? 'Your account is verified. Continue to the store details step to finish your application.'
-                : 'Create your account, verify your email and submit your store details in just a few minutes.'}
+                ? "Your account is verified. Continue to the store details step to finish your application."
+                : "Create your account, verify your email and submit your store details in just a few minutes."}
             </p>
           </div>
           <Button
@@ -403,5 +400,5 @@ export default function BecomeSellerLanding({
         </div>
       </div>
     </section>
-  )
+  );
 }
