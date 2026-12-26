@@ -43,7 +43,7 @@ export default function NewProductPage() {
     <div>
       <PageHeader
         title="Add product"
-        description="Products are reviewed by an admin before they go live."
+        description="Add product details, pricing and stock. Your product will be live on the storefront immediately."
       />
 
       {loading ? (

@@ -2,42 +2,32 @@ import { api, safeApi } from "@/lib/api";
 import type { Category, Paginated, Product } from "@/types/api";
 import RecommendedRail from "./RecommendedRail";
 
+const SPICE_CATEGORY_SLUGS = ["spices-masala", "spices", "spice-masala"];
 const spicePattern = /spice|masala|moshla/i;
-const cookingPattern = /cooking/i;
 
 export default async function SpiceSection() {
   const categories = await safeApi(() =>
     api.get<Category[]>("/api/v1/category"),
   );
 
-  const spiceCategory =
-    categories?.find(
-      (category) =>
-        spicePattern.test(category.name) || spicePattern.test(category.slug),
-    ) ??
-    categories?.find(
-      (category) =>
-        cookingPattern.test(category.name) ||
-        cookingPattern.test(category.slug),
-    );
+  const spiceCategory = categories?.find(
+    (category) =>
+      SPICE_CATEGORY_SLUGS.includes(category.slug) ||
+      spicePattern.test(category.name) ||
+      spicePattern.test(category.slug),
+  );
 
-  let items: Product[] = [];
-
-  if (spiceCategory) {
-    const data = await safeApi(() =>
-      api.get<Paginated<Product>>(
-        `/api/v1/product?categoryId=${spiceCategory.id}&limit=12&sort=newest`,
-      ),
-    );
-    items = data?.items ?? [];
+  if (!spiceCategory) {
+    return null;
   }
 
-  if (items.length === 0) {
-    const data = await safeApi(() =>
-      api.get<Paginated<Product>>("/api/v1/product?limit=12&sort=newest"),
-    );
-    items = data?.items ?? [];
-  }
+  const data = await safeApi(() =>
+    api.get<Paginated<Product>>(
+      `/api/v1/product?categoryId=${spiceCategory.id}&limit=12&sort=newest`,
+    ),
+  );
+
+  const items: Product[] = data?.items ?? [];
 
   if (items.length === 0) {
     return null;

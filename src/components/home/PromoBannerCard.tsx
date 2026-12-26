@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -150,9 +150,8 @@ export default function PromoBannerCard({
             </p>
           ) : null}
 
-          <span className="mt-3.5 inline-flex h-9 items-center gap-1.5 rounded-full bg-[#0f4d23] px-4 text-xs font-semibold text-white shadow-sm transition-colors group-hover:bg-[#0a3a1a]">
+          <span className="mt-3.5 inline-flex h-9 items-center gap-1.5 rounded-full text-[#0f4d23] px-4 text-xs font-semibold bg-white shadow-sm transition-colors group-hover:bg-[#0a3a1a]">
             {banner.ctaLabel || "Shop Now"}
-            <ArrowRight className="size-3.5" />
           </span>
         </div>
 

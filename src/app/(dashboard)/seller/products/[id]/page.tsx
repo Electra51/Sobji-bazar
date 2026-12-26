@@ -57,7 +57,7 @@ export default function EditProductPage() {
     <div>
       <PageHeader
         title="Edit product"
-        description="Saving changes sends the product back for admin review."
+        description="Update product details and stock. Changes go live immediately."
         actions={
           <Button asChild variant="outline">
             <Link href="/seller/products">Back to products</Link>

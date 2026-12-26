@@ -1,5 +1,8 @@
+import { ArrowRight, Leaf, Truck } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 
+import { Button } from "@/components/ui/button";
 import { api, safeApi } from "@/lib/api";
 import type { Category, Paginated, Product } from "@/types/api";
 import VegetableRail from "./VegetableRail";
@@ -10,7 +13,6 @@ export default async function FreshVegetablesSection() {
   );
 
   let items: Product[] = [];
-  let sectionTitle = "Fresh Picks";
 
   if (category) {
     const data = await safeApi(() =>
@@ -19,10 +21,6 @@ export default async function FreshVegetablesSection() {
       ),
     );
     items = data?.items ?? [];
-
-    if (items.length > 0) {
-      sectionTitle = `Fresh ${category.name}`;
-    }
   }
 
   if (items.length === 0) {
@@ -36,22 +34,64 @@ export default async function FreshVegetablesSection() {
     return null;
   }
 
+  const categoryHref = "/shop?category=fresh-vegetables";
+
   return (
     <section className="mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-8">
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#6b8e23] via-[#83bd0f] to-[#86ba1d]">
-        <div className="grid items-center gap-6 px-6 py-7 sm:grid-cols-[1fr_auto] sm:px-10 sm:py-8 lg:px-14">
-          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
-            {sectionTitle}
-          </h2>
+      <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-[#f3f9ec] via-[#e6f4d8] to-[#d4ecbf]">
+        <div className="pointer-events-none absolute -top-20 -left-16 size-64 rounded-full bg-white/50 blur-2xl" />
+        <div className="pointer-events-none absolute -right-16 -bottom-24 size-72 rounded-full bg-[#b9dd96]/50 blur-3xl" />
+        <div className="pointer-events-none absolute top-8 right-1/3 size-24 rounded-full border border-white/60" />
 
-          <div className="relative hidden h-32 w-[340px] overflow-hidden rounded-xl border-2 border-white/25 shadow-lg sm:block lg:h-36 lg:w-[440px]">
+        <div className="relative grid items-center gap-8 px-6 py-8 sm:grid-cols-[1.05fr_0.95fr] sm:px-10 sm:py-10 lg:px-14 lg:py-12">
+          <div>
+            <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-[#1d3308] sm:text-4xl lg:text-5xl">
+              Fresh Vegetables
+            </h2>
+
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-[#3c5524] sm:text-base">
+              Handpicked from local farms every morning — crisp, organic and
+              full of nutrition, delivered fresh to your door.
+            </p>
+
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <Button asChild size="lg" className="rounded-full px-6">
+                <Link href={categoryHref}>
+                  Shop Vegetables
+                  <ArrowRight className="size-4" />
+                </Link>
+              </Button>
+
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-[#33501b]">
+                <span className="inline-flex items-center gap-1.5">
+                  <Leaf className="size-3.5 text-primary" />
+                  100% Fresh &amp; Organic
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Truck className="size-3.5 text-primary" />
+                  Delivery in 1–2 hours
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="relative flex items-center justify-center">
+            <div className="pointer-events-none absolute top-1/2 left-1/2 size-56 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/55 blur-xl sm:size-64 lg:size-72" />
+
             <Image
-              src="/images/shop1.jpg"
+              src="/vegetables-section.png"
               alt="Fresh vegetables"
-              fill
-              sizes="(min-width: 1024px) 30vw, 40vw"
-              className="object-cover"
+              width={626}
+              height={352}
+              priority
+              sizes="(min-width: 1024px) 42vw, 90vw"
+              className="relative z-10 h-auto w-full max-w-107.5 drop-shadow-xl transition-transform duration-500 hover:scale-105 lg:max-w-120"
             />
+
+            <span className="absolute top-2 right-2 z-20 hidden items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-semibold text-[#2f4a13] shadow-md backdrop-blur sm:inline-flex">
+              <Leaf className="size-3.5 text-primary" />
+              100% Organic
+            </span>
           </div>
         </div>
       </div>
