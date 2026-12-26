@@ -12,7 +12,6 @@ import {
   Mail,
   Package,
   ShieldCheck,
-  Sparkles,
   Store,
   TrendingUp,
   UserPlus,
@@ -213,10 +212,6 @@ export default function BecomeSellerLanding({
 
       <div className="mt-8 grid items-center gap-8 lg:grid-cols-[1.05fr_0.95fr]">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">
-            <Sparkles className="size-3.5" />
-            Sell on Sobji Bazar
-          </span>
           <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
             Grow your grocery business with{" "}
             <span className="text-primary">Sobji Bazar</span>
@@ -253,7 +248,7 @@ export default function BecomeSellerLanding({
           </div>
         </div>
 
-        <div className="relative min-h-[280px] overflow-hidden rounded-2xl sm:min-h-[360px]">
+        <div className="relative min-h-70 overflow-hidden rounded-2xl sm:min-h-90">
           <Image
             src="/images/shop.jpg"
             alt="Market stall with fresh fruit and vegetables"
@@ -262,7 +257,7 @@ export default function BecomeSellerLanding({
             sizes="(min-width: 1024px) 45vw, 100vw"
             className="object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/10 to-transparent" />
           <div className="absolute right-5 bottom-5 left-5 rounded-xl bg-white/95 p-4 shadow-lg backdrop-blur">
             <p className="text-sm font-semibold text-foreground">
               From application to first order in days
@@ -377,7 +372,7 @@ export default function BecomeSellerLanding({
         </div>
       </div>
 
-      <div className="mt-16 overflow-hidden rounded-2xl bg-gradient-to-r from-primary to-primary p-6 text-primary-foreground sm:p-10">
+      <div className="mt-16 overflow-hidden rounded-2xl bg-linear-to-r from-primary to-primary p-6 text-primary-foreground sm:p-10">
         <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-2xl font-bold">Ready to open your store?</h2>

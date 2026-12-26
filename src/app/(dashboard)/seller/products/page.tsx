@@ -63,7 +63,7 @@ export default function SellerProductsPage() {
     <div>
       <PageHeader
         title="Products"
-        description="Manage your catalog. New or edited products go through admin review."
+        description="Manage your catalog. Products go live immediately; admin can hide faulty products from the storefront."
         actions={
           <Button asChild>
             <Link href="/seller/products/new">Add product</Link>
@@ -123,6 +123,13 @@ export default function SellerProductsPage() {
                       (sum, variant) => sum + variant.stock,
                       0,
                     );
+                    const lowStockThreshold = product.lowStockThreshold ?? 5;
+                    const lowStock = product.variants.some(
+                      (variant) =>
+                        variant.isActive &&
+                        variant.stock > 0 &&
+                        variant.stock <= lowStockThreshold,
+                    );
                     const prices = product.variants.map(
                       (variant) => variant.price,
                     );
@@ -167,9 +174,26 @@ export default function SellerProductsPage() {
                         <td className="px-4 py-3">
                           {priceRange(minPrice, maxPrice)}
                         </td>
-                        <td className="px-4 py-3">{stock}</td>
                         <td className="px-4 py-3">
-                          <StatusBadge status={product.status} />
+                          <span>{stock}</span>
+                          {stock <= 0 ? (
+                            <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-medium text-red-700">
+                              Out of stock
+                            </span>
+                          ) : lowStock ? (
+                            <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">
+                              Low stock
+                            </span>
+                          ) : null}
+                        </td>
+                        <td className="px-4 py-3">
+                          {product.isHiddenByAdmin ? (
+                            <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-700">
+                              Hidden by admin
+                            </span>
+                          ) : (
+                            <StatusBadge status={product.status} />
+                          )}
                         </td>
                         <td className="px-4 py-3 text-right">
                           <Button asChild size="sm" variant="outline">

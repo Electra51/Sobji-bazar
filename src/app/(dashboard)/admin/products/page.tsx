@@ -1,25 +1,24 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { Eye, EyeOff, Star } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 import EmptyState from '@/components/dashboard/EmptyState'
 import PageHeader from '@/components/dashboard/PageHeader'
-import StatusBadge from '@/components/orders/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ApiError, api, priceRange } from '@/lib/api'
 import type { Paginated, Product } from '@/types/api'
 
-const statusOptions = [
-  { value: 'PENDING', label: 'Pending' },
-  { value: 'APPROVED', label: 'Approved' },
-  { value: 'REJECTED', label: 'Rejected' },
-  { value: '', label: 'All' },
+const visibilityOptions = [
+  { value: '', label: 'All products' },
+  { value: 'false', label: 'Visible' },
+  { value: 'true', label: 'Hidden' },
 ]
 
 export default function AdminProductsPage() {
-  const [status, setStatus] = useState('PENDING')
+  const [visibility, setVisibility] = useState('')
   const [page, setPage] = useState(1)
   const [data, setData] = useState<Paginated<Product> | null>(null)
   const [loading, setLoading] = useState(true)
@@ -33,7 +32,7 @@ export default function AdminProductsPage() {
       limit: '10',
     })
 
-    if (status) query.set('status', status)
+    if (visibility) query.set('hidden', visibility)
 
     try {
       setData(
@@ -50,52 +49,54 @@ export default function AdminProductsPage() {
     } finally {
       setLoading(false)
     }
-  }, [page, status])
+  }, [page, visibility])
 
   useEffect(() => {
     void load()
   }, [load])
 
-  const approve = async (productId: string) => {
-    setPendingId(productId)
+  const setHidden = async (product: Product, hidden: boolean) => {
+    setPendingId(product.id)
 
     try {
-      await api.patch(`/api/v1/product/admin/${productId}/approve`)
-      toast.success('Product approved')
+      await api.patch(`/api/v1/product/admin/${product.id}/visibility`, {
+        hidden,
+      })
+      toast.success(
+        hidden
+          ? 'Product hidden from the storefront'
+          : 'Product is now visible on the storefront',
+      )
       await load()
     } catch (error) {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not approve the product.',
+          : 'Could not update product visibility.',
       )
     } finally {
       setPendingId(null)
     }
   }
 
-  const reject = async (productId: string) => {
-    const reason = window.prompt('Reason for rejection')
-    if (reason === null) return
-
-    if (reason.trim().length < 3) {
-      toast.error('Please provide a reason (at least 3 characters).')
-      return
-    }
-
-    setPendingId(productId)
+  const toggleFeatured = async (product: Product) => {
+    setPendingId(product.id)
 
     try {
-      await api.patch(`/api/v1/product/admin/${productId}/reject`, {
-        reason: reason.trim(),
+      await api.patch(`/api/v1/product/admin/${product.id}/featured`, {
+        isFeatured: !product.isFeatured,
       })
-      toast.success('Product rejected')
+      toast.success(
+        product.isFeatured
+          ? 'Removed from Featured Products'
+          : 'Marked as Featured Product',
+      )
       await load()
     } catch (error) {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not reject the product.',
+          : 'Could not update featured status.',
       )
     } finally {
       setPendingId(null)
@@ -106,17 +107,17 @@ export default function AdminProductsPage() {
     <div>
       <PageHeader
         title="Products"
-        description="Approve seller submissions or send them back with a reason."
+        description="Manage all products. Hide faulty products from the storefront or feature selected products on the homepage."
       />
 
       <div className="mb-4 flex flex-wrap gap-2">
-        {statusOptions.map((option) => (
+        {visibilityOptions.map((option) => (
           <Button
             key={option.value}
             size="sm"
-            variant={status === option.value ? 'default' : 'outline'}
+            variant={visibility === option.value ? 'default' : 'outline'}
             onClick={() => {
-              setStatus(option.value)
+              setVisibility(option.value)
               setPage(1)
             }}
           >
@@ -136,15 +137,38 @@ export default function AdminProductsPage() {
         <>
           <div className="space-y-3">
             {data.items.map((product) => (
-              <Card key={product.id} className="p-5">
+              <Card
+                key={product.id}
+                className={
+                  product.isHiddenByAdmin
+                    ? 'border-red-200 bg-red-50/40 p-5'
+                    : 'p-5'
+                }
+              >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="font-semibold">{product.name}</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-semibold">{product.name}</p>
+                      {product.isFeatured ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">
+                          <Star className="size-3 fill-amber-500 text-amber-500" />
+                          Featured
+                        </span>
+                      ) : null}
+                      {product.isHiddenByAdmin ? (
+                        <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-medium text-red-700">
+                          Hidden from storefront
+                        </span>
+                      ) : (
+                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+                          Visible
+                        </span>
+                      )}
+                    </div>
                     <p className="text-xs text-muted-foreground">
                       {product.seller.name} · {product.category.name}
                     </p>
                   </div>
-                  <StatusBadge status={product.status} />
                 </div>
 
                 {product.description ? (
@@ -155,49 +179,65 @@ export default function AdminProductsPage() {
 
                 <div className="mt-3 flex flex-wrap gap-4 text-sm">
                   <p>
+                    <span className="text-muted-foreground">Brand:</span>{' '}
+                    {product.brand || product.seller.name}
+                  </p>
+                  <p>
                     <span className="text-muted-foreground">Price:</span>{' '}
                     {priceRange(product.minPrice, product.maxPrice)}
                   </p>
                   <p>
-                    <span className="text-muted-foreground">
-                      Variants:
-                    </span>{' '}
+                    <span className="text-muted-foreground">Variants:</span>{' '}
                     {product.variants.length}
                   </p>
                   <p>
-                    <span className="text-muted-foreground">
-                      Submitted:
-                    </span>{' '}
+                    <span className="text-muted-foreground">Submitted:</span>{' '}
                     {new Date(product.createdAt).toLocaleDateString()}
                   </p>
                 </div>
 
-                {product.rejectionReason ? (
-                  <p className="mt-2 text-sm text-destructive">
-                    Rejection: {product.rejectionReason}
-                  </p>
-                ) : null}
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant={product.isHiddenByAdmin ? 'default' : 'outline'}
+                    disabled={pendingId === product.id}
+                    onClick={() =>
+                      void setHidden(product, !product.isHiddenByAdmin)
+                    }
+                  >
+                    {product.isHiddenByAdmin ? (
+                      <>
+                        <Eye className="size-4" />
+                        Show on storefront
+                      </>
+                    ) : (
+                      <>
+                        <EyeOff className="size-4" />
+                        Hide product
+                      </>
+                    )}
+                  </Button>
 
-                {product.status !== 'APPROVED' ? (
-                  <div className="mt-4 flex flex-wrap gap-2">
+                  {!product.isHiddenByAdmin ? (
                     <Button
                       size="sm"
+                      variant={product.isFeatured ? 'default' : 'outline'}
                       disabled={pendingId === product.id}
-                      onClick={() => void approve(product.id)}
+                      onClick={() => void toggleFeatured(product)}
                     >
-                      Approve
+                      <Star
+                        className={
+                          product.isFeatured
+                            ? 'size-4 fill-current'
+                            : 'size-4'
+                        }
+                      />
+                      {product.isFeatured
+                        ? 'Remove from Featured'
+                        : 'Feature on Homepage'}
                     </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="text-destructive hover:text-destructive"
-                      disabled={pendingId === product.id}
-                      onClick={() => void reject(product.id)}
-                    >
-                      Reject
-                    </Button>
-                  </div>
-                ) : null}
+                  ) : null}
+                </div>
               </Card>
             ))}
           </div>

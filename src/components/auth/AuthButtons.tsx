@@ -1,12 +1,26 @@
 'use client'
 
 import Link from 'next/link'
+import {
+  ChevronDown,
+  LayoutDashboard,
+  LogOut,
+  UserRound,
+} from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { useAuth } from '@/lib/auth'
 
 export default function AuthButtons() {
-  const { user, loading } = useAuth()
+  const { user, loading, logout } = useAuth()
 
   if (loading) {
     return (
@@ -20,7 +34,24 @@ export default function AuthButtons() {
   const hasPendingApplication =
     user?.role === 'CUSTOMER' &&
     user.sellerApplications?.[0]?.status === 'PENDING'
-  const accountHref = hasPendingApplication ? '/become-seller' : '/account'
+
+  const dashboardHref = !user
+    ? '/account'
+    : user.role === 'ADMIN'
+      ? '/admin'
+      : user.role === 'SELLER'
+        ? '/seller'
+        : hasPendingApplication
+          ? '/become-seller'
+          : '/account'
+
+  const profileHref = !user
+    ? '/account'
+    : user.role === 'ADMIN'
+      ? '/admin/profile'
+      : user.role === 'SELLER'
+        ? '/seller/profile'
+        : '/account'
 
   return (
     <div className="flex items-center gap-1.5 sm:gap-2">
@@ -36,11 +67,45 @@ export default function AuthButtons() {
       ) : null}
 
       {user ? (
-        <Button asChild size="sm" variant="outline">
-          <Link href={accountHref}>
-            Hi, {user.name.split(' ')[0] || 'there'}
-          </Link>
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button size="sm" variant="outline" className="gap-1.5">
+              Hi, {user.name.split(' ')[0] || 'there'}
+              <ChevronDown className="size-3.5 text-muted-foreground" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuLabel className="pb-1">
+              <span className="block truncate text-sm font-semibold">
+                {user.name}
+              </span>
+              <span className="block truncate text-xs font-normal text-muted-foreground">
+                {user.email}
+              </span>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link href={dashboardHref} className="w-full">
+                <LayoutDashboard />
+                Dashboard
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href={profileHref} className="w-full">
+                <UserRound />
+                Profile
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={() => void logout()}
+              className="text-destructive focus:text-destructive"
+            >
+              <LogOut />
+              Log out
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       ) : (
         <Button asChild size="sm">
           <Link href="/login">Sign In</Link>

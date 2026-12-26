@@ -111,7 +111,7 @@ export default function AdminOverviewPage() {
         <StatCard
           label="Products"
           value={counts.approvedProducts}
-          hint={`${counts.pendingProducts} pending · ${counts.rejectedProducts} rejected`}
+          hint={`${counts.hiddenProducts} hidden from storefront`}
           icon={Package}
         />
         <StatCard
@@ -127,9 +127,9 @@ export default function AdminOverviewPage() {
           icon={ClipboardCheck}
         />
         <StatCard
-          label="Pending products"
-          value={counts.pendingProducts}
-          hint="Waiting for approval"
+          label="Hidden products"
+          value={counts.hiddenProducts}
+          hint="Hidden from storefront"
           icon={ShoppingBag}
         />
       </div>
@@ -174,33 +174,35 @@ export default function AdminOverviewPage() {
 
         <Card className="p-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-semibold">Recent product submissions</h2>
+            <h2 className="font-semibold">Recently hidden products</h2>
             <Link href="/admin/products" className="text-xs text-primary">
               View all
             </Link>
           </div>
 
-          {data.recentPendingProducts.length ? (
+          {data.recentHiddenProducts.length ? (
             <div className="mt-4 space-y-3">
-              {data.recentPendingProducts.map((product) => (
+              {data.recentHiddenProducts.map((product) => (
                 <div
                   key={product.id}
                   className="rounded-md border p-3 text-sm"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <p className="font-medium">{product.name}</p>
-                    <StatusBadge status="PENDING" />
+                    <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-medium text-red-700">
+                      Hidden
+                    </span>
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {product.seller.name} ·{' '}
-                    {new Date(product.createdAt).toLocaleDateString()}
+                    {new Date(product.updatedAt ?? product.createdAt).toLocaleDateString()}
                   </p>
                 </div>
               ))}
             </div>
           ) : (
             <p className="mt-4 text-sm text-muted-foreground">
-              No pending products.
+              No hidden products.
             </p>
           )}
         </Card>

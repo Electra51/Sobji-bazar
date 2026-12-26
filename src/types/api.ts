@@ -110,10 +110,31 @@ export interface Product {
   benefits?: string | null
   instructions?: string | null
   details?: string | null
+  brand?: string | null
+  lowStockThreshold?: number
+  storageType?: 'AMBIENT' | 'CHILLED' | 'FROZEN' | null
+  storageTemperature?: string | null
+  expiryDate?: string | null
+  cutType?: string | null
+  sourceFarm?: string | null
+  packingDate?: string | null
+  shelfLife?: string | null
+  dietaryType?: 'VEG' | 'NON_VEG' | 'EGG' | null
+  isHalal?: boolean
+  ingredients?: string | null
+  allergenInfo?: string | null
+  nutritionInfo?: string | null
+  volume?: string | null
+  sugarContent?: string | null
+  fragrance?: string | null
+  safetyWarning?: string | null
+  returnPolicy?: string | null
   status: string
   rejectionReason?: string | null
   reviewedAt?: string | null
   isActive: boolean
+  isFeatured?: boolean
+  isHiddenByAdmin?: boolean
   category: {
     id: string
     name: string
@@ -262,6 +283,7 @@ export interface AdminDashboard {
     sellers: number
     pendingSellerApplications: number
     pendingProducts: number
+    hiddenProducts: number
     approvedProducts: number
     rejectedProducts: number
     categories: number
@@ -270,6 +292,13 @@ export interface AdminDashboard {
     id: string
     name: string
     createdAt: string
+    seller: { id: string; name: string }
+  }>
+  recentHiddenProducts: Array<{
+    id: string
+    name: string
+    createdAt: string
+    updatedAt: string
     seller: { id: string; name: string }
   }>
   recentSellerApplications: Array<{

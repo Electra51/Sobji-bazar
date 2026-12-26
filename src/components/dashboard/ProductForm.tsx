@@ -1,6 +1,6 @@
 "use client";
 
-import { ImagePlus, Plus, Trash2, X } from "lucide-react";
+import { ImagePlus, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
@@ -53,6 +53,37 @@ export default function ProductForm({
   const [benefits, setBenefits] = useState(product?.benefits ?? "");
   const [instructions, setInstructions] = useState(product?.instructions ?? "");
   const [details, setDetails] = useState(product?.details ?? "");
+  const [brand, setBrand] = useState(product?.brand ?? "");
+  const [lowStockThreshold, setLowStockThreshold] = useState(
+    String(product?.lowStockThreshold ?? 5),
+  );
+  const [storageType, setStorageType] = useState(product?.storageType ?? "");
+  const [storageTemperature, setStorageTemperature] = useState(
+    product?.storageTemperature ?? "",
+  );
+  const [expiryDate, setExpiryDate] = useState(
+    product?.expiryDate ? product.expiryDate.slice(0, 10) : "",
+  );
+  const [cutType, setCutType] = useState(product?.cutType ?? "");
+  const [sourceFarm, setSourceFarm] = useState(product?.sourceFarm ?? "");
+  const [packingDate, setPackingDate] = useState(
+    product?.packingDate ? product.packingDate.slice(0, 10) : "",
+  );
+  const [shelfLife, setShelfLife] = useState(product?.shelfLife ?? "");
+  const [dietaryType, setDietaryType] = useState(product?.dietaryType ?? "");
+  const [isHalal, setIsHalal] = useState(product?.isHalal ?? false);
+  const [ingredients, setIngredients] = useState(product?.ingredients ?? "");
+  const [allergenInfo, setAllergenInfo] = useState(product?.allergenInfo ?? "");
+  const [nutritionInfo, setNutritionInfo] = useState(
+    product?.nutritionInfo ?? "",
+  );
+  const [volume, setVolume] = useState(product?.volume ?? "");
+  const [sugarContent, setSugarContent] = useState(product?.sugarContent ?? "");
+  const [fragrance, setFragrance] = useState(product?.fragrance ?? "");
+  const [safetyWarning, setSafetyWarning] = useState(
+    product?.safetyWarning ?? "",
+  );
+  const [returnPolicy, setReturnPolicy] = useState(product?.returnPolicy ?? "");
   const [categoryId, setCategoryId] = useState(product?.category.id ?? "");
   const [images, setImages] = useState<string[]>(
     product?.images.map((image) => image.url) ?? [],
@@ -60,56 +91,45 @@ export default function ProductForm({
   const [imageUrl, setImageUrl] = useState("");
   const [uploading, setUploading] = useState(false);
   const [isActive, setIsActive] = useState(product?.isActive ?? true);
-  const [variants, setVariants] = useState<VariantRow[]>(
-    product?.variants.length
-      ? product.variants.map((variant) => ({
-          id: variant.id,
-          label: variant.label ?? "",
-          unit: variant.unit,
-          price: String(variant.price),
-          mrp: variant.mrp != null ? String(variant.mrp) : "",
-          stock: String(variant.stock),
-          isDefault: variant.isDefault,
-        }))
-      : [emptyVariant],
+  const initialVariant =
+    product?.variants.find((variant) => variant.isDefault) ??
+    product?.variants[0];
+
+  const [variant, setVariant] = useState<VariantRow>(
+    initialVariant
+      ? {
+          id: initialVariant.id,
+          label: initialVariant.label ?? "",
+          unit: initialVariant.unit,
+          price: String(initialVariant.price),
+          mrp:
+            initialVariant.mrp != null ? String(initialVariant.mrp) : "",
+          stock: String(initialVariant.stock),
+          isDefault: true,
+        }
+      : emptyVariant,
   );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const updateVariant = <K extends keyof VariantRow>(
-    index: number,
+  const selectedCategory = categories.find(
+    (category) => category.id === categoryId,
+  );
+  const categoryText =
+    `${selectedCategory?.name ?? ""} ${selectedCategory?.slug ?? ""}`.toLowerCase();
+  const isMeatFish = /meat|fish/.test(categoryText);
+  const isBeverage = /beverage|drink/.test(categoryText);
+  const isCleaningPersonal =
+    /clean|household|personal[- ]?care|hygiene/.test(categoryText);
+  const isFoodCategory = Boolean(categoryId) && !isCleaningPersonal;
+  const showStorage = isFoodCategory;
+  const showIngredients = Boolean(categoryId);
+
+  const updateVariantField = <K extends keyof VariantRow>(
     field: K,
     value: VariantRow[K],
   ) => {
-    setVariants((current) =>
-      current.map((row, rowIndex) =>
-        rowIndex === index ? { ...row, [field]: value } : row,
-      ),
-    );
-  };
-
-  const addVariant = () => {
-    setVariants((current) => [
-      ...current,
-      { ...emptyVariant, isDefault: false },
-    ]);
-  };
-
-  const removeVariant = (index: number) => {
-    setVariants((current) =>
-      current.length > 1
-        ? current.filter((_, rowIndex) => rowIndex !== index)
-        : current,
-    );
-  };
-
-  const markDefault = (index: number) => {
-    setVariants((current) =>
-      current.map((row, rowIndex) => ({
-        ...row,
-        isDefault: rowIndex === index,
-      })),
-    );
+    setVariant((current) => ({ ...current, [field]: value }));
   };
 
   const handleFiles = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -190,24 +210,68 @@ export default function ProductForm({
       return;
     }
 
-    const parsedVariants = variants.map((variant) => ({
-      ...(variant.id ? { id: variant.id } : {}),
-      label: variant.label.trim() || undefined,
-      unit: variant.unit,
-      price: Number(variant.price),
-      mrp: variant.mrp.trim() ? Number(variant.mrp) : undefined,
-      stock: variant.stock.trim() ? Number(variant.stock) : 0,
-      isDefault: variant.isDefault,
-    }));
+    const variantLabel = variant.label.trim();
 
-    if (
-      parsedVariants.some(
-        (variant) => !Number.isFinite(variant.price) || variant.price <= 0,
-      )
-    ) {
-      setError("Each variant needs a valid price greater than zero.");
+    if (!variantLabel) {
+      setError(
+        "Variant label / size is required (e.g., 500 g, 1 pc, 1 L).",
+      );
       return;
     }
+
+    const variantPrice = Number(variant.price);
+
+    if (!Number.isFinite(variantPrice) || variantPrice <= 0) {
+      setError("Price must be a valid number greater than zero.");
+      return;
+    }
+
+    const mrpInput = variant.mrp.trim();
+    const variantMrp =
+      mrpInput && Number(mrpInput) > 0 ? Number(mrpInput) : undefined;
+
+    if (variantMrp !== undefined) {
+      if (!Number.isFinite(variantMrp)) {
+        setError("MRP must be a valid number.");
+        return;
+      }
+
+      if (variantMrp < variantPrice) {
+        setError("MRP must be greater than or equal to the selling price.");
+        return;
+      }
+    }
+
+    const variantStockInput = variant.stock.trim();
+    const variantStock = variantStockInput ? Number(variantStockInput) : 0;
+
+    if (!Number.isInteger(variantStock) || variantStock < 0) {
+      setError("Stock must be a whole number (0 or greater).");
+      return;
+    }
+
+    const parsedVariants = [
+      {
+        ...(variant.id ? { id: variant.id } : {}),
+        label: variantLabel,
+        unit: variant.unit,
+        price: variantPrice,
+        ...(variantMrp !== undefined ? { mrp: variantMrp } : {}),
+        stock: variantStock,
+        isDefault: true,
+      },
+    ];
+
+    const threshold = lowStockThreshold.trim()
+      ? Number(lowStockThreshold)
+      : 5;
+
+    if (!Number.isInteger(threshold) || threshold < 0) {
+      setError("Low-stock threshold must be a whole number (0 or greater).");
+      return;
+    }
+
+    const textOrNull = (value: string) => value.trim() || null;
 
     const payload: Record<string, unknown> = {
       name: name.trim(),
@@ -216,6 +280,25 @@ export default function ProductForm({
       benefits: benefits.trim() || undefined,
       instructions: instructions.trim() || undefined,
       details: details.trim() || undefined,
+      brand: textOrNull(brand),
+      lowStockThreshold: threshold,
+      storageType: storageType || null,
+      storageTemperature: textOrNull(storageTemperature),
+      expiryDate: expiryDate ? new Date(expiryDate).toISOString() : null,
+      cutType: textOrNull(cutType),
+      sourceFarm: textOrNull(sourceFarm),
+      packingDate: packingDate ? new Date(packingDate).toISOString() : null,
+      shelfLife: textOrNull(shelfLife),
+      dietaryType: dietaryType || null,
+      isHalal,
+      ingredients: textOrNull(ingredients),
+      allergenInfo: textOrNull(allergenInfo),
+      nutritionInfo: textOrNull(nutritionInfo),
+      volume: textOrNull(volume),
+      sugarContent: textOrNull(sugarContent),
+      fragrance: textOrNull(fragrance),
+      safetyWarning: textOrNull(safetyWarning),
+      returnPolicy: textOrNull(returnPolicy),
       categoryId,
       variants: parsedVariants,
     };
@@ -232,10 +315,10 @@ export default function ProductForm({
     try {
       if (product) {
         await api.patch<Product>(`/api/v1/product/my/${product.id}`, payload);
-        toast.success("Product updated. It will be reviewed again.");
+        toast.success("Product updated successfully.");
       } else {
         await api.post<Product>("/api/v1/product", payload);
-        toast.success("Product submitted for review.");
+        toast.success("Product published successfully.");
       }
 
       router.push("/seller/products");
@@ -265,6 +348,22 @@ export default function ProductForm({
               onChange={(event) => setName(event.target.value)}
               placeholder="Fresh Tomato"
             />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="product-brand">
+              Brand{" "}
+              <span className="text-muted-foreground">(optional)</span>
+            </Label>
+            <Input
+              id="product-brand"
+              value={brand}
+              onChange={(event) => setBrand(event.target.value)}
+              placeholder="e.g., Fresh Bazar, Kazi Farms, SeaGold"
+            />
+            <p className="text-xs text-muted-foreground">
+              খালি রাখলে product page-এ শুধু sold by store name দেখাবে।
+            </p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -403,109 +502,420 @@ export default function ProductForm({
       </Card>
 
       <Card className="space-y-4 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-semibold">Variants & stock</h2>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={addVariant}
-          >
-            <Plus />
-            Add variant
-          </Button>
+        <div>
+          <h2 className="font-semibold">Category details</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Fields change according to the selected category. These details
+            appear on the product page as specifications, badges and tabs.
+          </p>
         </div>
 
-        <div className="space-y-3">
-          {variants.map((variant, index) => (
-            <div
-              key={variant.id ?? index}
-              className="grid gap-2 rounded-lg border p-3 sm:grid-cols-2 lg:grid-cols-[1.2fr_0.7fr_0.7fr_0.7fr_0.7fr_auto]"
-            >
-              <Input
-                aria-label="Variant label"
-                placeholder="500 g"
-                value={variant.label}
-                onChange={(event) =>
-                  updateVariant(index, "label", event.target.value)
-                }
-              />
-              <select
-                aria-label="Unit"
-                value={variant.unit}
-                onChange={(event) =>
-                  updateVariant(
-                    index,
-                    "unit",
-                    event.target.value as ProductUnit,
-                  )
-                }
-                className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
-              >
-                {units.map((unit) => (
-                  <option key={unit} value={unit}>
-                    {unit}
-                  </option>
-                ))}
-              </select>
-              <Input
-                aria-label="Price"
-                type="number"
-                min="0"
-                step="0.01"
-                required
-                placeholder="Price"
-                value={variant.price}
-                onChange={(event) =>
-                  updateVariant(index, "price", event.target.value)
-                }
-              />
-              <Input
-                aria-label="MRP"
-                type="number"
-                min="0"
-                step="0.01"
-                placeholder="MRP"
-                value={variant.mrp}
-                onChange={(event) =>
-                  updateVariant(index, "mrp", event.target.value)
-                }
-              />
-              <Input
-                aria-label="Stock"
-                type="number"
-                min="0"
-                placeholder="Stock"
-                value={variant.stock}
-                onChange={(event) =>
-                  updateVariant(index, "stock", event.target.value)
-                }
-              />
-              <div className="flex items-center justify-between gap-2 lg:justify-end">
-                <label className="flex items-center gap-1 text-xs">
-                  <input
-                    type="radio"
-                    name="default-variant"
-                    checked={variant.isDefault}
-                    onChange={() => markDefault(index)}
+        {!categoryId ? (
+          <p className="rounded-md border border-dashed px-4 py-3 text-sm text-muted-foreground">
+            Select a category to see category-specific fields.
+          </p>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2">
+            {showStorage ? (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="product-storage-type">Storage / delivery type</Label>
+                  <select
+                    id="product-storage-type"
+                    value={storageType}
+                    onChange={(event) => setStorageType(event.target.value)}
+                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  >
+                    <option value="">Not specified</option>
+                    <option value="AMBIENT">Ambient (room temperature)</option>
+                    <option value="CHILLED">Chilled (keep refrigerated)</option>
+                    <option value="FROZEN">Frozen (keep frozen)</option>
+                  </select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="product-storage-temp">
+                    Storage temperature{" "}
+                    <span className="text-muted-foreground">(optional)</span>
+                  </Label>
+                  <Input
+                    id="product-storage-temp"
+                    value={storageTemperature}
+                    onChange={(event) =>
+                      setStorageTemperature(event.target.value)
+                    }
+                    placeholder="e.g., Below -18°C / 0–4°C"
                   />
-                  Default
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="product-expiry">
+                    Expiry / best before{" "}
+                    <span className="text-muted-foreground">(optional)</span>
+                  </Label>
+                  <Input
+                    id="product-expiry"
+                    type="date"
+                    value={expiryDate}
+                    onChange={(event) => setExpiryDate(event.target.value)}
+                  />
+                </div>
+              </>
+            ) : null}
+
+            {isMeatFish ? (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="product-cut-type">
+                    Cut type{" "}
+                    <span className="text-muted-foreground">(optional)</span>
+                  </Label>
+                  <Input
+                    id="product-cut-type"
+                    value={cutType}
+                    onChange={(event) => setCutType(event.target.value)}
+                    placeholder="e.g., Breast, Leg, Boneless, Curry cut, Kheema"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="product-source-farm">
+                    Source / farm{" "}
+                    <span className="text-muted-foreground">(optional)</span>
+                  </Label>
+                  <Input
+                    id="product-source-farm"
+                    value={sourceFarm}
+                    onChange={(event) => setSourceFarm(event.target.value)}
+                    placeholder="e.g., Savar Farm, Local Farm"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="product-packing-date">
+                    Slaughter / packing date{" "}
+                    <span className="text-muted-foreground">(optional)</span>
+                  </Label>
+                  <Input
+                    id="product-packing-date"
+                    type="date"
+                    value={packingDate}
+                    onChange={(event) => setPackingDate(event.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="product-shelf-life">
+                    Shelf life{" "}
+                    <span className="text-muted-foreground">(optional)</span>
+                  </Label>
+                  <Input
+                    id="product-shelf-life"
+                    value={shelfLife}
+                    onChange={(event) => setShelfLife(event.target.value)}
+                    placeholder="e.g., Best within 2 days if refrigerated"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="product-dietary">Food type</Label>
+                  <select
+                    id="product-dietary"
+                    value={dietaryType}
+                    onChange={(event) => setDietaryType(event.target.value)}
+                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  >
+                    <option value="">Not specified</option>
+                    <option value="NON_VEG">Non-Veg</option>
+                    <option value="EGG">Egg</option>
+                    <option value="VEG">Veg</option>
+                  </select>
+                </div>
+
+                <label className="flex items-center gap-2 self-end pb-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={isHalal}
+                    onChange={(event) => setIsHalal(event.target.checked)}
+                    className="size-4 accent-primary"
+                  />
+                  Halal product
                 </label>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="text-destructive hover:text-destructive"
-                  disabled={variants.length <= 1}
-                  onClick={() => removeVariant(index)}
-                  aria-label="Remove variant"
-                >
-                  <Trash2 className="size-4" />
-                </Button>
-              </div>
-            </div>
-          ))}
+              </>
+            ) : null}
+
+            {isBeverage ? (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="product-volume">
+                    Volume{" "}
+                    <span className="text-muted-foreground">(optional)</span>
+                  </Label>
+                  <Input
+                    id="product-volume"
+                    value={volume}
+                    onChange={(event) => setVolume(event.target.value)}
+                    placeholder="e.g., 500 ml, 1 L"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="product-sugar">
+                    Sugar content{" "}
+                    <span className="text-muted-foreground">(optional)</span>
+                  </Label>
+                  <Input
+                    id="product-sugar"
+                    value={sugarContent}
+                    onChange={(event) => setSugarContent(event.target.value)}
+                    placeholder="e.g., 8g per 100ml"
+                  />
+                </div>
+              </>
+            ) : null}
+
+            {isCleaningPersonal ? (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="product-cleaning-volume">
+                    Volume{" "}
+                    <span className="text-muted-foreground">(optional)</span>
+                  </Label>
+                  <Input
+                    id="product-cleaning-volume"
+                    value={volume}
+                    onChange={(event) => setVolume(event.target.value)}
+                    placeholder="e.g., 500 ml, 1 kg"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="product-fragrance">
+                    Fragrance{" "}
+                    <span className="text-muted-foreground">(optional)</span>
+                  </Label>
+                  <Input
+                    id="product-fragrance"
+                    value={fragrance}
+                    onChange={(event) => setFragrance(event.target.value)}
+                    placeholder="e.g., Lemon, Lavender"
+                  />
+                </div>
+              </>
+            ) : null}
+
+            {showIngredients ? (
+              <>
+                <div className="space-y-2 md:col-span-2">
+                  <Label htmlFor="product-ingredients">
+                    Ingredients{" "}
+                    <span className="text-muted-foreground">(optional)</span>
+                  </Label>
+                  <Textarea
+                    id="product-ingredients"
+                    rows={3}
+                    value={ingredients}
+                    onChange={(event) => setIngredients(event.target.value)}
+                    placeholder="e.g., Wheat flour, sugar, vegetable oil..."
+                  />
+                </div>
+
+                {isFoodCategory ? (
+                  <>
+                    <div className="space-y-2">
+                      <Label htmlFor="product-allergen">
+                        Allergen info{" "}
+                        <span className="text-muted-foreground">(optional)</span>
+                      </Label>
+                      <Input
+                        id="product-allergen"
+                        value={allergenInfo}
+                        onChange={(event) =>
+                          setAllergenInfo(event.target.value)
+                        }
+                        placeholder="e.g., Contains milk, nuts"
+                      />
+                    </div>
+
+                    <div className="space-y-2 md:col-span-2">
+                      <Label htmlFor="product-nutrition">
+                        Nutrition information{" "}
+                        <span className="text-muted-foreground">(optional)</span>
+                      </Label>
+                      <Textarea
+                        id="product-nutrition"
+                        rows={3}
+                        value={nutritionInfo}
+                        onChange={(event) =>
+                          setNutritionInfo(event.target.value)
+                        }
+                        placeholder={"Energy: 120 kcal\nProtein: 5 g\nFat: 2 g"}
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        প্রতি লাইনে "Label: Value" লিখলে product page-এ table
+                        আকারে দেখাবে।
+                      </p>
+                    </div>
+                  </>
+                ) : null}
+
+                {isCleaningPersonal ? (
+                  <div className="space-y-2 md:col-span-2">
+                    <Label htmlFor="product-safety">
+                      Safety warning{" "}
+                      <span className="text-muted-foreground">(optional)</span>
+                    </Label>
+                    <Textarea
+                      id="product-safety"
+                      rows={2}
+                      value={safetyWarning}
+                      onChange={(event) =>
+                        setSafetyWarning(event.target.value)
+                      }
+                      placeholder="e.g., Keep out of reach of children. Avoid contact with eyes."
+                    />
+                  </div>
+                ) : null}
+
+                <div className="space-y-2 md:col-span-2">
+                  <Label htmlFor="product-return-policy">
+                    Return policy{" "}
+                    <span className="text-muted-foreground">(optional)</span>
+                  </Label>
+                  <Textarea
+                    id="product-return-policy"
+                    rows={2}
+                    value={returnPolicy}
+                    onChange={(event) => setReturnPolicy(event.target.value)}
+                    placeholder="e.g., Return within 24 hours for damaged or incorrect items."
+                  />
+                </div>
+              </>
+            ) : null}
+          </div>
+        )}
+      </Card>
+
+      <Card className="space-y-4 p-5">
+        <div>
+          <h2 className="font-semibold">Pricing &amp; stock</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            প্রতিটা product-এ একটাই default variant থাকবে — pack size/label,
+            price ও stock দিন।
+          </p>
         </div>
+
+        {product && product.variants.length > 1 ? (
+          <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+            এই product-এ আগে {product.variants.length}টা variant ছিল। Save করলে
+            শুধু default variant-ই থাকবে, বাকিগুলো remove হবে।
+          </p>
+        ) : null}
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="space-y-2">
+            <Label htmlFor="variant-label">Variant label / Size</Label>
+            <Input
+              id="variant-label"
+              required
+              placeholder="500 g / 1 pc / 1 L"
+              value={variant.label}
+              onChange={(event) =>
+                updateVariantField("label", event.target.value)
+              }
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="variant-unit">Unit</Label>
+            <select
+              id="variant-unit"
+              value={variant.unit}
+              onChange={(event) =>
+                updateVariantField(
+                  "unit",
+                  event.target.value as ProductUnit,
+                )
+              }
+              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            >
+              {units.map((unit) => (
+                <option key={unit} value={unit}>
+                  {unit}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="variant-price">Price (৳)</Label>
+            <Input
+              id="variant-price"
+              type="number"
+              min="0"
+              step="0.01"
+              required
+              placeholder="120"
+              value={variant.price}
+              onChange={(event) =>
+                updateVariantField("price", event.target.value)
+              }
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="variant-mrp">
+              MRP (৳){" "}
+              <span className="text-muted-foreground">(optional)</span>
+            </Label>
+            <Input
+              id="variant-mrp"
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="140"
+              value={variant.mrp}
+              onChange={(event) =>
+                updateVariantField("mrp", event.target.value)
+              }
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="variant-stock">Stock</Label>
+            <Input
+              id="variant-stock"
+              type="number"
+              min="0"
+              step="1"
+              placeholder="25"
+              value={variant.stock}
+              onChange={(event) =>
+                updateVariantField("stock", event.target.value)
+              }
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="low-stock-threshold">
+              Low-stock alert threshold
+            </Label>
+            <Input
+              id="low-stock-threshold"
+              type="number"
+              min="0"
+              value={lowStockThreshold}
+              onChange={(event) => setLowStockThreshold(event.target.value)}
+            />
+          </div>
+        </div>
+
+        <p className="text-xs text-muted-foreground">
+          Stock এই threshold-এ বা নিচে নামলে product page-এ &ldquo;Only X
+          left&rdquo; এবং seller products list-এ{" "}
+          <span className="font-medium text-amber-700">Low stock</span> badge
+          দেখাবে।
+        </p>
       </Card>
 
       {error ? (
