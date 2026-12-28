@@ -3,6 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import { api, safeApi } from "@/lib/api";
+import type { Category, Paginated, Product } from "@/types/api";
+import FeaturedCategoryRail from "./FeaturedCategoryRail";
 
 const highlights = [
   "No added preservatives",
@@ -10,7 +13,30 @@ const highlights = [
   "Delivered fresh to your door",
 ];
 
-export default function SecondSection() {
+const MEAT_FISH_SLUG = "meat-fish";
+const meatFishPattern = /meat|fish/i;
+
+export default async function SecondSection() {
+  const categories = await safeApi(() =>
+    api.get<Category[]>("/api/v1/category"),
+  );
+
+  const category = categories?.find(
+    (item) =>
+      item.slug === MEAT_FISH_SLUG || meatFishPattern.test(item.name),
+  );
+
+  let items: Product[] = [];
+
+  if (category) {
+    const data = await safeApi(() =>
+      api.get<Paginated<Product>>(
+        `/api/v1/product?categoryId=${category.id}&limit=8&sort=newest`,
+      ),
+    );
+    items = (data?.items ?? []).slice(0, 8);
+  }
+
   return (
     <section className="mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-8">
       <div className="relative rounded-3xl bg-linear-to-br from-[#faf9ee] via-[#f2f6dd] to-[#aae772]">
@@ -42,7 +68,13 @@ export default function SecondSection() {
 
             <div className="mt-7">
               <Button asChild size="lg" className="rounded-full px-6">
-                <Link href="/shop">
+                <Link
+                  href={
+                    category
+                      ? `/shop?category=${encodeURIComponent(category.slug)}`
+                      : "/shop"
+                  }
+                >
                   See More
                   <ArrowRight className="size-4" />
                 </Link>
@@ -68,6 +100,13 @@ export default function SecondSection() {
           </div>
         </div>
       </div>
+
+      {items.length > 0 ? (
+        <FeaturedCategoryRail
+          products={items}
+          label="Meat and fish products"
+        />
+      ) : null}
     </section>
   );
 }

@@ -1,39 +1,81 @@
 import Image from "next/image";
 
 import { api, safeApi } from "@/lib/api";
-import type { Paginated, Product } from "@/types/api";
+import type { Category, Paginated, Product } from "@/types/api";
 import DailyNecessitiesTabs from "./DailyNecessitiesTabs";
 
+type CategoryGroup = {
+  category: Product["category"];
+  products: Product[];
+};
+
+/**
+ * Daily Necessities only shows staple categories that do not already have
+ * their own dedicated section on the homepage (vegetables, fruits, frozen,
+ * cleaning, spices, meat & fish are shown elsewhere).
+ */
+const STAPLE_MATCHERS: Array<(category: Category) => boolean> = [
+  (category) =>
+    category.slug === "rice-dal-pulses" ||
+    /rice|dal|pulse/i.test(category.name),
+  (category) =>
+    category.slug === "cooking-essentials" || /cooking/i.test(category.name),
+  (category) =>
+    category.slug === "dairy-eggs" || /dairy|egg/i.test(category.name),
+  (category) =>
+    category.slug === "beverages" ||
+    category.slug === "packaged-canned-foods" ||
+    /beverage|packaged|canned/i.test(category.name),
+];
+
 export default async function DailyNecessitiesSection() {
-  const products = await safeApi(() =>
-    api.get<Paginated<Product>>("/api/v1/product?limit=50&sort=newest"),
+  const categories = await safeApi(() =>
+    api.get<Category[]>("/api/v1/category"),
   );
 
-  const items = products?.items ?? [];
+  const chosenIds = new Set<string>();
+  const chosenCategories: Category[] = [];
 
-  if (items.length === 0) {
-    return null;
-  }
+  for (const matcher of STAPLE_MATCHERS) {
+    const category = (categories ?? []).find(
+      (item) => !chosenIds.has(item.id) && matcher(item),
+    );
 
-  const groupsMap = new Map<
-    string,
-    { category: Product["category"]; products: Product[] }
-  >();
-
-  for (const product of items) {
-    const category = product.category;
-    const existing = groupsMap.get(category.id);
-
-    if (existing) {
-      existing.products.push(product);
-    } else {
-      groupsMap.set(category.id, { category, products: [product] });
+    if (category) {
+      chosenIds.add(category.id);
+      chosenCategories.push(category);
     }
   }
 
-  const groups = [...groupsMap.values()]
-    .sort((first, second) => second.products.length - first.products.length)
-    .slice(0, 4);
+  if (chosenCategories.length === 0) {
+    return null;
+  }
+
+  const groups = (
+    await Promise.all(
+      chosenCategories.map(async (category) => {
+        const data = await safeApi(() =>
+          api.get<Paginated<Product>>(
+            `/api/v1/product?categoryId=${category.id}&limit=20&sort=newest`,
+          ),
+        );
+        const products = data?.items ?? [];
+
+        if (products.length === 0) {
+          return null;
+        }
+
+        return {
+          category: {
+            id: category.id,
+            name: category.name,
+            slug: category.slug,
+          },
+          products,
+        } satisfies CategoryGroup;
+      }),
+    )
+  ).filter((group): group is CategoryGroup => group !== null);
 
   if (groups.length === 0) {
     return null;
@@ -42,18 +84,14 @@ export default async function DailyNecessitiesSection() {
   return (
     <section className="mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-stretch">
-        <div className="relative hidden min-h-90 w-75 shrink-0 overflow-hidden rounded-xl lg:block xl:w-82.5">
+        <div className="relative hidden min-h-90 w-75 shrink-0 overflow-hidden rounded-xl lg:block xl:w-77">
           <Image
-            src="/images/shop.jpg"
-            alt="Daily necessities"
+            src="/daily necessities.jpeg"
+            alt="Daily necessities — rice, dal, oil, eggs, milk and everyday groceries"
             fill
             sizes="(min-width: 1280px) 25vw, 300px"
-            className="object-cover"
+            className="object-fit"
           />
-          <div className="absolute inset-0 bg-linear-to-t from-black/25 via-transparent to-transparent" />
-          <div className="absolute right-4 bottom-4 left-4 rounded-full bg-yellow-400 px-4 py-2.5 text-center text-sm font-bold tracking-wide text-foreground uppercase shadow-md">
-            Daily Necessities
-          </div>
         </div>
 
         <div className="min-w-0 flex-1">

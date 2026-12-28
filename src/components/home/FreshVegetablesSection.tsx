@@ -8,33 +8,30 @@ import type { Category, Paginated, Product } from "@/types/api";
 import VegetableRail from "./VegetableRail";
 
 export default async function FreshVegetablesSection() {
-  const category = await safeApi(() =>
-    api.get<Category>("/api/v1/category/vegetables"),
+  const categories = await safeApi(() =>
+    api.get<Category[]>("/api/v1/category"),
   );
 
-  let items: Product[] = [];
+  const category =
+    categories?.find((item) => item.slug === "fresh-vegetables") ??
+    categories?.find((item) => /fresh vegetable/i.test(item.name));
 
-  if (category) {
-    const data = await safeApi(() =>
-      api.get<Paginated<Product>>(
-        `/api/v1/product?categoryId=${category.id}&limit=12&sort=newest`,
-      ),
-    );
-    items = data?.items ?? [];
+  if (!category) {
+    return null;
   }
 
-  if (items.length === 0) {
-    const data = await safeApi(() =>
-      api.get<Paginated<Product>>("/api/v1/product?limit=12&sort=newest"),
-    );
-    items = data?.items ?? [];
-  }
+  const data = await safeApi(() =>
+    api.get<Paginated<Product>>(
+      `/api/v1/product?categoryId=${category.id}&limit=12&sort=newest`,
+    ),
+  );
+  const items = data?.items ?? [];
 
   if (items.length === 0) {
     return null;
   }
 
-  const categoryHref = "/shop?category=fresh-vegetables";
+  const categoryHref = `/shop?category=${encodeURIComponent(category.slug)}`;
 
   return (
     <section className="mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-8">

@@ -34,8 +34,13 @@ const byDealPriority = (first: Product, second: Product) =>
   (second.averageRating ?? 0) - (first.averageRating ?? 0) ||
   (second.reviewCount ?? 0) - (first.reviewCount ?? 0)
 
-const tuesdayDealSlugs = ['cooking-essentials', 'rice-dal-pulses'] as const
-const TUESDAY_DEAL_MIN_DISCOUNT = 9
+const beverageDealSlugs = ['beverages', 'ice-cream'] as const
+const beverageDealPattern = /beverage|drink|juice|ice[\s-]?cream|dessert/i
+const BEVERAGE_DEAL_MIN_DISCOUNT = 9
+
+const isBeverageDealCategory = (category: Category) =>
+  (beverageDealSlugs as readonly string[]).includes(category.slug) ||
+  beverageDealPattern.test(category.name)
 
 const flattenCategories = (list: Category[]): Category[] =>
   list.flatMap((category) => [
@@ -49,39 +54,32 @@ const fetchCategoryTree = async () =>
       [],
   )
 
-const resolveCategoryIds = (
-  flatCategories: Category[],
-  rootSlugs: readonly string[],
-) => {
-  const matchedRoots = rootSlugs
-    .map((slug) => flatCategories.find((category) => category.slug === slug))
-    .filter((category): category is Category => Boolean(category))
+const collectCategoryIds = (flatCategories: Category[], roots: Category[]) => {
+  const ids = new Set(roots.map((root) => root.id))
+  let grew = true
 
-  return matchedRoots.flatMap((root) => {
-    const ids = new Set<string>([root.id])
-    let grew = true
-    while (grew) {
-      grew = false
-      for (const category of flatCategories) {
-        if (
-          category.parentId &&
-          ids.has(category.parentId) &&
-          !ids.has(category.id)
-        ) {
-          ids.add(category.id)
-          grew = true
-        }
+  while (grew) {
+    grew = false
+    for (const category of flatCategories) {
+      if (
+        category.parentId &&
+        ids.has(category.parentId) &&
+        !ids.has(category.id)
+      ) {
+        ids.add(category.id)
+        grew = true
       }
     }
-    return [...ids]
-  })
+  }
+
+  return [...ids]
 }
 
 /**
  * Deal Of The Week: highest real-discount products (MRP + active weekly
- * discount) across all categories except the Tuesday Night Deal categories,
- * in stock only. Prefers products with at least 10% discount when enough are
- * available.
+ * discount) across all categories except the Beverages Tuesday Night Deal
+ * categories, in stock only. Prefers products with at least 10% discount when
+ * enough are available.
  */
 export const fetchDealOfWeekProducts = async (limit = 7) => {
   const [data, flatCategories] = await Promise.all([
@@ -94,7 +92,10 @@ export const fetchDealOfWeekProducts = async (limit = 7) => {
   ])
 
   const excludedCategoryIds = new Set(
-    resolveCategoryIds(flatCategories, tuesdayDealSlugs),
+    collectCategoryIds(
+      flatCategories,
+      flatCategories.filter(isBeverageDealCategory),
+    ),
   )
 
   const discounted = (data?.items ?? []).filter(
@@ -114,15 +115,17 @@ export const fetchDealOfWeekProducts = async (limit = 7) => {
 }
 
 /**
- * Daily Grocery Tuesday Night Deal: only Cooking Essentials and Rice, Dal &
- * Pulses categories (including their subcategories), and only in-stock
- * products whose effective discount (MRP or weekly offer) is at least 9%.
+ * Daily Grocery Tuesday Night Deal: Beverages, soft drinks, juices, ice cream
+ * and desserts (including subcategories), in stock only, with an effective
+ * discount (MRP or weekly offer) of at least 9%.
  */
 export const fetchDailyGroceryDeals = async (limit = 12) => {
   const flatCategories = await fetchCategoryTree()
-  const categoryIds = resolveCategoryIds(flatCategories, tuesdayDealSlugs)
-
-  const categorySlugs = [...tuesdayDealSlugs]
+  const dealRoots = flatCategories.filter(isBeverageDealCategory)
+  const categoryIds = collectCategoryIds(flatCategories, dealRoots)
+  const categorySlugs = dealRoots.length
+    ? [...new Set(dealRoots.map((category) => category.slug))]
+    : ['beverages']
 
   if (categoryIds.length === 0) {
     return { items: [], categorySlugs }
@@ -138,7 +141,7 @@ export const fetchDailyGroceryDeals = async (limit = 12) => {
     .filter(
       (product) =>
         productHasStock(product) &&
-        getProductDiscountPercent(product) >= TUESDAY_DEAL_MIN_DISCOUNT,
+        getProductDiscountPercent(product) >= BEVERAGE_DEAL_MIN_DISCOUNT,
     )
     .sort(byDealPriority)
     .slice(0, limit)

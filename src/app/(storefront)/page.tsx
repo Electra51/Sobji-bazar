@@ -20,18 +20,18 @@ export default function HomePage() {
       <CategorySection />
 
       <TopRatedSection />
-      <FreshVegetablesSection />
-      <ThirdSection />
-      <RecommendedSection />
-      <DailyGroceryDealSection />
-
-      <DealOfWeekSection />
-      <FrozenFoodsSection />
-      <SecondSection />
-
-      <SpiceSection />
 
       <DailyNecessitiesSection />
+      <FreshVegetablesSection />
+      <ThirdSection />
+      <DealOfWeekSection />
+      <RecommendedSection />
+      <SpiceSection />
+      <DailyGroceryDealSection />
+
+      <FrozenFoodsSection />
+
+      <SecondSection />
 
       <CleaningEssentialsSection />
 

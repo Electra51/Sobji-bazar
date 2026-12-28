@@ -19,7 +19,7 @@ export default async function DailyGroceryDealSection() {
   const shopHref =
     categorySlugs.length > 0
       ? `/shop?categories=${encodeURIComponent(categorySlugs.join(","))}`
-      : "/shop?categories=cooking-essentials%2Crice-dal-pulses";
+      : "/shop?categories=beverages";
 
   return (
     <section className="mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-8">
@@ -27,19 +27,19 @@ export default async function DailyGroceryDealSection() {
         <div className="grid items-center gap-6 px-5 sm:px-8 lg:grid-cols-[1.2fr_auto_1fr]">
           <div>
             <p className="inline-flex items-center gap-1.5 rounded-full text-xs font-semibold uppercase tracking-wide text-primary">
-              Daily Grocery
+              Beverages
             </p>
             <h2 className="mt-3 text-2xl font-bold leading-tight sm:text-3xl">
               Tuesday Night <span className="text-primary">Deal!</span>
             </h2>
             <p className="mt-2 max-w-md text-sm text-muted-foreground">
-              Rice, dal, oil, spices &amp; cooking essentials are 9% off or more
-              right now. Limited time only.
+              Soft drinks, juices, ice cream &amp; more are 9% off or more right
+              now. Limited time only.
             </p>
             <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
               <li className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="size-3.5 text-primary" />
-                Cooking &amp; rice-dal staples only
+                Beverages &amp; ice cream only
               </li>
               <li className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="size-3.5 text-primary" />
@@ -66,11 +66,11 @@ export default async function DailyGroceryDealSection() {
           </div>
 
           <Image
-            src="/chal-dal.png"
-            alt="Rice, dal, pulses and cooking essentials"
-            width={1152}
-            height={764}
-            sizes="(min-width: 1024px) 280px, 320px"
+            src="/beverage1.png"
+            alt="Soft drinks, juices and ice cream"
+            width={810}
+            height={520}
+            sizes="(min-width: 1024px) 480px, 320px"
             className="mx-auto h-auto w-full max-w-[320px] object-contain lg:max-w-120"
           />
         </div>
@@ -78,7 +78,7 @@ export default async function DailyGroceryDealSection() {
 
       <RecommendedRail
         products={items}
-        label="Cooking essentials and rice dal Tuesday night deal products"
+        label="Beverages and ice cream Tuesday night deal products"
       />
     </section>
   );
