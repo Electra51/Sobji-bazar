@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
+import { normalizeShopHref } from '@/lib/links'
 import { cn } from '@/lib/utils'
 import type { Banner } from '@/types/api'
 
@@ -160,7 +161,9 @@ export default function HeroCarousel({
                     isDark && 'bg-white text-foreground hover:bg-white/90',
                   )}
                 >
-                  <Link href={slide.href}>{slide.ctaLabel || 'Shop Now'}</Link>
+                  <Link href={normalizeShopHref(slide.href)}>
+                    {slide.ctaLabel || 'Shop Now'}
+                  </Link>
                 </Button>
               </div>
             </div>

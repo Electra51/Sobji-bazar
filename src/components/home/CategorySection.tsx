@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { Card } from "@/components/ui/card";
 import { api, safeApi } from "@/lib/api";
+import { categoryShopHref } from "@/lib/links";
 import type { Category } from "@/types/api";
 
 export default async function CategorySection() {
@@ -23,7 +24,7 @@ export default async function CategorySection() {
 
       <div className="my-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
         {categories.map((category) => (
-          <Link key={category.id} href={`/category/${category.slug}`}>
+          <Link key={category.id} href={categoryShopHref(category.slug)}>
             <Card className="items-center gap-2 py-5 transition-shadow hover:shadow-md">
               {category.image ? (
                 // eslint-disable-next-line @next/next/no-img-element

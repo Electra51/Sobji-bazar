@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import { api, safeApi } from '@/lib/api'
+import { categoryShopHref } from '@/lib/links'
 import type { Category, Paginated, Product } from '@/types/api'
 import VegetableCard from './VegetableCard'
 
@@ -33,7 +34,7 @@ export default async function VegetableSection() {
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold">{category.name}</h2>
         <Link
-          href={`/category/${category.slug}`}
+          href={categoryShopHref(category.slug)}
           className="text-sm text-muted-foreground hover:text-primary"
         >
           See more

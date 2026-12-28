@@ -8,5 +8,5 @@ export default async function LegacyCategoryPage({
   params,
 }: CategoryPageProps) {
   const { category } = await params
-  redirect(`/category/${encodeURIComponent(category.toLowerCase())}`)
+  redirect(`/shop?category=${encodeURIComponent(category.toLowerCase())}`)
 }

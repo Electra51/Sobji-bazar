@@ -9,7 +9,7 @@ import {
   Store,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 
 import AuthButtons from "@/components/auth/AuthButtons";
@@ -24,10 +24,10 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { api } from "@/lib/api";
+import { categoryShopHref } from "@/lib/links";
 import type { Category } from "@/types/api";
 
 export default function Header() {
-  const pathname = usePathname();
   const router = useRouter();
   const [categories, setCategories] = useState<Category[]>([]);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -155,20 +155,14 @@ export default function Header() {
                     aria-label="Product categories"
                   >
                     {filteredCategories.map((category) => {
-                      const href = `/category/${category.slug}`;
-                      const active = pathname === href;
+                      const href = categoryShopHref(category.slug);
 
                       return (
                         <Link
                           key={category.id}
                           href={href}
                           onClick={() => setIsDrawerOpen(false)}
-                          aria-current={active ? "page" : undefined}
-                          className={`group flex items-center gap-3 rounded-lg px-3 py-2 transition-colors ${
-                            active
-                              ? "bg-primary/10 text-primary"
-                              : "hover:bg-primary/5"
-                          }`}
+                          className="group flex items-center gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-primary/5"
                         >
                           <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted">
                             {category.image ? (
@@ -184,13 +178,7 @@ export default function Header() {
                               </span>
                             )}
                           </span>
-                          <span
-                            className={`min-w-0 flex-1 truncate text-sm ${
-                              active
-                                ? "font-semibold text-primary"
-                                : "font-medium text-foreground"
-                            }`}
-                          >
+                          <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
                             {category.name}
                           </span>
                           {category.quantity != null ? (
@@ -198,13 +186,7 @@ export default function Header() {
                               {category.quantity}
                             </span>
                           ) : null}
-                          <ChevronRight
-                            className={`size-4 shrink-0 transition-transform group-hover:translate-x-0.5 ${
-                              active
-                                ? "text-primary"
-                                : "text-muted-foreground/60"
-                            }`}
-                          />
+                          <ChevronRight className="size-4 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5" />
                         </Link>
                       );
                     })}

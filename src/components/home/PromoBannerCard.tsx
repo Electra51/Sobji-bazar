@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { formatPrice } from "@/lib/api";
+import { normalizeShopHref } from "@/lib/links";
 import { cn } from "@/lib/utils";
 import type { Banner } from "@/types/api";
 
@@ -120,7 +121,7 @@ export default function PromoBannerCard({
 
     return (
       <Link
-        href={banner.href}
+        href={normalizeShopHref(banner.href)}
         className="group relative flex min-h-52.5 flex-col overflow-hidden rounded-2xl bg-linear-to-br from-[#eefbe8] via-[#e3f6dc] to-[#d2f0c8] p-5 text-[#0d3b1e] transition-shadow hover:shadow-md"
       >
         {badgeText ? (
