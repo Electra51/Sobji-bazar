@@ -8,7 +8,7 @@ import AboutSecond from '@/components/about/AboutSecond'
 export const metadata: Metadata = {
   title: 'About Us',
   description:
-    'Learn about Sobji Bazar — a multi-vendor grocery marketplace connecting local sellers with customers across Bangladesh.',
+    'Learn about Pachmisheli — a multi-vendor grocery marketplace connecting local sellers with customers across Bangladesh.',
 }
 
 export default function AboutPage() {

@@ -12,13 +12,13 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Sobji Bazar — Fresh Groceries',
-    template: '%s | Sobji Bazar',
+    default: 'Pachmisheli — All fresh groceries, in one basket',
+    template: '%s | Pachmisheli',
   },
   description:
-    'Fresh fruits, vegetables and everyday groceries delivered to your door.',
+    'All fresh groceries, in one basket — fresh fruits, vegetables, meat, fish and everyday essentials from local sellers, delivered to your door.',
   icons: {
-    icon: '/favicon.ico',
+    icon: '/logo.svg',
     apple: '/apple-touch-icon.png',
   },
   manifest: '/manifest.json',

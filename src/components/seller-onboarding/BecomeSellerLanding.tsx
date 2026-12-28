@@ -20,6 +20,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
+import BrandLogo from "@/components/brand/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -107,7 +108,7 @@ const onboardingSteps = [
 
 const faqs = [
   {
-    question: "How do I become a seller on Sobji Bazar?",
+    question: "How do I become a seller on Pachmisheli?",
     answer:
       'Click "Become a Seller", create an account, verify your email with the OTP, then submit your store and business details. Our admin team reviews your application and notifies you once it is approved or rejected.',
   },
@@ -154,11 +155,9 @@ export default function BecomeSellerLanding({
     : "Start seller registration";
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+    <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/" className="text-sm font-semibold text-primary">
-          Sobji Bazar
-        </Link>
+        <BrandLogo />
         <div className="flex items-center gap-3 text-sm">
           {user ? (
             <>
@@ -214,7 +213,7 @@ export default function BecomeSellerLanding({
         <div>
           <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
             Grow your grocery business with{" "}
-            <span className="text-primary">Sobji Bazar</span>
+            <span className="text-primary">Pachmisheli</span>
           </h1>
           <p className="mt-4 max-w-xl text-base text-muted-foreground">
             Join a marketplace built for local sellers. Open your online store,

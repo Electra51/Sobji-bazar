@@ -23,7 +23,7 @@ export async function generateMetadata({
     title: category?.name ?? 'Category',
     description:
       category?.description ??
-      `Browse fresh ${category?.name ?? slug} at Sobji Bazar.`,
+      `Browse fresh ${category?.name ?? slug} at Pachmisheli.`,
   }
 }
 

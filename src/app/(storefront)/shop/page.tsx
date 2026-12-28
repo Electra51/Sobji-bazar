@@ -6,13 +6,17 @@ import type { Category, Paginated, Product } from '@/types/api'
 
 export const metadata: Metadata = {
   title: 'Shop',
-  description: 'Browse all fresh groceries available on Sobji Bazar.',
+  description: 'Browse all fresh groceries available on Pachmisheli.',
 }
 
 const SHOP_PAGE_SIZE = 12
 
 interface ShopPageProps {
-  searchParams: Promise<{ search?: string; category?: string }>
+  searchParams: Promise<{
+    search?: string
+    category?: string
+    categories?: string
+  }>
 }
 
 const flattenCategories = (list: Category[]): Category[] =>
@@ -26,27 +30,42 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   const search = typeof params.search === 'string' ? params.search.trim() : ''
   const categoryParam =
     typeof params.category === 'string' ? params.category.trim() : ''
+  const categoriesParam =
+    typeof params.categories === 'string' ? params.categories.trim() : ''
 
   const categories =
     (await safeApi(() => api.get<Category[]>('/api/v1/category?tree=true'))) ??
     []
 
-  const matchedCategory = categoryParam
-    ? flattenCategories(categories).find(
-        (category) =>
-          category.slug.toLowerCase() === categoryParam.toLowerCase() ||
-          category.id === categoryParam,
-      )
-    : undefined
+  const flatCategories = flattenCategories(categories)
+  const requestedCategoryKeys = [
+    ...(categoryParam ? [categoryParam] : []),
+    ...(categoriesParam
+      ? categoriesParam
+          .split(',')
+          .map((value) => value.trim())
+          .filter(Boolean)
+      : []),
+  ]
+  const matchedCategories = requestedCategoryKeys.flatMap((key) => {
+    const match = flatCategories.find(
+      (category) =>
+        category.slug.toLowerCase() === key.toLowerCase() ||
+        category.id === key,
+    )
+    return match ? [match] : []
+  })
 
-  const initialCategoryIds = matchedCategory
-    ? [
-        matchedCategory.id,
-        ...flattenCategories(matchedCategory.children ?? []).map(
-          (category) => category.id,
+  const initialCategoryIds = [
+    ...new Set(
+      matchedCategories.flatMap((category) => [
+        category.id,
+        ...flattenCategories(category.children ?? []).map(
+          (child) => child.id,
         ),
-      ]
-    : []
+      ]),
+    ),
+  ]
 
   const productQuery = new URLSearchParams({
     limit: '100',
@@ -91,13 +110,16 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         </p>
       </div>
 
-      {total === 0 && allProducts.length === 0 && !search && !categoryParam ? (
+      {total === 0 &&
+      allProducts.length === 0 &&
+      !search &&
+      requestedCategoryKeys.length === 0 ? (
         <p className="rounded-md border border-dashed p-8 text-center text-muted-foreground">
           No products available yet.
         </p>
       ) : (
         <ShopBrowser
-          key={`${search || 'all'}-${categoryParam || 'all'}`}
+          key={`${search || 'all'}-${requestedCategoryKeys.join(',') || 'all'}`}
           categories={categories}
           initialSearch={search}
           initialCategoryIds={initialCategoryIds}

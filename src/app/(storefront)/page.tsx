@@ -1,5 +1,6 @@
 import CategorySection from "@/components/home/CategorySection";
 import CleaningEssentialsSection from "@/components/home/CleaningEssentialsSection";
+import DailyGroceryDealSection from "@/components/home/DailyGroceryDealSection";
 import DailyNecessitiesSection from "@/components/home/DailyNecessitiesSection";
 import DealOfWeekSection from "@/components/home/DealOfWeekSection";
 import FreshVegetablesSection from "@/components/home/FreshVegetablesSection";
@@ -19,21 +20,22 @@ export default function HomePage() {
       <CategorySection />
 
       <TopRatedSection />
+      <FreshVegetablesSection />
       <ThirdSection />
       <RecommendedSection />
+      <DailyGroceryDealSection />
+
       <DealOfWeekSection />
+      <FrozenFoodsSection />
       <SecondSection />
 
       <SpiceSection />
-      <FrozenFoodsSection />
+
       <DailyNecessitiesSection />
-      <FreshVegetablesSection />
 
       <CleaningEssentialsSection />
 
       <TrustFeaturesSection />
-
-      {/* <BestSellingFeaturedSection /> */}
     </div>
   );
 }

@@ -21,7 +21,7 @@ export default function AboutWriteInfo() {
       </h2>
 
       <p className="mt-4 text-sm leading-7 text-muted-foreground sm:text-base">
-        Sobji Bazar started with a simple idea: local grocery sellers deserve a
+        Pachmisheli started with a simple idea: local grocery sellers deserve a
         modern online storefront, and families deserve a convenient way to buy
         fresh food from people they trust. We bring both sides together on one
         marketplace.

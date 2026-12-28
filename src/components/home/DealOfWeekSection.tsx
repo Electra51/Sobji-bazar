@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
-import { api, formatPrice, safeApi } from "@/lib/api";
-import type { Paginated, Product } from "@/types/api";
+import { formatPrice } from "@/lib/api";
+import { fetchDealOfWeekProducts } from "@/lib/home-products";
+import type { Product } from "@/types/api";
 import DealCountdown from "./DealCountdown";
 import RatingStars from "./RatingStars";
 import WishlistButton from "./WishlistButton";
@@ -20,13 +22,16 @@ const getProductPricing = (product: Product) => {
   const defaultVariant =
     variants.find((variant) => variant.isDefault) ?? variants[0];
   const mrp = defaultVariant?.mrp ?? null;
+  const rawPrice = defaultVariant?.price ?? minPrice;
   const price =
     defaultVariant?.effectivePrice ?? defaultVariant?.price ?? minPrice;
-  const hasDiscount = mrp != null && price != null && mrp > price;
-  const percent =
-    hasDiscount && mrp != null && price != null
-      ? Math.round(((mrp - price) / mrp) * 100)
-      : null;
+  const comparePrice =
+    mrp != null && rawPrice != null && mrp > rawPrice ? mrp : rawPrice;
+  const hasDiscount =
+    comparePrice != null && price != null && comparePrice > price;
+  const percent = hasDiscount
+    ? Math.round(((comparePrice - price) / comparePrice) * 100)
+    : null;
   const isRange = minPrice != null && maxPrice != null && minPrice !== maxPrice;
   const priceText = isRange
     ? `${formatPrice(minPrice)} – ${formatPrice(maxPrice)}`
@@ -34,7 +39,7 @@ const getProductPricing = (product: Product) => {
       ? formatPrice(price)
       : "Price unavailable";
 
-  return { mrp, price, percent, isRange, priceText };
+  return { comparePrice, price, percent, isRange, priceText };
 };
 
 const getProductImage = (product: Product) =>
@@ -43,179 +48,135 @@ const getProductImage = (product: Product) =>
   product.images?.[0]?.url ??
   null;
 
-const productHasDiscount = (product: Product) =>
-  getActiveVariants(product).some(
-    (variant) => variant.mrp != null && variant.mrp > variant.price,
-  );
-
 export default async function DealOfWeekSection() {
-  const products = await safeApi(() =>
-    api.get<Paginated<Product>>("/api/v1/product?limit=12&sort=newest"),
-  );
+  const items = await fetchDealOfWeekProducts(3);
 
-  const allItems = products?.items ?? [];
-
-  if (allItems.length === 0) {
+  if (items.length === 0) {
     return null;
   }
-
-  // Show discounted products first so the "deal" section features real offers.
-  const items = [...allItems].sort(
-    (first, second) =>
-      Number(productHasDiscount(second)) - Number(productHasDiscount(first)),
-  );
-
-  const featured = items[0];
-  const smallProducts = items.slice(1, 7);
-  const featuredPricing = getProductPricing(featured);
-  const featuredImage = getProductImage(featured);
 
   return (
     <section className="mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-8">
       <div className="rounded-2xl border-2 border-red-600 bg-[#fbfaf4] p-4 sm:p-6 lg:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="text-xl font-semibold text-foreground sm:text-2xl">
-            Deal Of The Week
-          </h2>
-          <span className="hidden h-0.5 w-10 shrink-0 rounded-full bg-primary sm:block" />
+        <h2 className="sr-only">Deal Of The Week</h2>
+
+        <div className="mb-4 flex items-center gap-4">
           <span className="hidden h-px flex-1 bg-border sm:block" />
           <DealCountdown />
         </div>
 
-        <div className="mt-5 rounded-2xl bg-[#e3f4e8] p-4 sm:p-5 lg:p-6">
-          <div className="grid gap-4 lg:grid-cols-[0.85fr_1.15fr_1.5fr]">
-            {/* Promo image */}
-            <div className="relative hidden min-h-105 overflow-hidden rounded-xl lg:block">
+        <div className="grid gap-4 lg:grid-cols-[1.1fr_1fr] lg:items-stretch">
+          <Link
+            href="/weekly-discount"
+            aria-label="Shop Deal Of The Week offers"
+            className="group block overflow-hidden rounded-2xl focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            <Image
+              src="/deal.jpeg"
+              alt="Deal Of The Week — Up To 50% OFF on fresh picks, unbeatable prices, limited time only. Shop now."
+              width={1344}
+              height={756}
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="hidden h-auto w-full object-cover transition-transform duration-500 group-hover:scale-[1.015] md:block"
+            />
+
+            <div className="relative aspect-[16/10] w-full md:hidden">
               <Image
-                src="/images/shop.jpg"
-                alt="Fresh groceries deal"
+                src="/deal.jpeg"
+                alt=""
                 fill
-                sizes="(min-width: 1024px) 25vw, 100vw"
-                className="object-cover"
+                sizes="100vw"
+                className="object-cover object-left transition-transform duration-500 group-hover:scale-[1.03]"
               />
-              <div className="absolute inset-0 bg-linear-to-t from-green-950/35 via-transparent to-transparent" />
-            </div>
-
-            {/* Featured product */}
-            <article className="relative flex h-full flex-col rounded-xl bg-white p-5 shadow-sm">
-              <WishlistButton productId={featured.id} />
-
-              <Link
-                href={`/product/${featured.slug}`}
-                className="flex h-full flex-col"
-              >
-                <p className="pr-8 text-xs text-muted-foreground">
-                  {featured.category.name}
+              <div className="absolute inset-0 bg-linear-to-r from-transparent via-[#0f3a21]/45 to-[#0f3a21]/95" />
+              <div className="absolute inset-y-0 right-0 flex w-[56%] flex-col items-end justify-center gap-1 pr-4 text-right">
+                <span className="rounded-full bg-amber-300 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#1d3308]">
+                  Deal Of The Week
+                </span>
+                <p className="mt-1 text-2xl font-extrabold leading-none text-white drop-shadow">
+                  Up To <span className="text-amber-300">50%</span> OFF
                 </p>
-
-                <div className="flex flex-1 items-center justify-center py-4">
-                  {featuredImage ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={featuredImage}
-                      alt={featured.name}
-                      className="max-h-48 w-full object-contain"
-                    />
-                  ) : (
-                    <div className="flex h-48 w-full items-center justify-center rounded-md bg-muted text-xs text-muted-foreground">
-                      No image
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-lg font-bold text-foreground">
-                    {featuredPricing.priceText}
-                  </span>
-                  {featuredPricing.percent ? (
-                    <span className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                      -{featuredPricing.percent}%
-                    </span>
-                  ) : null}
-                </div>
-
-                <div className="mt-1">
-                  <RatingStars
-                    rating={featured.averageRating}
-                    reviewCount={featured.reviewCount}
-                  />
-                </div>
-
-                <h3 className="mt-2 line-clamp-2 text-sm font-medium leading-snug text-foreground">
-                  {featured.name}
-                </h3>
-              </Link>
-            </article>
-
-            {/* Small deal cards */}
-            {smallProducts.length > 0 ? (
-              <div className="grid gap-3 sm:grid-cols-2">
-                {smallProducts.map((product) => {
-                  const pricing = getProductPricing(product);
-                  const image = getProductImage(product);
-
-                  return (
-                    <article
-                      key={product.id}
-                      className="relative flex gap-3 rounded-xl bg-white p-3 shadow-sm"
-                    >
-                      <WishlistButton productId={product.id} />
-
-                      <Link
-                        href={`/product/${product.slug}`}
-                        className="flex min-w-0 flex-1 gap-3"
-                      >
-                        <div className="relative size-20 shrink-0 overflow-hidden rounded-lg bg-muted/40">
-                          {image ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={image}
-                              alt={product.name}
-                              className="h-full w-full object-contain"
-                            />
-                          ) : (
-                            <div className="flex h-full w-full items-center justify-center text-[10px] text-muted-foreground">
-                              No image
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="min-w-0 flex-1 pr-6">
-                          <p className="text-[11px] text-muted-foreground">
-                            {product.category.name}
-                          </p>
-
-                          <div className="mt-1 flex flex-wrap items-baseline gap-1">
-                            {!pricing.isRange &&
-                            pricing.mrp != null &&
-                            pricing.price != null &&
-                            pricing.mrp > pricing.price ? (
-                              <span className="text-[11px] text-muted-foreground line-through">
-                                {formatPrice(pricing.mrp)}
-                              </span>
-                            ) : null}
-                            <span className="text-sm font-bold text-foreground">
-                              {pricing.priceText}
-                            </span>
-                          </div>
-
-                          <h3 className="mt-1 line-clamp-2 text-xs font-medium leading-snug text-foreground">
-                            {product.name}
-                          </h3>
-
-                          <div className="mt-1.5">
-                            <RatingStars
-                              rating={product.averageRating}
-                              reviewCount={product.reviewCount}
-                            />
-                          </div>
-                        </div>
-                      </Link>
-                    </article>
-                  );
-                })}
+                <p className="text-[11px] leading-snug text-white/85">
+                  Fresh picks, unbeatable prices
+                </p>
+                <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-[#2f7d32] px-3 py-1.5 text-[11px] font-bold text-white shadow-md">
+                  Shop Now
+                  <ArrowRight className="size-3.5" />
+                </span>
               </div>
-            ) : null}
+            </div>
+          </Link>
+
+          <div className="flex flex-col gap-3 rounded-2xl bg-[#e3f4e8] p-3 sm:p-4">
+            {items.map((product) => {
+              const pricing = getProductPricing(product);
+              const image = getProductImage(product);
+
+              return (
+                <article
+                  key={product.id}
+                  className="relative flex flex-1 gap-3 rounded-xl bg-white p-3 shadow-sm"
+                >
+                  <WishlistButton productId={product.id} />
+
+                  <Link
+                    href={`/product/${product.slug}`}
+                    className="flex min-w-0 flex-1 gap-3"
+                  >
+                    <div className="relative size-20 shrink-0 overflow-hidden rounded-lg bg-muted/40">
+                      {image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={image}
+                          alt={product.name}
+                          className="h-full w-full object-contain"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-[10px] text-muted-foreground">
+                          No image
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="min-w-0 flex-1 pr-6">
+                      <p className="text-[11px] text-muted-foreground">
+                        {product.category.name}
+                      </p>
+
+                      <div className="mt-1 flex flex-wrap items-baseline gap-1">
+                        {!pricing.isRange &&
+                        pricing.comparePrice != null &&
+                        pricing.price != null &&
+                        pricing.comparePrice > pricing.price ? (
+                          <span className="text-[11px] text-muted-foreground line-through">
+                            {formatPrice(pricing.comparePrice)}
+                          </span>
+                        ) : null}
+                        <span className="text-sm font-bold text-foreground">
+                          {pricing.priceText}
+                        </span>
+                        {pricing.percent ? (
+                          <span className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                            -{pricing.percent}%
+                          </span>
+                        ) : null}
+                      </div>
+
+                      <h3 className="mt-1 line-clamp-2 text-xs font-medium leading-snug text-foreground">
+                        {product.name}
+                      </h3>
+
+                      <div className="mt-1.5">
+                        <RatingStars
+                          rating={product.averageRating}
+                          reviewCount={product.reviewCount}
+                        />
+                      </div>
+                    </div>
+                  </Link>
+                </article>
+              );
+            })}
           </div>
         </div>
       </div>

@@ -11,7 +11,7 @@ import type {
 export const metadata: Metadata = {
   title: 'Weekly Discount',
   description:
-    'Grab limited-time weekly discounts on fresh groceries, daily essentials and more at SobjiBazar.',
+    'Grab limited-time weekly discounts on fresh groceries, daily essentials and more at Pachmisheli.',
 }
 
 export default async function WeeklyDiscountPage() {

@@ -1,5 +1,4 @@
 import { ChevronRight, Star } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
@@ -151,47 +150,6 @@ export default async function ThirdSection() {
         ))}
       </div>
 
-      {/* Deal banner */}
-      <div className="relative overflow-hidden rounded-2xl border bg-linear-to-r from-[#f4f5f7] via-white to-[#efeee8]">
-        <div className="grid items-center gap-6 p-6 sm:p-8 lg:grid-cols-[1.2fr_auto_1fr] lg:p-10">
-          <div>
-            <p className="text-sm font-semibold text-foreground">
-              Daily Grocery
-            </p>
-            <h3 className="mt-1 text-2xl font-bold leading-tight sm:text-3xl">
-              Tuesday Night <span className="text-primary">Weekend Deal!</span>
-            </h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Fresh groceries at up to 15% off — limited time only.
-            </p>
-            <Button asChild className="mt-4 rounded-full">
-              <Link href="/shop">Shop Now</Link>
-            </Button>
-          </div>
-
-          <div className="flex justify-center">
-            <div className="flex size-28 flex-col items-center justify-center rounded-2xl bg-red-600 text-center text-white shadow-lg">
-              <span className="text-2xl font-bold leading-none">15%</span>
-              <span className="mt-1 text-xs font-semibold uppercase">
-                Discount
-              </span>
-              <span className="mt-1 text-[10px] text-white/80">
-                Limited Time Only
-              </span>
-            </div>
-          </div>
-
-          <div className="relative h-40 overflow-hidden rounded-xl lg:h-44">
-            <Image
-              src="/images/shop.jpg"
-              alt="Fresh grocery deal"
-              fill
-              sizes="(min-width: 1024px) 30vw, 100vw"
-              className="object-cover"
-            />
-          </div>
-        </div>
-      </div>
     </section>
   );
 }

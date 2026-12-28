@@ -4,8 +4,8 @@ const contacts = [
   {
     icon: Mail,
     title: 'Mail Us',
-    value: 'support@sobjibazar.com',
-    href: 'mailto:support@sobjibazar.com',
+    value: 'support@pachmisheli.com',
+    href: 'mailto:support@pachmisheli.com',
     description: 'We usually reply within 24 hours.',
   },
   {

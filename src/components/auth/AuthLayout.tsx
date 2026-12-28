@@ -38,8 +38,21 @@ export default function AuthLayout({
 
       <Card className="justify-center p-6 sm:p-8">
         <div className="space-y-1">
-          <Link href="/" className="text-sm font-semibold text-primary">
-            Sobji Bazar
+          <Link href="/" className="inline-flex items-center gap-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo.svg"
+              alt="Pachmisheli logo"
+              className="h-8 w-8 shrink-0 object-contain"
+            />
+            <span className="flex flex-col leading-tight">
+              <span className="text-base font-extrabold tracking-tight text-[#1d3308]">
+                Pachmisheli
+              </span>
+              <span className="text-[10px] font-medium text-muted-foreground">
+                All fresh groceries, in one basket
+              </span>
+            </span>
           </Link>
           <h1 className="text-2xl font-semibold">{title}</h1>
           {subtitle ? (

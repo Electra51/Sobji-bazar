@@ -26,7 +26,7 @@ export default function AboutHeader() {
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">
               <Sparkles className="size-3.5" />
-              About Sobji Bazar
+              About Pachmisheli
             </span>
 
             <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl lg:text-5xl">
@@ -36,7 +36,7 @@ export default function AboutHeader() {
             </h1>
 
             <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Sobji Bazar is a multi-vendor grocery marketplace connecting
+              Pachmisheli is a multi-vendor grocery marketplace connecting
               trusted local sellers with families across Bangladesh. From fresh
               vegetables and seasonal fruits to everyday essentials, everything
               you need is in one simple storefront.

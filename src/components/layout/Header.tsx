@@ -92,18 +92,22 @@ export default function Header() {
                 className="w-[85vw] max-w-sm gap-0 p-0 sm:max-w-sm"
               >
                 <SheetHeader className="border-b px-4 py-4 pr-12">
-                  <SheetTitle className="flex items-center gap-2">
+                  <SheetTitle className="flex items-center gap-2.5">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src="https://i.ibb.co/GCBw69Z/Mask-group.png"
-                      alt=""
-                      className="h-9 w-9 object-contain"
+                      src="/logo.svg"
+                      alt="Pachmisheli logo"
+                      className="h-9 w-9 shrink-0 object-contain"
                     />
-                    <span className="italic">SOBJI BAZAR</span>
+                    <span className="flex flex-col leading-tight">
+                      <span className="text-base font-extrabold tracking-tight text-[#1d3308]">
+                        Pachmisheli
+                      </span>
+                      <span className="text-[10px] font-medium text-muted-foreground">
+                        All fresh groceries, in one basket
+                      </span>
+                    </span>
                   </SheetTitle>
-                  <p className="text-xs text-muted-foreground">
-                    Fresh groceries from local sellers
-                  </p>
                 </SheetHeader>
 
                 <div className="px-4 pt-3">
@@ -261,15 +265,24 @@ export default function Header() {
           </div>
 
           {/* Logo on the left */}
-          <Link href="/" className="order-1 flex shrink-0 items-center gap-2">
+          <Link
+            href="/"
+            aria-label="Pachmisheli — All fresh groceries, in one basket"
+            className="order-1 flex shrink-0 items-center gap-2.5"
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/logo-project.png"
-              alt="Sobji Bazar logo"
-              className="h-10 w-10 object-contain"
+              src="/logo.svg"
+              alt="Pachmisheli logo"
+              className="h-10 w-10 shrink-0 object-contain sm:h-11 sm:w-11"
             />
-            <span className="font-bold italic text-foreground">
-              SOBJI BAZAR
+            <span className="flex flex-col leading-tight">
+              <span className="text-lg font-extrabold tracking-tight text-[#1d3308] sm:text-xl">
+                Pachmisheli
+              </span>
+              <span className="hidden text-[10px] font-medium text-muted-foreground sm:block">
+                All fresh groceries, in one basket
+              </span>
             </span>
           </Link>
 

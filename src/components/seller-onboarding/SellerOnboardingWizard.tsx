@@ -21,6 +21,7 @@ import {
 import toast from 'react-hot-toast'
 
 import PasswordInput from '@/components/auth/PasswordInput'
+import BrandLogo from '@/components/brand/BrandLogo'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -912,7 +913,7 @@ export default function SellerOnboardingWizard({
               />
               <span className="text-muted-foreground">
                 I confirm that the information provided is accurate and I agree
-                to the Sobji Bazar{' '}
+                to the Pachmisheli{' '}
                 <span className="font-medium text-foreground">
                   terms &amp; conditions
                 </span>{' '}
@@ -959,7 +960,8 @@ export default function SellerOnboardingWizard({
 
 function LinkBack({ onCancel }: { onCancel?: () => void }) {
   return (
-    <div className="mb-4 flex items-center gap-3 text-sm">
+    <div className="mb-4 flex flex-wrap items-center gap-4 text-sm">
+      <BrandLogo size="sm" />
       {onCancel ? (
         <button
           type="button"
@@ -969,14 +971,7 @@ function LinkBack({ onCancel }: { onCancel?: () => void }) {
           <ArrowLeft className="size-4" />
           Benefits &amp; FAQ
         </button>
-      ) : (
-        <a
-          href="/"
-          className="font-semibold text-primary hover:underline"
-        >
-          Sobji Bazar
-        </a>
-      )}
+      ) : null}
     </div>
   )
 }

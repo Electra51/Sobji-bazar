@@ -238,7 +238,7 @@ export default function ContactThird() {
             <div className="relative h-44 w-full sm:h-52">
               <Image
                 src="/images/contact2.jpg"
-                alt="Sobji Bazar customer support"
+                alt="Pachmisheli customer support"
                 fill
                 sizes="(min-width: 1024px) 40vw, 100vw"
                 className="object-cover"

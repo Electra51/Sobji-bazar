@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 
+import BrandLogo from '@/components/brand/BrandLogo'
 import BecomeSellerLanding from '@/components/seller-onboarding/BecomeSellerLanding'
 import SellerOnboardingWizard from '@/components/seller-onboarding/SellerOnboardingWizard'
 import { Button } from '@/components/ui/button'
@@ -78,9 +79,7 @@ function PendingApplicationView({
 
   return (
     <section className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
-      <Link href="/" className="text-sm font-semibold text-primary">
-        Sobji Bazar
-      </Link>
+      <BrandLogo size="sm" />
 
       <Card className="mt-6 p-5 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -299,6 +298,7 @@ export default function BecomeSellerPage() {
   } else if (user?.role === 'ADMIN') {
     content = (
       <section className="mx-auto w-full max-w-xl px-4 py-12 sm:px-6 lg:px-8">
+        <BrandLogo className="mb-5" />
         <Card className="p-6">
           <h1 className="text-2xl font-semibold">Admin account</h1>
           <p className="mt-2 text-sm text-muted-foreground">
@@ -313,6 +313,7 @@ export default function BecomeSellerPage() {
   } else if (user && (user.role === 'SELLER' || user.seller)) {
     content = (
       <section className="mx-auto w-full max-w-xl px-4 py-12 sm:px-6 lg:px-8">
+        <BrandLogo className="mb-5" />
         <Card className="p-6">
           <div className="flex size-11 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
             <CheckCircle2 className="size-5" />
@@ -370,6 +371,7 @@ export default function BecomeSellerPage() {
   } else if (application?.status === 'APPROVED') {
     content = (
       <section className="mx-auto w-full max-w-xl px-4 py-12 sm:px-6 lg:px-8">
+        <BrandLogo className="mb-5" />
         <Card className="p-6">
           <div className="flex size-11 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
             <CheckCircle2 className="size-5" />

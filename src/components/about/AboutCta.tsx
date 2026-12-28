@@ -21,7 +21,7 @@ export default function AboutCta() {
             </h2>
             <p className="mt-2 max-w-xl text-sm text-white/85 sm:text-base">
               Whether you are shopping for your family or growing your local
-              grocery business, Sobji Bazar has everything you need in one
+              grocery business, Pachmisheli has everything you need in one
               place.
             </p>
           </div>

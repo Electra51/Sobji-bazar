@@ -137,8 +137,16 @@ export default function DashboardShell({
 
   const sidebar = (onNavigate?: () => void) => (
     <div className="flex h-full flex-col bg-background">
-      <div className="flex h-16 items-center gap-2 border-b px-5">
-        <span className="text-sm font-semibold italic">SOBJI BAZAR</span>
+      <div className="flex h-16 items-center gap-2 border-b px-4">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/logo.svg"
+          alt="Pachmisheli logo"
+          className="h-8 w-8 shrink-0 object-contain"
+        />
+        <span className="text-sm font-extrabold tracking-tight text-[#1d3308]">
+          Pachmisheli
+        </span>
         <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
           {isAdminArea ? 'Admin' : 'Seller'}
         </span>

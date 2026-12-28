@@ -87,7 +87,7 @@ export default function LoginPage() {
       subtitle="Access your cart, orders and seller dashboard."
       footer={
         <p>
-          New to Sobji Bazar?{' '}
+          New to Pachmisheli?{' '}
           <Link href={`/register${redirectQuery}`} className="font-medium text-primary">
             Create an account
           </Link>

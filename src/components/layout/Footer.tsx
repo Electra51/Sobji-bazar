@@ -76,7 +76,7 @@ export default function Footer() {
 
     setSubscribed(true)
     setEmail('')
-    toast.success('Thanks for subscribing to Sobji Bazar updates!')
+    toast.success('Thanks for subscribing to Pachmisheli updates!')
   }
 
   return (
@@ -84,22 +84,28 @@ export default function Footer() {
       <div className="mx-auto w-full max-w-360 px-4 py-12 sm:px-6 md:py-16 lg:px-8">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_0.75fr_0.9fr_0.85fr_1.25fr]">
           <div>
-            <Link href="/" className="flex items-center gap-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="https://i.ibb.co/GCBw69Z/Mask-group.png"
-                alt="Sobji Bazar logo"
-                className="h-10 w-10 object-contain"
-              />
-              <span className="text-lg font-bold italic text-white">
-                SOBJI BAZAR
+            <Link href="/" className="flex items-center gap-2.5">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white p-1.5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/logo.svg"
+                  alt="Pachmisheli logo"
+                  className="h-full w-full object-contain"
+                />
+              </span>
+              <span className="flex flex-col leading-tight">
+                <span className="text-lg font-extrabold tracking-tight text-white">
+                  Pachmisheli
+                </span>
+                <span className="text-[10px] font-medium text-white/60">
+                  All fresh groceries, in one basket
+                </span>
               </span>
             </Link>
 
             <p className="mt-4 max-w-sm text-sm leading-6 text-white/60">
-              A multi-vendor grocery marketplace connecting local sellers with
-              customers across Bangladesh — fresh produce, daily essentials and
-              more, delivered to your door.
+              All fresh groceries, in one basket — a multi-vendor marketplace
+              connecting local sellers with customers across Bangladesh.
             </p>
 
             <ul className="mt-5 space-y-2.5 text-sm text-white/65">
@@ -113,7 +119,7 @@ export default function Footer() {
               </li>
               <li className="flex items-start gap-2.5">
                 <Mail className="mt-0.5 size-4 shrink-0 text-[#a3c35a]" />
-                support@sobjibazar.com
+                support@pachmisheli.com
               </li>
             </ul>
 
@@ -190,14 +196,14 @@ export default function Footer() {
 
         <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/45 sm:flex-row sm:items-center">
           <p>
-            © {new Date().getFullYear()} Sobji Bazar. All rights reserved.
+            © {new Date().getFullYear()} Pachmisheli. All rights reserved.
           </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="size-3.5 text-[#a3c35a]" />
               Cash on Delivery available
             </span>
-            <span>Fresh groceries, delivered.</span>
+            <span>All fresh groceries, in one basket.</span>
           </div>
         </div>
       </div>

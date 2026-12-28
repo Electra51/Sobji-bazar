@@ -167,8 +167,10 @@ function ProductCard({ product }: { product: Product }) {
 
 export default function RecommendedRail({
   products,
+  label = 'Recommended products',
 }: {
   products: Product[]
+  label?: string
 }) {
   const railRef = useRef<HTMLDivElement>(null)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
@@ -205,7 +207,7 @@ export default function RecommendedRail({
         onScroll={updateArrows}
         className="flex snap-x gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         role="region"
-        aria-label="Recommended products"
+        aria-label={label}
       >
         {products.map((product) => (
           <ProductCard key={product.id} product={product} />

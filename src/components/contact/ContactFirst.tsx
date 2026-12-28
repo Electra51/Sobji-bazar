@@ -20,7 +20,7 @@ export default function ContactFirst() {
         </h1>
 
         <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-          Have a question about an order, a product or selling on Sobji Bazar?
+          Have a question about an order, a product or selling on Pachmisheli?
           Send us a message and our team will get back to you as soon as
           possible.
         </p>
@@ -38,7 +38,7 @@ export default function ContactFirst() {
             variant="outline"
             className="rounded-full bg-background/70"
           >
-            <a href="mailto:support@sobjibazar.com">
+            <a href="mailto:support@pachmisheli.com">
               <Mail className="size-4" />
               Email us
             </a>
@@ -55,7 +55,7 @@ export default function ContactFirst() {
             href="/become-seller"
             className="text-sm font-medium text-primary hover:underline"
           >
-            Want to sell on Sobji Bazar? Learn more →
+            Want to sell on Pachmisheli? Learn more →
           </Link>
         </div>
       </div>
