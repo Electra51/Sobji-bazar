@@ -30,10 +30,10 @@ export default async function CategorySection() {
                 <img
                   src={category.image}
                   alt=""
-                  className="size-12 rounded-full object-cover"
+                  className="size-11 rounded object-cover"
                 />
               ) : (
-                <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-lg font-semibold text-primary">
+                <span className="flex size-12 items-center justify-center rounded bg-primary/10 text-lg font-semibold text-primary">
                   {category.name.charAt(0).toUpperCase()}
                 </span>
               )}

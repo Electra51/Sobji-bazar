@@ -1,5 +1,14 @@
+const SERVER_API_URL = (
+  process.env.API_URL ??
+  process.env.NEXT_PUBLIC_API_URL ??
+  'http://localhost:5000'
+).replace(/\/+$/, '')
+
+// Server components need an absolute URL. In the browser, API requests go
+// through the same-origin Next.js rewrite (/api/*) so auth cookies remain
+// first-party and work reliably in every browser.
 export const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000'
+  typeof window === 'undefined' ? SERVER_API_URL : ''
 
 export interface ApiEnvelope<T> {
   success: boolean

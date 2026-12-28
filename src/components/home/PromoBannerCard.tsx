@@ -150,7 +150,7 @@ export default function PromoBannerCard({
             </p>
           ) : null}
 
-          <span className="mt-3.5 inline-flex h-9 items-center gap-1.5 rounded-full text-[#0f4d23] px-4 text-xs font-semibold bg-white shadow-sm transition-colors group-hover:bg-[#0a3a1a]">
+          <span className="mt-3.5 inline-flex h-9 items-center gap-1.5 rounded-full text-[#0f4d23] px-4 text-xs font-semibold bg-white shadow-sm transition-colors">
             {banner.ctaLabel || "Shop Now"}
           </span>
         </div>
