@@ -8,11 +8,9 @@ import { Label } from '@/components/ui/label'
 import type { AddressInput } from '@/types/api'
 
 interface AddressFormState {
-  label: string
   fullName: string
   phone: string
   addressLine1: string
-  addressLine2: string
   city: string
   state: string
   postalCode: string
@@ -20,11 +18,9 @@ interface AddressFormState {
 }
 
 const emptyForm: AddressFormState = {
-  label: '',
   fullName: '',
   phone: '',
   addressLine1: '',
-  addressLine2: '',
   city: '',
   state: '',
   postalCode: '',
@@ -60,11 +56,9 @@ export default function AddressForm({
 
     try {
       await onSubmit({
-        label: form.label.trim() || undefined,
         fullName: form.fullName.trim(),
         phone: form.phone.trim(),
         addressLine1: form.addressLine1.trim(),
-        addressLine2: form.addressLine2.trim() || undefined,
         city: form.city.trim(),
         state: form.state.trim() || undefined,
         postalCode: form.postalCode.trim() || undefined,
@@ -86,16 +80,6 @@ export default function AddressForm({
     <form className="space-y-4" onSubmit={handleSubmit}>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="address-label">Label (optional)</Label>
-          <Input
-            id="address-label"
-            value={form.label}
-            onChange={(event) => updateField('label', event.target.value)}
-            placeholder="Home, Office…"
-          />
-        </div>
-
-        <div className="space-y-2">
           <Label htmlFor="address-fullName">Full name</Label>
           <Input
             id="address-fullName"
@@ -105,21 +89,21 @@ export default function AddressForm({
             placeholder="Recipient name"
           />
         </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="address-phone">Phone</Label>
+          <Input
+            id="address-phone"
+            required
+            value={form.phone}
+            onChange={(event) => updateField('phone', event.target.value)}
+            placeholder="01712345678"
+          />
+        </div>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="address-phone">Phone</Label>
-        <Input
-          id="address-phone"
-          required
-          value={form.phone}
-          onChange={(event) => updateField('phone', event.target.value)}
-          placeholder="01712345678"
-        />
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="address-line1">Address line 1</Label>
+        <Label htmlFor="address-line1">Address</Label>
         <Input
           id="address-line1"
           required
@@ -127,19 +111,7 @@ export default function AddressForm({
           onChange={(event) =>
             updateField('addressLine1', event.target.value)
           }
-          placeholder="House / road"
-        />
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="address-line2">Address line 2 (optional)</Label>
-        <Input
-          id="address-line2"
-          value={form.addressLine2}
-          onChange={(event) =>
-            updateField('addressLine2', event.target.value)
-          }
-          placeholder="Apartment, floor…"
+          placeholder="House, road, area…"
         />
       </div>
 

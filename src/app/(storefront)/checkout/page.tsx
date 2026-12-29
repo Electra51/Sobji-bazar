@@ -1,206 +1,195 @@
-'use client'
+"use client";
 
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { useCallback, useEffect, useState } from 'react'
-import toast from 'react-hot-toast'
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import toast from "react-hot-toast";
 
-import AddressForm from '@/components/address/AddressForm'
-import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { ApiError, api, formatPrice } from '@/lib/api'
-import { useAuth } from '@/lib/auth'
-import { useCart } from '@/lib/cart'
-import { cn } from '@/lib/utils'
-import type {
-  Address,
-  AddressInput,
-  DeliverySlot,
-  Order,
-} from '@/types/api'
+import AddressForm from "@/components/address/AddressForm";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { ApiError, api, formatPrice } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { useCart } from "@/lib/cart";
+import { cn } from "@/lib/utils";
+import type { Address, AddressInput, DeliverySlot, Order } from "@/types/api";
 
 const toDateInputValue = (date: Date) => {
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
-}
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
 
 export default function CheckoutPage() {
-  const router = useRouter()
-  const { user, loading: authLoading } = useAuth()
-  const {
-    cart,
-    loading: cartLoading,
-    merging,
-    refresh,
-  } = useCart()
+  const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
+  const { cart, loading: cartLoading, merging, refresh } = useCart();
 
-  const [addresses, setAddresses] = useState<Address[]>([])
-  const [selectedAddressId, setSelectedAddressId] = useState('')
-  const [addressLoading, setAddressLoading] = useState(false)
-  const [showAddressForm, setShowAddressForm] = useState(false)
+  const [addresses, setAddresses] = useState<Address[]>([]);
+  const [selectedAddressId, setSelectedAddressId] = useState("");
+  const [addressLoading, setAddressLoading] = useState(false);
+  const [showAddressForm, setShowAddressForm] = useState(false);
 
-  const [date, setDate] = useState('')
-  const [minDate, setMinDate] = useState('')
-  const [slots, setSlots] = useState<DeliverySlot[]>([])
-  const [slotsLoading, setSlotsLoading] = useState(false)
-  const [selectedSlotId, setSelectedSlotId] = useState('')
+  const [date, setDate] = useState("");
+  const [minDate, setMinDate] = useState("");
+  const [slots, setSlots] = useState<DeliverySlot[]>([]);
+  const [slotsLoading, setSlotsLoading] = useState(false);
+  const [selectedSlotId, setSelectedSlotId] = useState("");
 
-  const [note, setNote] = useState('')
-  const [placing, setPlacing] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [note, setNote] = useState("");
+  const [placing, setPlacing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const loadAddresses = useCallback(async () => {
-    setAddressLoading(true)
+    setAddressLoading(true);
 
     try {
-      const data = await api.get<Address[]>('/api/v1/address')
-      setAddresses(data)
+      const data = await api.get<Address[]>("/api/v1/address");
+      setAddresses(data);
       setSelectedAddressId(
         (current) =>
           current ||
           data.find((address) => address.isDefault)?.id ||
           data[0]?.id ||
-          '',
-      )
+          "",
+      );
 
       if (data.length === 0) {
-        setShowAddressForm(true)
+        setShowAddressForm(true);
       }
     } catch (loadError) {
       toast.error(
         loadError instanceof ApiError
           ? loadError.message
-          : 'Could not load your addresses.',
-      )
+          : "Could not load your addresses.",
+      );
     } finally {
-      setAddressLoading(false)
+      setAddressLoading(false);
     }
-  }, [])
+  }, []);
 
   useEffect(() => {
-    const today = toDateInputValue(new Date())
-    setDate((current) => current || today)
-    setMinDate(today)
-  }, [])
+    const today = toDateInputValue(new Date());
+    setDate((current) => current || today);
+    setMinDate(today);
+  }, []);
 
   useEffect(() => {
     if (!authLoading && !user) {
-      router.replace('/login?redirect=/checkout')
+      router.replace("/login?redirect=/checkout");
     }
-  }, [authLoading, user, router])
+  }, [authLoading, user, router]);
 
   useEffect(() => {
-    if (user && user.role !== 'ADMIN') {
-      void loadAddresses()
+    if (user && user.role !== "ADMIN") {
+      void loadAddresses();
     }
-  }, [user, loadAddresses])
+  }, [user, loadAddresses]);
 
   useEffect(() => {
-    if (!user || !date) return
+    if (!user || !date) return;
 
-    let active = true
-    setSlotsLoading(true)
+    let active = true;
+    setSlotsLoading(true);
 
     api
       .get<DeliverySlot[]>(
         `/api/v1/delivery-slot?date=${encodeURIComponent(date)}`,
       )
       .then((data) => {
-        if (!active) return
+        if (!active) return;
 
-        setSlots(data)
+        setSlots(data);
         setSelectedSlotId((current) => {
           if (current) {
-            const match = data.find((slot) => slot.id === current)
+            const match = data.find((slot) => slot.id === current);
             if (match) {
-              const full =
-                match.remaining !== null && match.remaining <= 0
-              if (!full) return current
+              const full = match.remaining !== null && match.remaining <= 0;
+              if (!full) return current;
             }
           }
 
           const firstAvailable = data.find(
             (slot) => slot.remaining === null || slot.remaining > 0,
-          )
+          );
 
-          return firstAvailable?.id ?? ''
-        })
+          return firstAvailable?.id ?? "";
+        });
       })
       .catch(() => {
         if (active) {
-          setSlots([])
-          setSelectedSlotId('')
+          setSlots([]);
+          setSelectedSlotId("");
         }
       })
       .finally(() => {
         if (active) {
-          setSlotsLoading(false)
+          setSlotsLoading(false);
         }
-      })
+      });
 
     return () => {
-      active = false
-    }
-  }, [user, date])
+      active = false;
+    };
+  }, [user, date]);
 
   const handleCreateAddress = async (payload: AddressInput) => {
-    const created = await api.post<Address>('/api/v1/address', payload)
+    const created = await api.post<Address>("/api/v1/address", payload);
 
     setAddresses((current) => [
       created,
       ...current.map((address) =>
         created.isDefault ? { ...address, isDefault: false } : address,
       ),
-    ])
-    setSelectedAddressId(created.id)
-    setShowAddressForm(false)
-    toast.success('Address added')
-  }
+    ]);
+    setSelectedAddressId(created.id);
+    setShowAddressForm(false);
+    toast.success("Address added");
+  };
 
   const placeOrder = async () => {
-    setError(null)
+    setError(null);
 
     if (!selectedAddressId) {
-      setError('Please select a delivery address.')
-      return
+      setError("Please select a delivery address.");
+      return;
     }
 
-    setPlacing(true)
+    setPlacing(true);
 
     try {
       const payload: Record<string, unknown> = {
         addressId: selectedAddressId,
-        paymentMethod: 'COD',
-      }
+        paymentMethod: "COD",
+      };
 
       if (note.trim()) {
-        payload.note = note.trim()
+        payload.note = note.trim();
       }
 
       if (selectedSlotId) {
-        payload.deliverySlotId = selectedSlotId
-        payload.deliveryDate = date
+        payload.deliverySlotId = selectedSlotId;
+        payload.deliveryDate = date;
       }
 
-      const order = await api.post<Order>('/api/v1/order', payload)
-      await refresh()
-      toast.success('Order placed successfully')
-      router.push(`/account/orders/${order.id}?placed=1`)
+      const order = await api.post<Order>("/api/v1/order", payload);
+      await refresh();
+      toast.success("Order placed successfully");
+      router.push(`/account/orders/${order.id}?placed=1`);
     } catch (orderError) {
       setError(
         orderError instanceof ApiError
           ? orderError.message
-          : 'Could not place the order. Please try again.',
-      )
+          : "Could not place the order. Please try again.",
+      );
     } finally {
-      setPlacing(false)
+      setPlacing(false);
     }
-  }
+  };
 
   if (authLoading || merging || cartLoading) {
     return (
@@ -211,7 +200,7 @@ export default function CheckoutPage() {
           <div className="h-72 animate-pulse rounded-xl bg-muted" />
         </div>
       </section>
-    )
+    );
   }
 
   if (!user) {
@@ -224,10 +213,10 @@ export default function CheckoutPage() {
           </p>
         </div>
       </section>
-    )
+    );
   }
 
-  if (user.role === 'ADMIN') {
+  if (user.role === "ADMIN") {
     return (
       <section className="mx-auto w-full max-w-md px-4 py-16 sm:px-6 lg:px-8">
         <Card className="p-6 text-center">
@@ -240,7 +229,7 @@ export default function CheckoutPage() {
           </Button>
         </Card>
       </section>
-    )
+    );
   }
 
   if (!cart || cart.items.length === 0) {
@@ -256,20 +245,20 @@ export default function CheckoutPage() {
           </Button>
         </Card>
       </section>
-    )
+    );
   }
 
   const minOrderMet = cart.groups.every(
     (group) => group.subtotal >= group.seller.minOrderAmount,
-  )
+  );
   const allAvailable = cart.items.every(
     (item) => item.available && item.quantity <= item.stock,
-  )
+  );
   const canPlace =
-    Boolean(selectedAddressId) && minOrderMet && allAvailable && !placing
+    Boolean(selectedAddressId) && minOrderMet && allAvailable && !placing;
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+    <section className="mx-auto w-full max-w-360 px-4 py-12 sm:px-6 lg:px-8">
       <h1 className="text-2xl font-semibold">Checkout</h1>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.25fr_0.75fr]">
@@ -298,9 +287,9 @@ export default function CheckoutPage() {
                       <label
                         key={address.id}
                         className={cn(
-                          'flex cursor-pointer gap-3 rounded-lg border p-4 transition-colors',
+                          "flex cursor-pointer gap-3 rounded-lg border p-4 transition-colors",
                           selectedAddressId === address.id &&
-                            'border-primary bg-primary/5',
+                            "border-primary bg-primary/5",
                         )}
                       >
                         <input
@@ -312,7 +301,7 @@ export default function CheckoutPage() {
                         />
                         <span className="text-sm">
                           <span className="flex flex-wrap items-center gap-2 font-medium">
-                            {address.label ?? address.fullName}
+                            {address.fullName}
                             {address.isDefault ? (
                               <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
                                 Default
@@ -320,7 +309,7 @@ export default function CheckoutPage() {
                             ) : null}
                           </span>
                           <span className="mt-1 block text-muted-foreground">
-                            {address.fullName} · {address.phone}
+                            {address.phone}
                           </span>
                           <span className="block text-muted-foreground">
                             {[
@@ -331,7 +320,7 @@ export default function CheckoutPage() {
                               address.postalCode,
                             ]
                               .filter(Boolean)
-                              .join(', ')}
+                              .join(", ")}
                           </span>
                         </span>
                       </label>
@@ -393,7 +382,7 @@ export default function CheckoutPage() {
                   <div className="grid gap-2 sm:grid-cols-2">
                     {slots.map((slot) => {
                       const full =
-                        slot.remaining !== null && slot.remaining <= 0
+                        slot.remaining !== null && slot.remaining <= 0;
 
                       return (
                         <button
@@ -402,10 +391,10 @@ export default function CheckoutPage() {
                           disabled={full}
                           onClick={() => setSelectedSlotId(slot.id)}
                           className={cn(
-                            'rounded-lg border p-3 text-left text-sm transition-colors',
+                            "rounded-lg border p-3 text-left text-sm transition-colors",
                             selectedSlotId === slot.id &&
-                              'border-primary bg-primary/5',
-                            full && 'opacity-50',
+                              "border-primary bg-primary/5",
+                            full && "opacity-50",
                           )}
                         >
                           <span className="block font-medium">
@@ -418,11 +407,11 @@ export default function CheckoutPage() {
                             {slot.remaining === null
                               ? `${slot.capacity} slots`
                               : full
-                                ? 'Fully booked'
+                                ? "Fully booked"
                                 : `${slot.remaining} left`}
                           </span>
                         </button>
-                      )
+                      );
                     })}
                   </div>
                 )}
@@ -430,9 +419,9 @@ export default function CheckoutPage() {
                 {slots.length > 0 ? (
                   <Button
                     type="button"
-                    variant={selectedSlotId === '' ? 'default' : 'outline'}
+                    variant={selectedSlotId === "" ? "default" : "outline"}
                     size="sm"
-                    onClick={() => setSelectedSlotId('')}
+                    onClick={() => setSelectedSlotId("")}
                   >
                     No preference
                   </Button>
@@ -487,16 +476,14 @@ export default function CheckoutPage() {
               {(cart.summary.discountTotal ?? 0) > 0 ? (
                 <div className="flex justify-between text-emerald-700">
                   <dt>Weekly discount savings</dt>
-                  <dd>
-                    −{formatPrice(cart.summary.discountTotal ?? 0)}
-                  </dd>
+                  <dd>−{formatPrice(cart.summary.discountTotal ?? 0)}</dd>
                 </div>
               ) : null}
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">Delivery</dt>
                 <dd>
                   {cart.summary.deliveryFee === 0
-                    ? 'Free'
+                    ? "Free"
                     : formatPrice(cart.summary.deliveryFee)}
                 </dd>
               </div>
@@ -527,7 +514,7 @@ export default function CheckoutPage() {
               disabled={!canPlace}
               onClick={() => void placeOrder()}
             >
-              {placing ? 'Placing order…' : 'Place order'}
+              {placing ? "Placing order…" : "Place order"}
             </Button>
 
             {error ? (
@@ -543,5 +530,5 @@ export default function CheckoutPage() {
         </div>
       </div>
     </section>
-  )
+  );
 }

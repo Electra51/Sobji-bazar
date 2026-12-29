@@ -151,7 +151,7 @@ export default function AddressesPage() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="text-sm">
                   <p className="flex flex-wrap items-center gap-2 font-medium">
-                    {address.label ?? address.fullName}
+                    {address.fullName}
                     {address.isDefault ? (
                       <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
                         Default
@@ -159,7 +159,7 @@ export default function AddressesPage() {
                     ) : null}
                   </p>
                   <p className="mt-1 text-muted-foreground">
-                    {address.fullName} · {address.phone}
+                    {address.phone}
                   </p>
                   <p className="text-muted-foreground">
                     {[

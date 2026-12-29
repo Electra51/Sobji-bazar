@@ -1,76 +1,70 @@
-'use client'
+"use client";
 
-import Link from 'next/link'
-import { useState } from 'react'
-import { Minus, Plus } from 'lucide-react'
-import toast from 'react-hot-toast'
+import { Minus, Plus } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import toast from "react-hot-toast";
 
-import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
-import { ApiError, formatPrice } from '@/lib/api'
-import { useAuth } from '@/lib/auth'
-import { useCart } from '@/lib/cart'
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { ApiError, formatPrice } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { useCart } from "@/lib/cart";
 
 export default function CartPage() {
-  const { user, loading: authLoading } = useAuth()
-  const {
-    cart,
-    loading,
-    merging,
-    updateItem,
-    removeItem,
-    clearCart,
-  } = useCart()
+  const { user, loading: authLoading } = useAuth();
+  const { cart, loading, merging, updateItem, removeItem, clearCart } =
+    useCart();
 
-  const [pendingItemId, setPendingItemId] = useState<string | null>(null)
+  const [pendingItemId, setPendingItemId] = useState<string | null>(null);
 
   const changeQuantity = async (itemId: string, quantity: number) => {
-    if (quantity < 1) return
+    if (quantity < 1) return;
 
-    setPendingItemId(itemId)
+    setPendingItemId(itemId);
 
     try {
-      await updateItem(itemId, quantity)
+      await updateItem(itemId, quantity);
     } catch (error) {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not update the cart item.',
-      )
+          : "Could not update the cart item.",
+      );
     } finally {
-      setPendingItemId(null)
+      setPendingItemId(null);
     }
-  }
+  };
 
   const handleRemove = async (itemId: string) => {
-    setPendingItemId(itemId)
+    setPendingItemId(itemId);
 
     try {
-      await removeItem(itemId)
-      toast.success('Item removed from cart')
+      await removeItem(itemId);
+      toast.success("Item removed from cart");
     } catch (error) {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not remove the cart item.',
-      )
+          : "Could not remove the cart item.",
+      );
     } finally {
-      setPendingItemId(null)
+      setPendingItemId(null);
     }
-  }
+  };
 
   const handleClear = async () => {
-    if (!window.confirm('Clear all items from your cart?')) return
+    if (!window.confirm("Clear all items from your cart?")) return;
 
     try {
-      await clearCart()
-      toast.success('Cart cleared')
+      await clearCart();
+      toast.success("Cart cleared");
     } catch (error) {
       toast.error(
-        error instanceof ApiError ? error.message : 'Could not clear the cart.',
-      )
+        error instanceof ApiError ? error.message : "Could not clear the cart.",
+      );
     }
-  }
+  };
 
   if (authLoading || loading || merging) {
     return (
@@ -81,7 +75,7 @@ export default function CartPage() {
           <div className="h-64 animate-pulse rounded-xl bg-muted" />
         </div>
       </section>
-    )
+    );
   }
 
   if (!cart || cart.items.length === 0) {
@@ -90,25 +84,22 @@ export default function CartPage() {
         <Card className="p-6 text-center">
           <h1 className="text-xl font-semibold">Your cart is empty</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Browse fresh products from local sellers and add something you
-            like.
+            Browse fresh products from local sellers and add something you like.
           </p>
           <Button asChild className="mt-5">
             <Link href="/">Start shopping</Link>
           </Button>
         </Card>
       </section>
-    )
+    );
   }
 
   const canCheckout =
     cart.items.every((item) => item.available && item.quantity <= item.stock) &&
-    cart.groups.every(
-      (group) => group.subtotal >= group.seller.minOrderAmount,
-    )
+    cart.groups.every((group) => group.subtotal >= group.seller.minOrderAmount);
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+    <section className="mx-auto w-full max-w-360 px-4 py-12 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Your cart</h1>
         <Button variant="ghost" size="sm" onClick={handleClear}>
@@ -129,14 +120,14 @@ export default function CartPage() {
 
               {group.subtotal < group.seller.minOrderAmount ? (
                 <p className="bg-amber-50 px-4 py-2 text-xs text-amber-800">
-                  Minimum order for this store is{' '}
+                  Minimum order for this store is{" "}
                   {formatPrice(group.seller.minOrderAmount)}.
                 </p>
               ) : null}
 
               {group.items.map((item) => {
-                const unavailable = !item.available
-                const overStock = item.quantity > item.stock
+                const unavailable = !item.available;
+                const overStock = item.quantity > item.stock;
 
                 return (
                   <div
@@ -162,9 +153,7 @@ export default function CartPage() {
                         {item.product.name}
                       </Link>
                       <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
-                        <span>
-                          {item.variant.label ?? item.variant.unit}
-                        </span>
+                        <span>{item.variant.label ?? item.variant.unit}</span>
                         <span>·</span>
                         {(item.discountAmount ?? 0) > 0 &&
                         item.originalUnitPrice != null ? (
@@ -249,7 +238,7 @@ export default function CartPage() {
                       {formatPrice(item.lineTotal)}
                     </p>
                   </div>
-                )
+                );
               })}
             </Card>
           ))}
@@ -267,16 +256,14 @@ export default function CartPage() {
               {(cart.summary.discountTotal ?? 0) > 0 ? (
                 <div className="flex justify-between text-emerald-700">
                   <dt>Weekly discount savings</dt>
-                  <dd>
-                    −{formatPrice(cart.summary.discountTotal ?? 0)}
-                  </dd>
+                  <dd>−{formatPrice(cart.summary.discountTotal ?? 0)}</dd>
                 </div>
               ) : null}
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">Delivery</dt>
                 <dd>
                   {cart.summary.deliveryFee === 0
-                    ? 'Free'
+                    ? "Free"
                     : formatPrice(cart.summary.deliveryFee)}
                 </dd>
               </div>
@@ -299,8 +286,8 @@ export default function CartPage() {
                     </Link>
                   </Button>
                   <p className="mt-2 text-xs text-muted-foreground">
-                    Your cart items will be saved to your account after you
-                    sign in.
+                    Your cart items will be saved to your account after you sign
+                    in.
                   </p>
                 </>
               )
@@ -318,5 +305,5 @@ export default function CartPage() {
         </div>
       </div>
     </section>
-  )
+  );
 }
