@@ -68,7 +68,7 @@ export default function CartPage() {
 
   if (authLoading || loading || merging) {
     return (
-      <section className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+      <section className="mx-auto w-full max-w-360 px-4 py-12 sm:px-6 lg:px-10">
         <div className="h-8 w-40 animate-pulse rounded bg-muted" />
         <div className="mt-6 grid gap-6 lg:grid-cols-[1.3fr_0.7fr]">
           <div className="h-72 animate-pulse rounded-xl bg-muted" />
@@ -80,7 +80,7 @@ export default function CartPage() {
 
   if (!cart || cart.items.length === 0) {
     return (
-      <section className="mx-auto w-full max-w-md px-4 py-16 sm:px-6 lg:px-8">
+      <section className="mx-auto w-full max-w-360 px-4 py-12 sm:px-6 lg:px-10">
         <Card className="p-6 text-center">
           <h1 className="text-xl font-semibold">Your cart is empty</h1>
           <p className="mt-2 text-sm text-muted-foreground">

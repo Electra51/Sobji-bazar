@@ -193,7 +193,7 @@ export default function CheckoutPage() {
 
   if (authLoading || merging || cartLoading) {
     return (
-      <section className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+      <section className="mx-auto w-full max-w-360 px-4 py-12 sm:px-6 lg:px-10">
         <div className="h-8 w-40 animate-pulse rounded bg-muted" />
         <div className="mt-6 grid gap-6 lg:grid-cols-[1.25fr_0.75fr]">
           <div className="h-80 animate-pulse rounded-xl bg-muted" />
@@ -205,7 +205,7 @@ export default function CheckoutPage() {
 
   if (!user) {
     return (
-      <section className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+      <section className="mx-auto w-full max-w-360 px-4 py-12 sm:px-6 lg:px-10">
         <div className="mx-auto max-w-md rounded-xl border p-6 text-center">
           <div className="mx-auto size-7 animate-spin rounded-full border-2 border-muted border-t-primary" />
           <p className="mt-4 text-sm text-muted-foreground">
