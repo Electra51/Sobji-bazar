@@ -303,6 +303,9 @@ function BestSellingCard({ products }: { products: Product[] }) {
   return (
     <aside className="h-fit rounded-xl border bg-card p-5">
       <h3 className="text-xl font-semibold">Best Selling</h3>
+      <p className="mt-0.5 text-[11px] text-muted-foreground">
+        Based on orders from the last 30 days
+      </p>
       <div className="mt-2 flex items-center gap-2">
         <span className="h-0.5 w-10 rounded-full bg-primary" />
         <span className="h-px flex-1 bg-border" />
@@ -347,6 +350,11 @@ function BestSellingCard({ products }: { products: Product[] }) {
                   <p className="mt-1 line-clamp-1 text-sm text-muted-foreground group-hover:text-foreground">
                     {product.name}
                   </p>
+                  {product.soldCount && product.soldCount > 0 ? (
+                    <p className="mt-1 inline-flex w-fit rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                      Sold {product.soldCount}+
+                    </p>
+                  ) : null}
                 </div>
               </Link>
             </li>

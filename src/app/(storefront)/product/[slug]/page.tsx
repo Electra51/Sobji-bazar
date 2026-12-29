@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import FoodDetails from '@/components/foods/FoodDetails'
+import ProductViewTracker from '@/components/products/ProductViewTracker'
 import { api, safeApi } from '@/lib/api'
 import type { Product, ProductReviewsResult } from '@/types/api'
 
@@ -57,6 +58,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   return (
     <section className="mx-auto w-full max-w-360 px-4 py-12 sm:px-6 lg:px-8">
+      <ProductViewTracker productId={product.id} />
       <FoodDetails product={product} initialReviews={initialReviews} />
     </section>
   )

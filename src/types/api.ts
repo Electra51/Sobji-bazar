@@ -151,6 +151,8 @@ export interface Product {
   weeklyDiscount?: WeeklyDiscountInfo | null
   averageRating?: number | null
   reviewCount?: number
+  soldCount?: number
+  trendScore?: number
   createdAt: string
 }
 

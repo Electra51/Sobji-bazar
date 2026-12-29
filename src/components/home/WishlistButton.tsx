@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Heart } from 'lucide-react'
 import toast from 'react-hot-toast'
 
+import { api } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
 const STORAGE_KEY = 'sobjibazar.wishlist'
@@ -47,6 +48,16 @@ export default function WishlistButton({ productId }: { productId: string }) {
 
     window.dispatchEvent(new Event('sobjibazar-wishlist-updated'))
     toast.success(next ? 'Added to wishlist' : 'Removed from wishlist')
+
+    if (next) {
+      void api
+        .post<{ tracked: boolean }>(`/api/v1/product/${productId}/events`, {
+          type: 'WISHLIST_ADD',
+        })
+        .catch(() => {
+          // Wishlist tracking must never interrupt the UI.
+        })
+    }
   }
 
   return (

@@ -11,16 +11,20 @@ const bySales = (first: Product, second: Product) =>
   (second.averageRating ?? 0) - (first.averageRating ?? 0)
 
 export default async function TopRatedSection() {
-  const [featuredProducts, latestProducts] = await Promise.all([
-    safeApi(() =>
-      api.get<Paginated<Product>>(
-        '/api/v1/product?featured=true&limit=5&sort=newest',
+  const [featuredProducts, latestProducts, bestSellingProducts] =
+    await Promise.all([
+      safeApi(() =>
+        api.get<Paginated<Product>>(
+          '/api/v1/product?featured=true&limit=5&sort=newest',
+        ),
       ),
-    ),
-    safeApi(() =>
-      api.get<Paginated<Product>>('/api/v1/product?limit=12&sort=newest'),
-    ),
-  ])
+      safeApi(() =>
+        api.get<Paginated<Product>>('/api/v1/product?limit=12&sort=newest'),
+      ),
+      safeApi(() =>
+        api.get<Product[]>('/api/v1/product/best-selling?limit=5'),
+      ),
+    ])
 
   const latest = latestProducts?.items ?? []
   const curated = featuredProducts?.items ?? []
@@ -42,7 +46,10 @@ export default async function TopRatedSection() {
     return null
   }
 
-  const bestSelling = [...latest].sort(bySales).slice(0, 5)
+  const bestSelling =
+    bestSellingProducts && bestSellingProducts.length > 0
+      ? bestSellingProducts
+      : [...latest].sort(bySales).slice(0, 5)
 
   return (
     <section className="mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-8">

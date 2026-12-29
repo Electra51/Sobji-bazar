@@ -60,9 +60,14 @@ function TrendingCard({ product }: { product: Product }) {
         </div>
 
         <div className="min-w-0 flex-1 pr-6">
-          <p className="text-xs text-muted-foreground">
-            {product.category.name}
-          </p>
+          <div className="flex flex-wrap items-center gap-1.5 pr-6">
+            <p className="text-xs text-muted-foreground">
+              {product.category.name}
+            </p>
+            <span className="rounded-full bg-orange-100 px-1.5 py-0.5 text-[10px] font-semibold text-orange-700">
+              Trending
+            </span>
+          </div>
 
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             {isRange ? (
@@ -120,11 +125,17 @@ function TrendingCard({ product }: { product: Product }) {
 }
 
 export default async function ThirdSection() {
-  const products = await safeApi(() =>
-    api.get<Paginated<Product>>("/api/v1/product?limit=8&sort=newest"),
-  );
+  const [trendingProducts, latestProducts] = await Promise.all([
+    safeApi(() => api.get<Product[]>("/api/v1/product/trending?limit=8")),
+    safeApi(() =>
+      api.get<Paginated<Product>>("/api/v1/product?limit=8&sort=newest"),
+    ),
+  ]);
 
-  const items = products?.items ?? [];
+  const items =
+    trendingProducts && trendingProducts.length > 0
+      ? trendingProducts
+      : (latestProducts?.items ?? []);
 
   if (items.length === 0) {
     return null;
@@ -143,6 +154,9 @@ export default async function ThirdSection() {
           </Link>
         </Button>
       </div>
+      <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+        Gaining momentum this week — based on recent orders, views, wishlist adds and reviews.
+      </p>
 
       <div className="my-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {items.map((product) => (
