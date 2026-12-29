@@ -510,6 +510,8 @@ export interface OrderItem {
   discountAmount?: number
   quantity: number
   totalPrice: number
+  productImage?: string | null
+  productSlug?: string | null
 }
 
 export interface SellerOrder {

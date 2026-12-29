@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { Package } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 import EmptyState from '@/components/dashboard/EmptyState'
@@ -78,15 +79,15 @@ export default function OrdersPage() {
       ) : (
         <div className="space-y-3">
           {orders.map((order) => {
-            const itemCount = order.sellerOrders.reduce(
-              (total, sellerOrder) =>
-                total +
-                sellerOrder.items.reduce(
-                  (sum, item) => sum + item.quantity,
-                  0,
-                ),
+            const allItems = order.sellerOrders.flatMap(
+              (sellerOrder) => sellerOrder.items,
+            )
+            const itemCount = allItems.reduce(
+              (sum, item) => sum + item.quantity,
               0,
             )
+            const previewItems = allItems.slice(0, 3)
+            const remainingCount = allItems.length - previewItems.length
 
             return (
               <Link
@@ -105,7 +106,47 @@ export default function OrdersPage() {
                     <StatusBadge status={order.status} />
                   </div>
 
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <div className="mt-4 space-y-3 border-t pt-4">
+                    {previewItems.map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex items-center gap-3"
+                      >
+                        <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted/40">
+                          {item.productImage ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={item.productImage}
+                              alt={item.productName}
+                              className="h-full w-full object-contain"
+                            />
+                          ) : (
+                            <Package className="size-5 text-muted-foreground" />
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-medium">
+                            {item.productName}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {item.variantLabel ?? item.unit} × {item.quantity}
+                          </p>
+                        </div>
+                        <p className="shrink-0 text-sm font-semibold">
+                          {formatPrice(item.totalPrice)}
+                        </p>
+                      </div>
+                    ))}
+
+                    {remainingCount > 0 ? (
+                      <p className="text-xs font-medium text-muted-foreground">
+                        +{remainingCount} more product
+                        {remainingCount === 1 ? '' : 's'}
+                      </p>
+                    ) : null}
+                  </div>
+
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm">
                     <p className="text-muted-foreground">
                       {order.sellerOrders
                         .map((sellerOrder) => sellerOrder.seller.name)
