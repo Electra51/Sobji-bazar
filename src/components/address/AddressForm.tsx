@@ -14,31 +14,33 @@ interface AddressFormState {
   city: string
   state: string
   postalCode: string
-  isDefault: boolean
 }
 
-const emptyForm: AddressFormState = {
-  fullName: '',
-  phone: '',
-  addressLine1: '',
-  city: '',
-  state: '',
-  postalCode: '',
-  isDefault: false,
-}
+const buildInitialForm = (initial?: AddressInput | null): AddressFormState => ({
+  fullName: initial?.fullName ?? '',
+  phone: initial?.phone ?? '',
+  addressLine1: initial?.addressLine1 ?? '',
+  city: initial?.city ?? '',
+  state: initial?.state ?? '',
+  postalCode: initial?.postalCode ?? '',
+})
 
 interface AddressFormProps {
   onSubmit: (payload: AddressInput) => Promise<void>
   onCancel?: () => void
   submitLabel?: string
+  initialValue?: AddressInput | null
 }
 
 export default function AddressForm({
   onSubmit,
   onCancel,
   submitLabel = 'Save address',
+  initialValue,
 }: AddressFormProps) {
-  const [form, setForm] = useState<AddressFormState>(emptyForm)
+  const [form, setForm] = useState<AddressFormState>(() =>
+    buildInitialForm(initialValue),
+  )
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -62,9 +64,8 @@ export default function AddressForm({
         city: form.city.trim(),
         state: form.state.trim() || undefined,
         postalCode: form.postalCode.trim() || undefined,
-        isDefault: form.isDefault,
       })
-      setForm(emptyForm)
+      setForm(buildInitialForm(initialValue))
     } catch (formError) {
       setError(
         formError instanceof Error
@@ -149,17 +150,6 @@ export default function AddressForm({
           />
         </div>
       </div>
-
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          checked={form.isDefault}
-          onChange={(event) =>
-            updateField('isDefault', event.target.checked)
-          }
-        />
-        Set as default address
-      </label>
 
       {error ? (
         <p className="text-sm text-destructive" role="alert">

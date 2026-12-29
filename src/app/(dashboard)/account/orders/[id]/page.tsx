@@ -9,16 +9,14 @@ import StatusBadge from '@/components/orders/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ApiError, api, formatPrice } from '@/lib/api'
-import { useAuth } from '@/lib/auth'
 import type { Order } from '@/types/api'
 
 export default function OrderDetailPage() {
   const params = useParams<{ id: string }>()
   const orderId = params.id
-  const { user, loading: authLoading } = useAuth()
 
   const [order, setOrder] = useState<Order | null>(null)
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
   const [cancelling, setCancelling] = useState(false)
   const [showPlaced, setShowPlaced] = useState(false)
 
@@ -28,7 +26,7 @@ export default function OrderDetailPage() {
   }, [])
 
   useEffect(() => {
-    if (!user || user.role === 'ADMIN' || !orderId) return
+    if (!orderId) return
 
     let active = true
     setLoading(true)
@@ -58,7 +56,7 @@ export default function OrderDetailPage() {
     return () => {
       active = false
     }
-  }, [user, orderId])
+  }, [orderId])
 
   const cancelOrder = async () => {
     if (!order) return
@@ -83,59 +81,28 @@ export default function OrderDetailPage() {
     }
   }
 
-  if (authLoading) {
-    return (
-      <section className="mx-auto w-full max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="h-8 w-56 animate-pulse rounded bg-muted" />
-        <div className="mt-6 h-48 animate-pulse rounded-xl bg-muted" />
-      </section>
-    )
-  }
-
-  if (!user) {
-    return (
-      <section className="mx-auto w-full max-w-md px-4 py-16 sm:px-6 lg:px-8">
-        <Card className="p-6 text-center">
-          <h1 className="text-xl font-semibold">Sign in required</h1>
-          <Button asChild className="mt-5">
-            <Link href={`/login?redirect=/account/orders/${orderId}`}>
-              Sign in
-            </Link>
-          </Button>
-        </Card>
-      </section>
-    )
-  }
-
-  if (user.role === 'ADMIN') {
-    return (
-      <section className="mx-auto w-full max-w-md px-4 py-16 sm:px-6 lg:px-8">
-        <Card className="p-6 text-center text-sm text-muted-foreground">
-          Admin accounts do not have customer orders.
-        </Card>
-      </section>
-    )
-  }
-
   if (loading && !order) {
     return (
-      <section className="mx-auto w-full max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="max-w-4xl space-y-4">
         <div className="h-8 w-56 animate-pulse rounded bg-muted" />
-        <div className="mt-6 h-48 animate-pulse rounded-xl bg-muted" />
-      </section>
+        <div className="h-48 animate-pulse rounded-xl bg-muted" />
+      </div>
     )
   }
 
   if (!order) {
     return (
-      <section className="mx-auto w-full max-w-md px-4 py-16 sm:px-6 lg:px-8">
-        <Card className="p-6 text-center">
+      <div className="max-w-md">
+        <Card className="p-8 text-center">
           <h1 className="text-xl font-semibold">Order not found</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            This order may have been removed or does not belong to your account.
+          </p>
           <Button asChild className="mt-5">
             <Link href="/account/orders">Back to orders</Link>
           </Button>
         </Card>
-      </section>
+      </div>
     )
   }
 
@@ -153,7 +120,7 @@ export default function OrderDetailPage() {
     .join(', ')
 
   return (
-    <section className="mx-auto w-full max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+    <div className="max-w-4xl">
       {showPlaced ? (
         <div className="mb-4 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-sm font-medium text-primary">
           Your order has been placed successfully.
@@ -292,6 +259,6 @@ export default function OrderDetailPage() {
           <Link href="/account/orders">Back to orders</Link>
         </Button>
       </div>
-    </section>
+    </div>
   )
 }

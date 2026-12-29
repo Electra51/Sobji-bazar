@@ -49,16 +49,12 @@ export default function CheckoutPage() {
 
     try {
       const data = await api.get<Address[]>("/api/v1/address");
-      setAddresses(data);
-      setSelectedAddressId(
-        (current) =>
-          current ||
-          data.find((address) => address.isDefault)?.id ||
-          data[0]?.id ||
-          "",
-      );
+      const primary =
+        data.find((address) => address.isDefault) ?? data[0] ?? null;
+      setAddresses(primary ? [primary] : []);
+      setSelectedAddressId(primary?.id ?? "");
 
-      if (data.length === 0) {
+      if (!primary) {
         setShowAddressForm(true);
       }
     } catch (loadError) {
@@ -137,18 +133,16 @@ export default function CheckoutPage() {
     };
   }, [user, date]);
 
-  const handleCreateAddress = async (payload: AddressInput) => {
-    const created = await api.post<Address>("/api/v1/address", payload);
+  const handleSaveAddress = async (payload: AddressInput) => {
+    const existing = addresses[0];
+    const saved = existing
+      ? await api.patch<Address>(`/api/v1/address/${existing.id}`, payload)
+      : await api.post<Address>("/api/v1/address", payload);
 
-    setAddresses((current) => [
-      created,
-      ...current.map((address) =>
-        created.isDefault ? { ...address, isDefault: false } : address,
-      ),
-    ]);
-    setSelectedAddressId(created.id);
+    setAddresses([saved]);
+    setSelectedAddressId(saved.id);
     setShowAddressForm(false);
-    toast.success("Address added");
+    toast.success(existing ? "Address updated" : "Address saved");
   };
 
   const placeOrder = async () => {
@@ -256,9 +250,10 @@ export default function CheckoutPage() {
   );
   const canPlace =
     Boolean(selectedAddressId) && minOrderMet && allAvailable && !placing;
+  const savedAddress = addresses[0] ?? null;
 
   return (
-    <section className="mx-auto w-full max-w-360 px-4 py-12 sm:px-6 lg:px-10">
+    <section className="mx-auto w-full max-w-360 px-4 py-12 sm:px-6 lg:px-12">
       <h1 className="text-2xl font-semibold">Checkout</h1>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.25fr_0.75fr]">
@@ -266,13 +261,13 @@ export default function CheckoutPage() {
           <Card className="p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-semibold">Delivery address</h2>
-              {!showAddressForm ? (
+              {!showAddressForm && savedAddress ? (
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setShowAddressForm(true)}
                 >
-                  Add address
+                  Edit address
                 </Button>
               ) : null}
             </div>
@@ -281,67 +276,54 @@ export default function CheckoutPage() {
               <div className="mt-4 h-24 animate-pulse rounded-lg bg-muted" />
             ) : (
               <>
-                {addresses.length > 0 ? (
-                  <div className="mt-4 space-y-3">
-                    {addresses.map((address) => (
-                      <label
-                        key={address.id}
-                        className={cn(
-                          "flex cursor-pointer gap-3 rounded-lg border p-4 transition-colors",
-                          selectedAddressId === address.id &&
-                            "border-primary bg-primary/5",
-                        )}
-                      >
-                        <input
-                          type="radio"
-                          name="address"
-                          className="mt-1"
-                          checked={selectedAddressId === address.id}
-                          onChange={() => setSelectedAddressId(address.id)}
-                        />
-                        <span className="text-sm">
-                          <span className="flex flex-wrap items-center gap-2 font-medium">
-                            {address.fullName}
-                            {address.isDefault ? (
-                              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
-                                Default
-                              </span>
-                            ) : null}
-                          </span>
-                          <span className="mt-1 block text-muted-foreground">
-                            {address.phone}
-                          </span>
-                          <span className="block text-muted-foreground">
-                            {[
-                              address.addressLine1,
-                              address.addressLine2,
-                              address.city,
-                              address.state,
-                              address.postalCode,
-                            ]
-                              .filter(Boolean)
-                              .join(", ")}
-                          </span>
-                        </span>
-                      </label>
-                    ))}
+                {!showAddressForm && savedAddress ? (
+                  <div className="mt-4 rounded-lg border p-4 text-sm">
+                    <p className="font-medium">{savedAddress.fullName}</p>
+                    <p className="mt-1 text-muted-foreground">
+                      {savedAddress.phone}
+                    </p>
+                    <p className="text-muted-foreground">
+                      {[
+                        savedAddress.addressLine1,
+                        savedAddress.addressLine2,
+                        savedAddress.city,
+                        savedAddress.state,
+                        savedAddress.postalCode,
+                      ]
+                        .filter(Boolean)
+                        .join(", ")}
+                    </p>
                   </div>
                 ) : !showAddressForm ? (
                   <p className="mt-3 text-sm text-muted-foreground">
-                    No saved addresses yet.
+                    No delivery address saved yet.
                   </p>
                 ) : null}
 
                 {showAddressForm ? (
-                  <div className="mt-4 border-t pt-4">
+                  <div className="mt-4">
                     <AddressForm
-                      onSubmit={handleCreateAddress}
+                      onSubmit={handleSaveAddress}
                       onCancel={
-                        addresses.length > 0
+                        savedAddress
                           ? () => setShowAddressForm(false)
                           : undefined
                       }
-                      submitLabel="Add address"
+                      submitLabel={
+                        savedAddress ? "Update address" : "Save address"
+                      }
+                      initialValue={
+                        savedAddress
+                          ? {
+                              fullName: savedAddress.fullName,
+                              phone: savedAddress.phone,
+                              addressLine1: savedAddress.addressLine1,
+                              city: savedAddress.city,
+                              state: savedAddress.state ?? undefined,
+                              postalCode: savedAddress.postalCode ?? undefined,
+                            }
+                          : null
+                      }
                     />
                   </div>
                 ) : null}

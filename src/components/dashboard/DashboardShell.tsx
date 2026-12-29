@@ -12,6 +12,7 @@ import {
   FolderTree,
   LayoutDashboard,
   LogOut,
+  MapPin,
   Menu,
   Package,
   ShoppingBag,
@@ -36,6 +37,12 @@ interface NavItem {
   label: string
   icon: React.ComponentType<{ className?: string }>
 }
+
+const customerNav: NavItem[] = [
+  { href: '/account', label: 'Overview', icon: LayoutDashboard },
+  { href: '/account/orders', label: 'My orders', icon: ShoppingBag },
+  { href: '/account/addresses', label: 'Delivery address', icon: MapPin },
+]
 
 const sellerNav: NavItem[] = [
   { href: '/seller', label: 'Overview', icon: LayoutDashboard },
@@ -85,9 +92,27 @@ export default function DashboardShell({
   const [mobileOpen, setMobileOpen] = useState(false)
 
   const isAdminArea = pathname.startsWith('/admin')
-  const navItems = isAdminArea ? adminNav : sellerNav
-  const overviewHref = isAdminArea ? '/admin' : '/seller'
-
+  const isCustomerArea = pathname.startsWith('/account')
+  const navItems = isAdminArea
+    ? adminNav
+    : isCustomerArea
+      ? customerNav
+      : sellerNav
+  const overviewHref = isAdminArea
+    ? '/admin'
+    : isCustomerArea
+      ? '/account'
+      : '/seller'
+  const areaLabel = isAdminArea
+    ? 'Admin'
+    : isCustomerArea
+      ? 'Customer'
+      : 'Seller'
+  const areaSubtitle = isAdminArea
+    ? 'Platform administration'
+    : isCustomerArea
+      ? 'Manage your orders & deliveries'
+      : 'Manage your store'
   const isActive = (href: string) =>
     href === overviewHref ? pathname === href : pathname.startsWith(href)
 
@@ -98,36 +123,44 @@ export default function DashboardShell({
     if (loading) return
 
     if (!user) {
-      router.replace(
-        `/login?redirect=${encodeURIComponent(pathname)}`,
-      )
+      router.replace(`/login?redirect=${encodeURIComponent(pathname)}`)
       return
     }
 
-    if (user.role === 'CUSTOMER') {
-      router.replace('/become-seller')
-      return
-    }
+    const home =
+      user.role === 'ADMIN'
+        ? '/admin'
+        : user.role === 'SELLER'
+          ? '/seller'
+          : '/account'
 
     if (isAdminArea && user.role !== 'ADMIN') {
-      router.replace('/seller')
+      router.replace(home)
       return
     }
 
-    if (!isAdminArea && user.role !== 'SELLER') {
-      router.replace('/admin')
+    if (isCustomerArea && user.role !== 'CUSTOMER') {
+      router.replace(home)
+      return
     }
-  }, [loading, user, pathname, isAdminArea, router])
+
+    if (!isAdminArea && !isCustomerArea && user.role !== 'SELLER') {
+      router.replace(home)
+    }
+  }, [loading, user, pathname, isAdminArea, isCustomerArea, router])
 
   useEffect(() => {
     setMobileOpen(false)
   }, [pathname])
 
-  if (
-    loading ||
-    !user ||
-    (isAdminArea ? user.role !== 'ADMIN' : user.role !== 'SELLER')
-  ) {
+  const allowedRole =
+    isAdminArea
+      ? user?.role === 'ADMIN'
+      : isCustomerArea
+        ? user?.role === 'CUSTOMER'
+        : user?.role === 'SELLER'
+
+  if (loading || !user || !allowedRole) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="size-8 animate-spin rounded-full border-2 border-muted border-t-primary" />
@@ -148,7 +181,7 @@ export default function DashboardShell({
           Pachmisheli
         </span>
         <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
-          {isAdminArea ? 'Admin' : 'Seller'}
+          {areaLabel}
         </span>
       </div>
 
@@ -172,6 +205,16 @@ export default function DashboardShell({
       </nav>
 
       <div className="space-y-1 border-t p-3">
+        {isCustomerArea ? (
+          <Link
+            href="/become-seller"
+            onClick={onNavigate}
+            className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            <Store className="size-4" />
+            Become a seller
+          </Link>
+        ) : null}
         <Link
           href="/"
           onClick={onNavigate}
@@ -221,7 +264,7 @@ export default function DashboardShell({
               {activeItem.label}
             </p>
             <p className="truncate text-xs text-muted-foreground">
-              {isAdminArea ? 'Platform administration' : 'Manage your store'}
+              {areaSubtitle}
             </p>
           </div>
 
@@ -234,12 +277,14 @@ export default function DashboardShell({
                 {user.role.toLowerCase()}
               </p>
             </div>
-            <Link
-              href={isAdminArea ? '/admin/profile' : '/seller/profile'}
-              className="hidden rounded-md border px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary hover:text-primary sm:block"
-            >
-              My account
-            </Link>
+            {!isCustomerArea ? (
+              <Link
+                href={isAdminArea ? '/admin/profile' : '/seller/profile'}
+                className="hidden rounded-md border px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary hover:text-primary sm:block"
+              >
+                My account
+              </Link>
+            ) : null}
           </div>
         </header>
 

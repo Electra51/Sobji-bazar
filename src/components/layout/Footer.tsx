@@ -27,7 +27,7 @@ const sellerLinks = [
 const customerLinks = [
   { href: '/account', label: 'My Account' },
   { href: '/account/orders', label: 'My Orders' },
-  { href: '/account/addresses', label: 'Saved Addresses' },
+  { href: '/account/addresses', label: 'Delivery Address' },
   { href: '/cart', label: 'Shopping Cart' },
 ]
 
