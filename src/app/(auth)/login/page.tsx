@@ -28,9 +28,16 @@ export default function LoginPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     const next = params.get('redirect')
+    const oauthError = params.get('error')
 
     if (next && next.startsWith('/') && !next.startsWith('//')) {
       setRedirectTo(next)
+    }
+
+    if (oauthError) {
+      setError(
+        'Google sign-in could not be completed. Please try again or use email and password.',
+      )
     }
   }, [])
 

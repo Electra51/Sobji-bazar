@@ -5,54 +5,52 @@ import {
   ShieldCheck,
   Store,
   Truck,
-} from 'lucide-react'
+} from "lucide-react";
 
 const features = [
   {
     icon: Truck,
-    title: 'Fast, reliable delivery',
+    title: "Fast, reliable delivery",
     description:
-      'Choose a delivery slot that suits you and get fresh groceries at your doorstep — with free delivery on orders of ৳1000 or more.',
+      "Choose a delivery slot that suits you and get fresh groceries at your doorstep — with free delivery on orders of ৳1000 or more.",
   },
   {
     icon: ShieldCheck,
-    title: 'Verified sellers & products',
+    title: "Verified sellers & products",
     description:
-      'Every seller goes through admin verification and every product is reviewed before it goes live, so you can shop with confidence.',
+      "Every seller goes through admin verification and every product is reviewed before it goes live, so you can shop with confidence.",
   },
   {
     icon: Store,
-    title: 'Local sellers, one storefront',
+    title: "Local sellers, one storefront",
     description:
-      'Discover stores from your neighbourhood and buy fresh produce, dairy, meat, frozen foods and daily essentials in a single order.',
+      "Discover stores from your neighbourhood and buy fresh produce, dairy, meat, frozen foods and daily essentials in a single order.",
   },
   {
     icon: BadgePercent,
-    title: 'Weekly discounts & best deals',
+    title: "Weekly discounts & best deals",
     description:
-      'Look out for admin-approved weekly discounts on popular products — savings are applied automatically at checkout.',
+      "Look out for admin-approved weekly discounts on popular products — savings are applied automatically at checkout.",
   },
   {
     icon: LayoutDashboard,
-    title: 'Powerful seller dashboard',
+    title: "Powerful seller dashboard",
     description:
-      'Sellers manage products, variants, stock, orders and offers from one dashboard built to help local businesses grow online.',
+      "Sellers manage products, variants, stock, orders and offers from one dashboard built to help local businesses grow online.",
   },
   {
     icon: Headphones,
-    title: 'Support whenever you need',
+    title: "Support whenever you need",
     description:
-      'Questions about an order or your store? Our support team is here to help customers and sellers throughout the week.',
+      "Questions about an order or your store? Our support team is here to help customers and sellers throughout the week.",
   },
-]
+];
 
 export default function AboutSecond() {
   return (
     <section className="mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-8">
       <div className="text-center">
-        <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">
-          Why Pachmisheli
-        </span>
+        <span className="text-primary">Why Pachmisheli</span>
         <h2 className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
           Everything you need for a better grocery run
         </h2>
@@ -81,5 +79,5 @@ export default function AboutSecond() {
         ))}
       </div>
     </section>
-  )
+  );
 }

@@ -1,38 +1,28 @@
-import Image from 'next/image'
-import Link from 'next/link'
-import {
-  ArrowRight,
-  BadgePercent,
-  Clock,
-  ShieldCheck,
-  Sparkles,
-  Truck,
-} from 'lucide-react'
+import { BadgePercent, Clock, ShieldCheck, Truck } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 
-import { Button } from '@/components/ui/button'
+import { Button } from "@/components/ui/button";
 
 const stats = [
-  { icon: BadgePercent, value: '12+', label: 'Product categories' },
-  { icon: ShieldCheck, value: '100%', label: 'Admin-verified sellers' },
-  { icon: Truck, value: '1–2 hr', label: 'Express delivery' },
-  { icon: Clock, value: '24/7', label: 'Customer support' },
-]
+  { icon: BadgePercent, value: "12+", label: "Product categories" },
+  { icon: ShieldCheck, value: "100%", label: "Admin-verified sellers" },
+  { icon: Truck, value: "1–2 hr", label: "Express delivery" },
+  { icon: Clock, value: "24/7", label: "Customer support" },
+];
 
 export default function AboutHeader() {
   return (
-    <section className="w-full bg-gradient-to-br from-secondary via-background to-accent">
+    <section className="w-full bg-linear-to-br from-secondary via-background to-accent">
       <div className="mx-auto w-full max-w-360 px-4 py-12 sm:px-6 lg:px-8 lg:py-20">
         <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">
-              <Sparkles className="size-3.5" />
-              About Pachmisheli
-            </span>
+            <span className="text-primary">About Pachmisheli</span>
 
             <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl lg:text-5xl">
-              Fresh groceries from{' '}
-              <span className="text-primary">local sellers</span>, delivered
-              to your door
+              Fresh groceries from{" "}
+              <span className="text-primary">local sellers</span>, delivered to
+              your door
             </h1>
 
             <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
@@ -44,10 +34,7 @@ export default function AboutHeader() {
 
             <div className="mt-7 flex flex-wrap gap-3">
               <Button asChild size="lg" className="rounded-full">
-                <Link href="/shop">
-                  Shop now
-                  <ArrowRight className="size-4" />
-                </Link>
+                <Link href="/shop">Shop now</Link>
               </Button>
               <Button
                 asChild
@@ -77,29 +64,20 @@ export default function AboutHeader() {
             </dl>
           </div>
 
-          <div className="relative pb-10 pl-6 sm:pl-10">
-            <div className="relative h-72 overflow-hidden rounded-2xl shadow-lg sm:h-96">
+          <div className="relative">
+            <div className="relative aspect-8/5 w-full overflow-hidden rounded-2xl shadow-lg">
               <Image
-                src="/images/shop.jpg"
-                alt="Fresh produce at a local market"
+                src="/abut.webp"
+                alt="Woven grocery basket filled with fresh vegetables, rice, lentils, milk and cooking oil"
                 fill
                 priority
                 sizes="(min-width: 1024px) 45vw, 100vw"
                 className="object-cover"
               />
+              <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/15 via-transparent to-transparent" />
             </div>
 
-            <div className="absolute bottom-0 left-0 h-32 w-32 overflow-hidden rounded-xl border-4 border-background shadow-xl sm:h-44 sm:w-44">
-              <Image
-                src="/images/6029674.jpg"
-                alt="Fresh vegetables and fruits"
-                fill
-                sizes="180px"
-                className="object-cover"
-              />
-            </div>
-
-            <div className="absolute top-5 -right-1 flex items-center gap-2.5 rounded-xl border bg-background/95 px-3.5 py-2.5 shadow-lg backdrop-blur sm:right-3">
+            <div className="absolute bottom-4 left-4 flex items-center gap-2.5 rounded-xl border border-border/60 bg-background/95 px-3.5 py-2.5 shadow-lg backdrop-blur sm:bottom-5 sm:left-5">
               <span className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <Truck className="size-4" />
               </span>
@@ -116,5 +94,5 @@ export default function AboutHeader() {
         </div>
       </div>
     </section>
-  )
+  );
 }

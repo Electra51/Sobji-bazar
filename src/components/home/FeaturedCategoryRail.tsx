@@ -282,7 +282,7 @@ export default function FeaturedCategoryRail({
           type="button"
           onClick={() => scroll(1)}
           aria-label="Scroll right"
-          className="absolute top-1/2 right-1 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-md bg-yellow-400 text-foreground shadow-md transition-colors hover:bg-yellow-300"
+          className="absolute top-1/2 right-1 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-yellow-400 text-foreground shadow-md transition-colors hover:bg-yellow-300"
         >
           <ChevronRight className="size-5" />
         </button>
