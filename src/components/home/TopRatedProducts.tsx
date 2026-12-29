@@ -338,23 +338,26 @@ function BestSellingCard({ products }: { products: Product[] }) {
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold text-foreground">
-                    {formatRange(minPrice, maxPrice)}
+                  <p className="mt-1 line-clamp-1 text-sm text-muted-foreground group-hover:text-foreground">
+                    {product.name}
                   </p>
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-bold text-foreground">
+                      {formatRange(minPrice, maxPrice)}
+                    </p>
+                    {product.soldCount && product.soldCount > 0 ? (
+                      <p className="mt-1 inline-flex w-fit rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                        Sold {product.soldCount}+
+                      </p>
+                    ) : null}
+                  </div>
+
                   <div className="mt-1">
                     <RatingStars
                       rating={product.averageRating}
                       reviewCount={product.reviewCount}
                     />
                   </div>
-                  <p className="mt-1 line-clamp-1 text-sm text-muted-foreground group-hover:text-foreground">
-                    {product.name}
-                  </p>
-                  {product.soldCount && product.soldCount > 0 ? (
-                    <p className="mt-1 inline-flex w-fit rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
-                      Sold {product.soldCount}+
-                    </p>
-                  ) : null}
                 </div>
               </Link>
             </li>
