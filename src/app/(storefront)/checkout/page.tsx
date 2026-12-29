@@ -258,7 +258,7 @@ export default function CheckoutPage() {
     Boolean(selectedAddressId) && minOrderMet && allAvailable && !placing;
 
   return (
-    <section className="mx-auto w-full max-w-360 px-4 py-12 sm:px-6 lg:px-8">
+    <section className="mx-auto w-full max-w-360 px-4 py-12 sm:px-6 lg:px-10">
       <h1 className="text-2xl font-semibold">Checkout</h1>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.25fr_0.75fr]">

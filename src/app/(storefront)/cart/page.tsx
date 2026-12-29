@@ -99,7 +99,7 @@ export default function CartPage() {
     cart.groups.every((group) => group.subtotal >= group.seller.minOrderAmount);
 
   return (
-    <section className="mx-auto w-full max-w-360 px-4 py-12 sm:px-6 lg:px-8">
+    <section className="mx-auto w-full max-w-360 px-4 py-12 sm:px-6 lg:px-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Your cart</h1>
         <Button variant="ghost" size="sm" onClick={handleClear}>
