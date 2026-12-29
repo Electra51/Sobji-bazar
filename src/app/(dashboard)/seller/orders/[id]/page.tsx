@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import { Package } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 import PageHeader from '@/components/dashboard/PageHeader'
@@ -140,15 +141,29 @@ export default function SellerOrderDetailPage() {
               {order.items.map((item) => (
                 <div
                   key={item.id}
-                  className="flex justify-between gap-3 text-sm"
+                  className="flex items-center gap-3 rounded-lg border p-3 text-sm"
                 >
-                  <div>
-                    <p className="font-medium">{item.productName}</p>
+                  <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted/40">
+                    {item.productImage ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={item.productImage}
+                        alt={item.productName}
+                        className="h-full w-full object-contain"
+                      />
+                    ) : (
+                      <Package className="size-5 text-muted-foreground" />
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium">{item.productName}</p>
                     <p className="text-xs text-muted-foreground">
                       {item.variantLabel ?? item.unit} × {item.quantity}
                     </p>
                   </div>
-                  <p>{formatPrice(item.totalPrice)}</p>
+                  <p className="shrink-0 font-semibold">
+                    {formatPrice(item.totalPrice)}
+                  </p>
                 </div>
               ))}
             </div>

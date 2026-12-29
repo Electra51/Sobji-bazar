@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { Package } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 import EmptyState from '@/components/dashboard/EmptyState'
@@ -100,12 +101,12 @@ export default function SellerOrdersPage() {
         <>
           <Card className="overflow-hidden p-0">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-sm">
+              <table className="w-full min-w-[880px] text-sm">
                 <thead className="border-b bg-muted/50 text-left">
                   <tr>
                     <th className="px-4 py-3 font-medium">Order</th>
                     <th className="px-4 py-3 font-medium">Customer</th>
-                    <th className="px-4 py-3 font-medium">Items</th>
+                    <th className="px-4 py-3 font-medium">Products</th>
                     <th className="px-4 py-3 font-medium">Subtotal</th>
                     <th className="px-4 py-3 font-medium">Status</th>
                     <th className="px-4 py-3 text-right font-medium">
@@ -138,7 +139,50 @@ export default function SellerOrdersPage() {
                         <td className="px-4 py-3">
                           {order.order.customer.name}
                         </td>
-                        <td className="px-4 py-3">{itemCount}</td>
+                        <td className="px-4 py-3">
+                          <p className="mb-2 text-[11px] font-medium text-muted-foreground">
+                            {itemCount} item{itemCount === 1 ? '' : 's'}
+                          </p>
+                          <div className="space-y-2.5">
+                            {order.items.slice(0, 3).map((item) => (
+                              <div
+                                key={item.id}
+                                className="flex items-center gap-2.5"
+                              >
+                                <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted/40">
+                                  {item.productImage ? (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img
+                                      src={item.productImage}
+                                      alt={item.productName}
+                                      className="h-full w-full object-contain"
+                                    />
+                                  ) : (
+                                    <Package className="size-4 text-muted-foreground" />
+                                  )}
+                                </div>
+                                <div className="min-w-0">
+                                  <p className="max-w-44 truncate text-xs font-medium text-foreground">
+                                    {item.productName}
+                                  </p>
+                                  <p className="text-[11px] text-muted-foreground">
+                                    {item.variantLabel ?? item.unit} ×{' '}
+                                    {item.quantity} ·{' '}
+                                    <span className="font-semibold text-foreground">
+                                      {formatPrice(item.totalPrice)}
+                                    </span>
+                                  </p>
+                                </div>
+                              </div>
+                            ))}
+                            {order.items.length > 3 ? (
+                              <p className="text-[11px] font-medium text-muted-foreground">
+                                +{order.items.length - 3} more product
+                                {order.items.length - 3 === 1 ? '' : 's'}
+                              </p>
+                            ) : null}
+                          </div>
+                        </td>
                         <td className="px-4 py-3">
                           {formatPrice(order.subtotal)}
                         </td>
