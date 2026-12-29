@@ -329,6 +329,21 @@ export interface Review {
   }
 }
 
+export interface ProductReviewsResult {
+  items: Review[]
+  meta: {
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+  }
+  stats: {
+    averageRating: number
+    totalReviews: number
+    distribution: Array<{ rating: number; count: number }>
+  }
+}
+
 export interface SellerOrderOrderInfo {
   id: string
   orderNumber: string
@@ -498,6 +513,15 @@ export type SellerOrderStatus =
 export type PaymentMethod = 'COD' | 'ONLINE'
 export type PaymentStatus = 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED'
 
+export interface OrderItemReview {
+  id: string
+  rating: number
+  comment?: string | null
+  createdAt: string
+  updatedAt?: string
+  isVisible?: boolean
+}
+
 export interface OrderItem {
   id: string
   variantId?: string | null
@@ -512,6 +536,7 @@ export interface OrderItem {
   totalPrice: number
   productImage?: string | null
   productSlug?: string | null
+  review?: OrderItemReview | null
 }
 
 export interface SellerOrder {

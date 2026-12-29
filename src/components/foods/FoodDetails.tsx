@@ -16,10 +16,12 @@ import toast from 'react-hot-toast'
 
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import ProductReviews from '@/components/reviews/ProductReviews'
+import RatingStars from '@/components/home/RatingStars'
 import { cn } from '@/lib/utils'
 import { ApiError, formatPrice } from '@/lib/api'
 import { useCart } from '@/lib/cart'
-import type { Product } from '@/types/api'
+import type { Product, ProductReviewsResult } from '@/types/api'
 
 const storageLabels: Record<string, string> = {
   AMBIENT: 'Ambient',
@@ -80,7 +82,13 @@ const formatExpiry = (value?: string | null) => {
   })
 }
 
-export default function FoodDetails({ product }: { product: Product }) {
+export default function FoodDetails({
+  product,
+  initialReviews,
+}: {
+  product: Product
+  initialReviews?: ProductReviewsResult | null
+}) {
   const { addItem, adding } = useCart()
 
   const defaultVariant =
@@ -530,6 +538,21 @@ export default function FoodDetails({ product }: { product: Product }) {
             </p>
             <h1 className="text-3xl font-semibold">{product.name}</h1>
 
+            <div className="flex flex-wrap items-center gap-2.5">
+              <RatingStars
+                rating={product.averageRating}
+                reviewCount={product.reviewCount}
+              />
+              <a
+                href="#reviews"
+                className="text-xs font-semibold text-primary hover:underline"
+              >
+                {product.reviewCount && product.reviewCount > 0
+                  ? `See ${product.reviewCount} review${product.reviewCount === 1 ? '' : 's'}`
+                  : 'See reviews'}
+              </a>
+            </div>
+
             <div className="flex flex-wrap items-center gap-2">
               {product.brand ? (
                 <span className="rounded-full border bg-background px-2.5 py-0.5 text-xs font-medium text-foreground">
@@ -728,6 +751,8 @@ export default function FoodDetails({ product }: { product: Product }) {
           </div>
         </Card>
       ) : null}
+
+      <ProductReviews productId={product.id} initialData={initialReviews} />
     </div>
   )
 }

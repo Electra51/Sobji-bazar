@@ -3,7 +3,7 @@ import Link from 'next/link'
 
 import FoodDetails from '@/components/foods/FoodDetails'
 import { api, safeApi } from '@/lib/api'
-import type { Product } from '@/types/api'
+import type { Product, ProductReviewsResult } from '@/types/api'
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>
@@ -49,9 +49,15 @@ export default async function ProductPage({ params }: ProductPageProps) {
     )
   }
 
+  const initialReviews = await safeApi(() =>
+    api.get<ProductReviewsResult>(
+      `/api/v1/review/product/${product.id}?limit=5`,
+    ),
+  )
+
   return (
     <section className="mx-auto w-full max-w-360 px-4 py-12 sm:px-6 lg:px-8">
-      <FoodDetails product={product} />
+      <FoodDetails product={product} initialReviews={initialReviews} />
     </section>
   )
 }

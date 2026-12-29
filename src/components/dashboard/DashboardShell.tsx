@@ -41,6 +41,7 @@ interface NavItem {
 const customerNav: NavItem[] = [
   { href: '/account', label: 'Overview', icon: LayoutDashboard },
   { href: '/account/orders', label: 'My orders', icon: ShoppingBag },
+  { href: '/account/reviews', label: 'My reviews', icon: Star },
   { href: '/account/addresses', label: 'Delivery address', icon: MapPin },
 ]
 

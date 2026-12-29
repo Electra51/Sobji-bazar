@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 
 import StatusBadge from '@/components/orders/StatusBadge'
+import OrderItemReview from '@/components/reviews/OrderItemReview'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ApiError, api, formatPrice } from '@/lib/api'
@@ -194,15 +195,21 @@ export default function OrderDetailPage() {
               {sellerOrder.items.map((item) => (
                 <div
                   key={item.id}
-                  className="flex justify-between gap-3 text-sm"
+                  className="rounded-lg border p-3 text-sm"
                 >
-                  <div>
-                    <p className="font-medium">{item.productName}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {item.variantLabel ?? item.unit} × {item.quantity}
-                    </p>
+                  <div className="flex justify-between gap-3">
+                    <div>
+                      <p className="font-medium">{item.productName}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {item.variantLabel ?? item.unit} × {item.quantity}
+                      </p>
+                    </div>
+                    <p>{formatPrice(item.totalPrice)}</p>
                   </div>
-                  <p>{formatPrice(item.totalPrice)}</p>
+
+                  {sellerOrder.status === 'DELIVERED' ? (
+                    <OrderItemReview orderItem={item} />
+                  ) : null}
                 </div>
               ))}
             </div>
