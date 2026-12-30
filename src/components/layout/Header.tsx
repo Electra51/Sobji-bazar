@@ -2,7 +2,6 @@
 
 import {
   ChevronRight,
-  Heart,
   LayoutGrid,
   Menu,
   Search,
@@ -14,6 +13,7 @@ import { type FormEvent, useEffect, useState } from "react";
 
 import AuthButtons from "@/components/auth/AuthButtons";
 import CartButton from "@/components/cart/CartButton";
+import WishlistHeaderButton from "@/components/wishlist/WishlistHeaderButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -270,17 +270,7 @@ export default function Header() {
 
           {/* Right actions */}
           <div className="order-1 ml-auto flex items-center gap-1 sm:gap-2 lg:order-3">
-            <Button
-              asChild
-              variant="ghost"
-              size="icon"
-              aria-label="Wishlist"
-              className="hidden sm:inline-flex"
-            >
-              <Link href="/wishlist">
-                <Heart />
-              </Link>
-            </Button>
+            <WishlistHeaderButton />
             <CartButton />
             <AuthButtons />
           </div>

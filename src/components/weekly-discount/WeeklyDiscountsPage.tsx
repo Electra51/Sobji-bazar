@@ -1,11 +1,7 @@
 "use client";
 
-import {
-  BadgePercent,
-  Clock,
-  Plus,
-  ShoppingBag,
-} from "lucide-react";
+import { BadgePercent, Clock, Plus, ShoppingBag } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
@@ -318,35 +314,42 @@ export default function WeeklyDiscountsPage({
   const activeCount = current?.activeCount ?? offers.length;
   const maxDiscount =
     current?.maxDiscountPercent ??
-    offers.reduce(
-      (best, offer) => Math.max(best, offer.discountPercent),
-      0,
-    );
+    offers.reduce((best, offer) => Math.max(best, offer.discountPercent), 0);
 
   return (
     <section className="mx-auto w-full max-w-360 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-      <div className="relative overflow-hidden rounded-2xl bg-linear-to-r from-[#1b5e20] via-primary to-[#5a8f2b] p-6 text-white shadow-sm sm:p-8 lg:p-10">
-        <div className="pointer-events-none absolute -top-20 -right-20 size-64 rounded-full bg-white/10" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/3 size-64 rounded-full bg-white/5" />
+      <div className="relative overflow-hidden rounded-3xl text-white shadow-sm">
+        {/* Desktop hero background image */}
+        <div className="absolute inset-0 hidden lg:block">
+          <Image
+            src="/weekly-discount.jpeg"
+            alt="Fresh groceries and everyday essentials on weekly discount"
+            fill
+            priority
+            sizes="(min-width: 1024px) 100vw, 0vw"
+            className="object-cover object-right"
+          />
+          <div className="absolute inset-0 bg-linear-to-r from-[#959247] via-[#6b8e23]/70 to-transparent" />
+        </div>
 
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide">
+        <div className="relative grid lg:min-h-90 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center">
+          <div className="bg-linear-to-br from-[#75d34d] via-[#8acc69] to-[#82cb52] p-6 sm:p-8 lg:bg-none lg:p-10 xl:p-12">
+            <span className="flex items-center gap-2">
               <BadgePercent className="size-4" />
               Limited time offers
             </span>
 
-            <h1 className="mt-3 text-3xl font-bold sm:text-4xl">
+            <h1 className="mt-4 text-3xl font-bold leading-tight sm:text-4xl lg:text-[42px]">
               Weekly Discount
             </h1>
 
-            <p className="mt-2 max-w-xl text-sm text-white/85 sm:text-base">
-              Save more on your weekly grocery run. These deals are approved by
-              our team and refresh every week — grab them before the countdown
-              ends.
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-white/85 sm:text-base">
+              Fresh groceries and everyday essentials at special weekly prices.
+              Deals are verified by our team and refreshed every week — grab
+              them before the countdown ends.
             </p>
 
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-5 flex flex-wrap gap-2">
               <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-medium">
                 {activeCount} active offer{activeCount === 1 ? "" : "s"}
               </span>
@@ -356,17 +359,30 @@ export default function WeeklyDiscountsPage({
                 </span>
               ) : null}
             </div>
+
+            {endsAt ? (
+              <div className="z-10 mt-6 ml-auto w-fit rounded-xl border border-white/20 bg-[#1f4514]/55 p-4 shadow-lg backdrop-blur-md lg:absolute lg:right-6 lg:bottom-6 lg:mt-0">
+                <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-white/85">
+                  <Clock className="size-3.5" />
+                  Next offer ends in
+                </p>
+                <OfferCountdown endsAt={endsAt} />
+              </div>
+            ) : null}
           </div>
 
-          {endsAt ? (
-            <div className="shrink-0 rounded-xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
-              <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-white/85">
-                <Clock className="size-3.5" />
-                Next offer ends in
-              </p>
-              <OfferCountdown endsAt={endsAt} />
-            </div>
-          ) : null}
+          {/* Mobile / tablet image */}
+          <div className="relative h-40 w-full sm:h-48 lg:hidden">
+            <Image
+              src="/weekly-discount.jpeg"
+              alt="Fresh groceries and everyday essentials on weekly discount"
+              fill
+              priority
+              sizes="(max-width: 1023px) 100vw, 0vw"
+              className="object-cover object-[72%_center]"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/20 via-transparent to-transparent" />
+          </div>
         </div>
       </div>
 
@@ -393,7 +409,7 @@ export default function WeeklyDiscountsPage({
             className="mt-8 flex scroll-mt-24 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
           >
             <div
-              className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="flex gap-2 overflow-x-auto pb-1 scrollbar-none [&::-webkit-scrollbar]:hidden"
               role="tablist"
               aria-label="Filter weekly discounts by category"
             >
