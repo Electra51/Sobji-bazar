@@ -369,6 +369,18 @@ export interface SellerOrderOrderInfo {
   }
 }
 
+export type SettlementStatus = 'PENDING' | 'ELIGIBLE' | 'PAID'
+
+export interface SellerPayout {
+  id: string
+  amount: number
+  method: string
+  reference?: string | null
+  note?: string | null
+  paidAt: string
+  orderCount: number
+}
+
 export interface SellerOrderView {
   id: string
   status: SellerOrderStatus
@@ -376,10 +388,78 @@ export interface SellerOrderView {
   commissionRate: number
   commissionAmount: number
   sellerEarning: number
+  paymentStatus?: PaymentStatus
+  paymentCollectedAt?: string | null
+  settlementStatus?: SettlementStatus
+  payoutId?: string | null
+  payout?: {
+    id: string
+    amount: number
+    method: string
+    reference?: string | null
+    paidAt: string
+  } | null
   createdAt: string
   updatedAt: string
   order: SellerOrderOrderInfo
   items: OrderItem[]
+}
+
+export interface SellerEarningsResponse {
+  seller: {
+    id: string
+    name: string
+    commissionRate: number
+  }
+  summary: {
+    deliveredOrders: number
+    unitsSold: number
+    grossSales: number
+    commissionTotal: number
+    netEarnings: number
+    pendingPayout: number
+    pendingPackages: number
+    paidOut: number
+    paidPackages: number
+    inProgressOrders: number
+    cancelledOrders: number
+  }
+  topProducts: Array<{
+    productId?: string | null
+    name: string
+    slug?: string | null
+    image?: string | null
+    unitsSold: number
+    grossSales: number
+  }>
+  payouts: SellerPayout[]
+}
+
+export interface AdminPayoutSeller {
+  id: string
+  name: string
+  email: string
+  commissionRate: number
+  isActive: boolean
+  eligibleOrders: number
+  eligibleAmount: number
+  eligibleGross: number
+  eligibleCommission: number
+  paidAmount: number
+  payoutCount: number
+}
+
+export interface AdminPayoutOverview {
+  sellers: AdminPayoutSeller[]
+  totals: {
+    eligibleAmount: number
+    paidAmount: number
+  }
+  recentPayouts: Array<
+    SellerPayout & {
+      seller: { id: string; name: string; email: string }
+    }
+  >
 }
 
 export interface CartVariant {
@@ -502,6 +582,8 @@ export type OrderStatus =
   | 'OUT_FOR_DELIVERY'
   | 'DELIVERED'
   | 'COMPLETED'
+  | 'PARTIALLY_DELIVERED'
+  | 'PARTIALLY_CANCELLED'
   | 'CANCELLED'
 
 export type SellerOrderStatus =
@@ -549,6 +631,17 @@ export interface SellerOrder {
   commissionRate?: number
   commissionAmount?: number
   sellerEarning?: number
+  paymentStatus?: PaymentStatus
+  paymentCollectedAt?: string | null
+  settlementStatus?: SettlementStatus
+  payoutId?: string | null
+  payout?: {
+    id: string
+    amount: number
+    method: string
+    reference?: string | null
+    paidAt: string
+  } | null
   createdAt?: string
   updatedAt?: string
   seller: SellerSummary

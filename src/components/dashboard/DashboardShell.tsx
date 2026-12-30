@@ -20,6 +20,7 @@ import {
   Store,
   UserRound,
   UsersRound,
+  Wallet,
 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -49,6 +50,11 @@ const sellerNav: NavItem[] = [
   { href: '/seller', label: 'Overview', icon: LayoutDashboard },
   { href: '/seller/products', label: 'Products', icon: Package },
   { href: '/seller/orders', label: 'Orders', icon: ShoppingBag },
+  {
+    href: '/seller/payouts',
+    label: 'Earnings & payouts',
+    icon: Wallet,
+  },
   { href: '/seller/reviews', label: 'Reviews', icon: Star },
   { href: '/seller/offers', label: 'Weekly offers', icon: BadgePercent },
   { href: '/seller/store', label: 'Store settings', icon: Store },
@@ -72,6 +78,7 @@ const adminNav: NavItem[] = [
     icon: BadgePercent,
   },
   { href: '/admin/orders', label: 'Orders', icon: ShoppingBag },
+  { href: '/admin/payouts', label: 'Seller payouts', icon: Wallet },
   {
     href: '/admin/delivery-slots',
     label: 'Delivery slots',

@@ -7,6 +7,8 @@ import {
   ShoppingBag,
   Star,
   Store,
+  TrendingUp,
+  Wallet,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 
@@ -21,6 +23,7 @@ import type {
   Paginated,
   Product,
   Review,
+  SellerEarningsResponse,
   SellerOrderView,
   SellerProfile,
 } from '@/types/api'
@@ -31,6 +34,7 @@ export default function SellerOverviewPage() {
   const [orders, setOrders] = useState<Paginated<SellerOrderView> | null>(null)
   const [pendingOrders, setPendingOrders] = useState(0)
   const [reviews, setReviews] = useState<Paginated<Review> | null>(null)
+  const [earnings, setEarnings] = useState<SellerEarningsResponse | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -45,6 +49,7 @@ export default function SellerOverviewPage() {
         '/api/v1/order/seller?status=PLACED&limit=1',
       ),
       api.get<Paginated<Review>>('/api/v1/review/seller?limit=5'),
+      api.get<SellerEarningsResponse>('/api/v1/payout/seller/summary'),
     ])
       .then(
         ([
@@ -53,6 +58,7 @@ export default function SellerOverviewPage() {
           orderData,
           pendingData,
           reviewData,
+          earningsData,
         ]) => {
           if (!active) return
           setProfile(profileData)
@@ -60,6 +66,7 @@ export default function SellerOverviewPage() {
           setOrders(orderData)
           setPendingOrders(pendingData.meta.total)
           setReviews(reviewData)
+          setEarnings(earningsData)
         },
       )
       .catch((error) => {
@@ -117,13 +124,42 @@ export default function SellerOverviewPage() {
               <Link href="/seller/products/new">Add product</Link>
             </Button>
             <Button asChild variant="outline">
-              <Link href="/seller/orders">View orders</Link>
+              <Link href="/seller/payouts">Earnings &amp; payouts</Link>
             </Button>
           </>
         }
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard
+          label="Units sold"
+          value={earnings?.summary.unitsSold ?? 0}
+          hint={`${earnings?.summary.deliveredOrders ?? 0} delivered order${
+            (earnings?.summary.deliveredOrders ?? 0) === 1 ? '' : 's'
+          }`}
+          icon={Package}
+        />
+        <StatCard
+          label="Gross sales"
+          value={formatPrice(earnings?.summary.grossSales ?? 0)}
+          hint="Delivered sales before commission"
+          icon={TrendingUp}
+        />
+        <StatCard
+          label="Net earnings"
+          value={formatPrice(earnings?.summary.netEarnings ?? 0)}
+          hint={`After ${profile?.commissionRate ?? earnings?.seller.commissionRate ?? 0}% commission (${formatPrice(earnings?.summary.commissionTotal ?? 0)})`}
+          icon={Wallet}
+        />
+        <StatCard
+          label="Pending payout"
+          value={formatPrice(earnings?.summary.pendingPayout ?? 0)}
+          hint={`Paid out so far: ${formatPrice(earnings?.summary.paidOut ?? 0)}`}
+          icon={ShoppingBag}
+        />
+      </div>
+
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Products"
           value={products?.meta.total ?? 0}

@@ -13,12 +13,14 @@ import { Card } from '@/components/ui/card'
 import { ApiError, api, formatPrice } from '@/lib/api'
 import type { SellerOrderView } from '@/types/api'
 
+// Sellers prepare the parcel up to READY. The admin delivery team handles
+// OUT_FOR_DELIVERY and DELIVERED from then on.
 const transitions: Record<string, string[]> = {
   PLACED: ['CONFIRMED', 'CANCELLED'],
   CONFIRMED: ['PACKING', 'CANCELLED'],
   PACKING: ['READY', 'CANCELLED'],
-  READY: ['OUT_FOR_DELIVERY', 'CANCELLED'],
-  OUT_FOR_DELIVERY: ['DELIVERED'],
+  READY: [],
+  OUT_FOR_DELIVERY: [],
   DELIVERED: [],
   CANCELLED: [],
 }
@@ -184,16 +186,40 @@ export default function SellerOrderDetailPage() {
                 <dd>{formatPrice(order.sellerEarning)}</dd>
               </div>
             </dl>
+
+            <div className="mt-4 flex flex-wrap items-center gap-2 border-t pt-4 text-xs">
+              <span className="text-muted-foreground">Payment:</span>
+              <StatusBadge status={order.paymentStatus ?? 'PENDING'} />
+              <span className="ml-2 text-muted-foreground">
+                Payout status:
+              </span>
+              <StatusBadge status={order.settlementStatus ?? 'PENDING'} />
+              {order.payout ? (
+                <span className="text-muted-foreground">
+                  · Paid {new Date(order.payout.paidAt).toLocaleDateString()}
+                  {order.payout.reference
+                    ? ` · Ref ${order.payout.reference}`
+                    : ''}
+                </span>
+              ) : null}
+            </div>
           </Card>
 
           <Card className="p-5">
-            <h2 className="font-semibold">Update status</h2>
-            {nextStatuses.length === 0 ? (
+            <h2 className="font-semibold">Order status</h2>
+            {order.status === 'READY' ? (
+              <p className="mt-2 text-sm text-muted-foreground">
+                This parcel is ready for handover. The admin delivery team will
+                pick it up, mark it out for delivery and complete delivery.
+              </p>
+            ) : null}
+            {nextStatuses.length === 0 && order.status !== 'READY' ? (
               <p className="mt-2 text-sm text-muted-foreground">
                 This order is {formatStatus(order.status).toLowerCase()} and
                 cannot be updated further.
               </p>
-            ) : (
+            ) : null}
+            {nextStatuses.length > 0 ? (
               <div className="mt-3 flex flex-wrap gap-2">
                 {nextStatuses.map((status) => (
                   <Button
@@ -210,7 +236,7 @@ export default function SellerOrderDetailPage() {
                   </Button>
                 ))}
               </div>
-            )}
+            ) : null}
           </Card>
         </div>
 

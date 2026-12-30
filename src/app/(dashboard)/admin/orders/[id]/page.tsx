@@ -6,11 +6,21 @@ import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 
 import PageHeader from '@/components/dashboard/PageHeader'
-import StatusBadge from '@/components/orders/StatusBadge'
+import StatusBadge, { formatStatus } from '@/components/orders/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ApiError, api, formatPrice } from '@/lib/api'
 import type { Order } from '@/types/api'
+
+const adminTransitions: Record<string, string[]> = {
+  PLACED: ['CONFIRMED', 'CANCELLED'],
+  CONFIRMED: ['PACKING', 'CANCELLED'],
+  PACKING: ['READY', 'CANCELLED'],
+  READY: ['OUT_FOR_DELIVERY', 'CANCELLED'],
+  OUT_FOR_DELIVERY: ['DELIVERED'],
+  DELIVERED: [],
+  CANCELLED: [],
+}
 
 export default function AdminOrderDetailPage() {
   const params = useParams<{ id: string }>()
@@ -18,6 +28,43 @@ export default function AdminOrderDetailPage() {
 
   const [order, setOrder] = useState<Order | null>(null)
   const [loading, setLoading] = useState(true)
+  const [updatingPackageId, setUpdatingPackageId] = useState<string | null>(
+    null,
+  )
+
+  const updatePackageStatus = async (
+    sellerOrderId: string,
+    nextStatus: string,
+  ) => {
+    if (
+      nextStatus === 'CANCELLED' &&
+      !window.confirm('Cancel this seller package?')
+    ) {
+      return
+    }
+
+    setUpdatingPackageId(sellerOrderId)
+
+    try {
+      await api.patch(
+        `/api/v1/order/admin/seller-orders/${sellerOrderId}/status`,
+        { status: nextStatus },
+      )
+      const freshOrder = await api.get<Order>(
+        `/api/v1/order/admin/${orderId}`,
+      )
+      setOrder(freshOrder)
+      toast.success(`Package marked ${formatStatus(nextStatus).toLowerCase()}`)
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError
+          ? error.message
+          : 'Could not update the delivery status.',
+      )
+    } finally {
+      setUpdatingPackageId(null)
+    }
+  }
 
   useEffect(() => {
     if (!orderId) return
@@ -143,7 +190,11 @@ export default function AdminOrderDetailPage() {
       </div>
 
       <div className="mt-6 space-y-4">
-        {order.sellerOrders.map((sellerOrder) => (
+        {order.sellerOrders.map((sellerOrder) => {
+          const nextStatuses = adminTransitions[sellerOrder.status] ?? []
+          const updating = updatingPackageId === sellerOrder.id
+
+          return (
           <Card key={sellerOrder.id} className="p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -195,8 +246,52 @@ export default function AdminOrderDetailPage() {
                 </dd>
               </div>
             </dl>
+
+            <div className="mt-4 flex flex-wrap items-center gap-2 border-t pt-4 text-xs">
+              <span className="text-muted-foreground">Payment:</span>
+              <StatusBadge status={sellerOrder.paymentStatus ?? 'PENDING'} />
+              <span className="ml-2 text-muted-foreground">Payout:</span>
+              <StatusBadge status={sellerOrder.settlementStatus ?? 'PENDING'} />
+              {sellerOrder.payout ? (
+                <span className="text-muted-foreground">
+                  · {formatPrice(sellerOrder.payout.amount)} paid{' '}
+                  {new Date(sellerOrder.payout.paidAt).toLocaleDateString()}
+                  {sellerOrder.payout.reference
+                    ? ` · Ref ${sellerOrder.payout.reference}`
+                    : ''}
+                </span>
+              ) : null}
+            </div>
+
+            {nextStatuses.length > 0 ? (
+              <div className="mt-4 flex flex-wrap gap-2 border-t pt-4">
+                {nextStatuses.map((status) => (
+                  <Button
+                    key={status}
+                    size="sm"
+                    variant={status === 'CANCELLED' ? 'outline' : 'default'}
+                    disabled={updating}
+                    onClick={() =>
+                      void updatePackageStatus(sellerOrder.id, status)
+                    }
+                  >
+                    {updating
+                      ? 'Updating…'
+                      : status === 'CANCELLED'
+                        ? 'Cancel package'
+                        : `Mark ${formatStatus(status).toLowerCase()}`}
+                  </Button>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-4 border-t pt-4 text-xs text-muted-foreground">
+                This package is {formatStatus(sellerOrder.status).toLowerCase()}{' '}
+                and cannot be updated further.
+              </p>
+            )}
           </Card>
-        ))}
+          )
+        })}
       </div>
 
       <Card className="mt-4 p-5">
