@@ -20,8 +20,6 @@ const statusOptions = [
   { value: 'PACKING', label: 'Packing' },
   { value: 'OUT_FOR_DELIVERY', label: 'Out for delivery' },
   { value: 'DELIVERED', label: 'Delivered' },
-  { value: 'PARTIALLY_DELIVERED', label: 'Partially delivered' },
-  { value: 'PARTIALLY_CANCELLED', label: 'Partially cancelled' },
   { value: 'CANCELLED', label: 'Cancelled' },
 ]
 

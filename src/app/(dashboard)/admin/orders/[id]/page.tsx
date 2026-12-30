@@ -31,6 +31,35 @@ export default function AdminOrderDetailPage() {
   const [updatingPackageId, setUpdatingPackageId] = useState<string | null>(
     null,
   )
+  const [bulkUpdating, setBulkUpdating] = useState(false)
+
+  const bulkUpdateStatus = async (
+    action: 'CONFIRM' | 'OUT_FOR_DELIVERY' | 'DELIVERED',
+  ) => {
+    setBulkUpdating(true)
+
+    try {
+      await api.patch(`/api/v1/order/admin/${orderId}/bulk-status`, { action })
+      const freshOrder = await api.get<Order>(
+        `/api/v1/order/admin/${orderId}`,
+      )
+      setOrder(freshOrder)
+      const labels = {
+        CONFIRM: 'confirmed',
+        OUT_FOR_DELIVERY: 'out for delivery',
+        DELIVERED: 'delivered',
+      }
+      toast.success(`Order marked ${labels[action]}`)
+    } catch (error) {
+      toast.error(
+        error instanceof ApiError
+          ? error.message
+          : 'Could not update the order status.',
+      )
+    } finally {
+      setBulkUpdating(false)
+    }
+  }
 
   const updatePackageStatus = async (
     sellerOrderId: string,
@@ -188,6 +217,62 @@ export default function AdminOrderDetailPage() {
           <p className="text-muted-foreground">{order.paymentStatus}</p>
         </Card>
       </div>
+
+      {order.status !== 'CANCELLED' ? (
+        <Card className="mt-6 p-5">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h2 className="font-semibold">Delivery actions</h2>
+              <p className="mt-1 max-w-xl text-xs leading-relaxed text-muted-foreground">
+                Update all store packages in this order together. Sellers do
+                not need to mark each package ready — admin can confirm,
+                dispatch and deliver the whole order from here. Per-store
+                buttons below remain for exceptions.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                disabled={
+                  bulkUpdating ||
+                  !order.sellerOrders.some((item) => item.status === 'PLACED')
+                }
+                onClick={() => void bulkUpdateStatus('CONFIRM')}
+              >
+                {bulkUpdating ? 'Updating…' : 'Confirm order'}
+              </Button>
+              <Button
+                variant="outline"
+                disabled={
+                  bulkUpdating ||
+                  !order.sellerOrders.some((item) =>
+                    ['PLACED', 'CONFIRMED', 'PACKING', 'READY'].includes(
+                      item.status,
+                    ),
+                  )
+                }
+                onClick={() => void bulkUpdateStatus('OUT_FOR_DELIVERY')}
+              >
+                Mark out for delivery
+              </Button>
+              <Button
+                disabled={
+                  bulkUpdating ||
+                  !order.sellerOrders.some(
+                    (item) =>
+                      item.status !== 'DELIVERED' &&
+                      item.status !== 'CANCELLED',
+                  )
+                }
+                onClick={() => void bulkUpdateStatus('DELIVERED')}
+              >
+                Mark delivered
+              </Button>
+            </div>
+          </div>
+        </Card>
+      ) : null}
 
       <div className="mt-6 space-y-4">
         {order.sellerOrders.map((sellerOrder) => {

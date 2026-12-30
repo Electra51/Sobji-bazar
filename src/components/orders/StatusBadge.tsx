@@ -9,8 +9,6 @@ const statusStyles: Record<string, string> = {
   OUT_FOR_DELIVERY: 'bg-violet-100 text-violet-800',
   DELIVERED: 'bg-primary/10 text-primary',
   COMPLETED: 'bg-primary/10 text-primary',
-  PARTIALLY_DELIVERED: 'bg-lime-100 text-lime-800',
-  PARTIALLY_CANCELLED: 'bg-orange-100 text-orange-800',
   CANCELLED: 'bg-destructive/10 text-destructive',
   REJECTED: 'bg-destructive/10 text-destructive',
   ACTIVE: 'bg-primary/10 text-primary',

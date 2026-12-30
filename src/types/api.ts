@@ -582,8 +582,6 @@ export type OrderStatus =
   | 'OUT_FOR_DELIVERY'
   | 'DELIVERED'
   | 'COMPLETED'
-  | 'PARTIALLY_DELIVERED'
-  | 'PARTIALLY_CANCELLED'
   | 'CANCELLED'
 
 export type SellerOrderStatus =
