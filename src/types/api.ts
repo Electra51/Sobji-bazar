@@ -152,6 +152,7 @@ export interface Product {
   averageRating?: number | null
   reviewCount?: number
   soldCount?: number
+  interestCount?: number
   trendScore?: number
   createdAt: string
 }

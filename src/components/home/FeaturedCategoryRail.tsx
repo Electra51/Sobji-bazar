@@ -27,8 +27,9 @@ const formatDiscount = (amount: number) =>
 
 function getBadge(
   product: Product,
-  discountPercent: number,
-): { label: string; className: string } {
+  isTopSeller: boolean,
+  isMostPicked: boolean,
+): { label: string; className: string } | null {
   const name = product.name.toLowerCase();
 
   if (/buy\s*1\s*get\s*1/.test(name)) {
@@ -39,14 +40,26 @@ function getBadge(
     return { label: "B2G1", className: "bg-purple-600" };
   }
 
-  if (discountPercent >= 15 || (product.reviewCount ?? 0) > 0) {
+  if (isTopSeller) {
     return { label: "Top Seller", className: "bg-teal-600" };
   }
 
-  return { label: "Most Picked", className: "bg-orange-500" };
+  if (isMostPicked) {
+    return { label: "Most Picked", className: "bg-orange-500" };
+  }
+
+  return null;
 }
 
-function ProductCard({ product }: { product: Product }) {
+function ProductCard({
+  product,
+  isTopSeller,
+  isMostPicked,
+}: {
+  product: Product;
+  isTopSeller: boolean;
+  isMostPicked: boolean;
+}) {
   const { addItem } = useCart();
 
   const variants = product.variants.filter((variant) => variant.isActive);
@@ -84,11 +97,7 @@ function ProductCard({ product }: { product: Product }) {
   const hasDiscount = mrp != null && price != null && mrp > price;
   const discountAmount =
     hasDiscount && mrp != null && price != null ? mrp - price : null;
-  const discountPercent =
-    hasDiscount && mrp != null && price != null && mrp > 0
-      ? ((mrp - price) / mrp) * 100
-      : 0;
-  const badge = getBadge(product, discountPercent);
+  const badge = getBadge(product, isTopSeller, isMostPicked);
   const unitLabel =
     selectedVariant?.label ??
     (selectedVariant?.unit ? unitLabels[selectedVariant.unit] : "") ??
@@ -116,14 +125,16 @@ function ProductCard({ product }: { product: Product }) {
 
   return (
     <article className="relative flex w-50 shrink-0 snap-start flex-col items-center rounded-lg border bg-white p-4 pt-6 text-center shadow-sm transition-shadow hover:shadow-md sm:w-55">
-      <span
-        className={cn(
-          "absolute top-2 right-2 z-10 rounded-sm px-2 py-0.5 text-[11px] font-semibold text-white shadow-sm",
-          badge.className,
-        )}
-      >
-        {badge.label}
-      </span>
+      {badge ? (
+        <span
+          className={cn(
+            "absolute top-2 right-2 z-10 rounded-sm px-2 py-0.5 text-[11px] font-semibold text-white shadow-sm",
+            badge.className,
+          )}
+        >
+          {badge.label}
+        </span>
+      ) : null}
 
       {discountAmount != null ? (
         <span
@@ -252,6 +263,39 @@ export default function FeaturedCategoryRail({
     });
   };
 
+  // Real sales from the last 30 days (top 2 by sold quantity).
+  const topSellerIds = new Set(
+    [...products]
+      .filter((product) => (product.soldCount ?? 0) > 0)
+      .sort(
+        (first, second) =>
+          (second.soldCount ?? 0) - (first.soldCount ?? 0) ||
+          (second.averageRating ?? 0) - (first.averageRating ?? 0),
+      )
+      .slice(0, 2)
+      .map((product) => product.id),
+  );
+
+  // Real interest from the last 7 days (views, wishlist adds, cart adds).
+  const remaining = products.filter(
+    (product) => !topSellerIds.has(product.id),
+  );
+  const hasInterestData = remaining.some(
+    (product) => (product.interestCount ?? 0) > 0,
+  );
+  const pickedIds = new Set(
+    hasInterestData
+      ? [...remaining]
+          .filter((product) => (product.interestCount ?? 0) > 0)
+          .sort(
+            (first, second) =>
+              (second.interestCount ?? 0) - (first.interestCount ?? 0),
+          )
+          .slice(0, 2)
+          .map((product) => product.id)
+      : remaining.map((product) => product.id),
+  );
+
   return (
     <div className="relative mt-6">
       <div
@@ -262,7 +306,12 @@ export default function FeaturedCategoryRail({
         aria-label={label}
       >
         {products.map((product) => (
-          <ProductCard key={product.id} product={product} />
+          <ProductCard
+            key={product.id}
+            product={product}
+            isTopSeller={topSellerIds.has(product.id)}
+            isMostPicked={pickedIds.has(product.id)}
+          />
         ))}
       </div>
 
