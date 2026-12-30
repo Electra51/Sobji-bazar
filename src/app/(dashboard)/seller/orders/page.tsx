@@ -13,19 +13,7 @@ import { Card } from '@/components/ui/card'
 import { ApiError, api, formatPrice } from '@/lib/api'
 import type { Paginated, SellerOrderView } from '@/types/api'
 
-const statusOptions = [
-  { value: '', label: 'All' },
-  { value: 'PLACED', label: 'Placed' },
-  { value: 'CONFIRMED', label: 'Confirmed' },
-  { value: 'PACKING', label: 'Packing' },
-  { value: 'READY', label: 'Ready' },
-  { value: 'OUT_FOR_DELIVERY', label: 'Out for delivery' },
-  { value: 'DELIVERED', label: 'Delivered' },
-  { value: 'CANCELLED', label: 'Cancelled' },
-]
-
 export default function SellerOrdersPage() {
-  const [status, setStatus] = useState('')
   const [page, setPage] = useState(1)
   const [data, setData] = useState<Paginated<SellerOrderView> | null>(null)
   const [loading, setLoading] = useState(true)
@@ -38,8 +26,6 @@ export default function SellerOrdersPage() {
       page: String(page),
       limit: '10',
     })
-
-    if (status) query.set('status', status)
 
     api
       .get<Paginated<SellerOrderView>>(
@@ -64,38 +50,21 @@ export default function SellerOrdersPage() {
     return () => {
       active = false
     }
-  }, [page, status])
+  }, [page])
 
   return (
     <div>
       <PageHeader
         title="Orders"
-        description="Accept orders, update their status and track fulfilment."
+        description="Products customers bought from your store, their live delivery status and amount. Delivery is managed by the admin team."
       />
-
-      <div className="mb-4 flex flex-wrap gap-2">
-        {statusOptions.map((option) => (
-          <Button
-            key={option.value}
-            type="button"
-            size="sm"
-            variant={status === option.value ? 'default' : 'outline'}
-            onClick={() => {
-              setStatus(option.value)
-              setPage(1)
-            }}
-          >
-            {option.label}
-          </Button>
-        ))}
-      </div>
 
       {loading ? (
         <div className="h-72 animate-pulse rounded-xl bg-muted" />
       ) : !data?.items.length ? (
         <EmptyState
           title="No orders found"
-          description="New customer orders will appear here."
+          description="New customer orders from your store will appear here."
         />
       ) : (
         <>
@@ -107,10 +76,10 @@ export default function SellerOrdersPage() {
                     <th className="px-4 py-3 font-medium">Order</th>
                     <th className="px-4 py-3 font-medium">Customer</th>
                     <th className="px-4 py-3 font-medium">Products</th>
-                    <th className="px-4 py-3 font-medium">Subtotal</th>
-                    <th className="px-4 py-3 font-medium">Status</th>
+                    <th className="px-4 py-3 font-medium">Amount</th>
+                    <th className="px-4 py-3 font-medium">Delivery status</th>
                     <th className="px-4 py-3 text-right font-medium">
-                      Actions
+                      Details
                     </th>
                   </tr>
                 </thead>
@@ -122,10 +91,7 @@ export default function SellerOrdersPage() {
                     )
 
                     return (
-                      <tr
-                        key={order.id}
-                        className="border-b last:border-0"
-                      >
+                      <tr key={order.id} className="border-b last:border-0">
                         <td className="px-4 py-3">
                           <p className="font-medium">
                             {order.order.orderNumber}
@@ -184,7 +150,13 @@ export default function SellerOrdersPage() {
                           </div>
                         </td>
                         <td className="px-4 py-3">
-                          {formatPrice(order.subtotal)}
+                          <p className="font-semibold">
+                            {formatPrice(order.subtotal)}
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-muted-foreground">
+                            Your earning:{' '}
+                            {formatPrice(order.sellerEarning ?? 0)}
+                          </p>
                         </td>
                         <td className="px-4 py-3">
                           <StatusBadge status={order.status} />

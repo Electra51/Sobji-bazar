@@ -124,8 +124,8 @@ export default function SellerPayoutsPage() {
 
       <div className="mt-4 rounded-xl border bg-muted/30 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
         Commission shudhu <strong>delivered</strong> orders er upor kete neya
-        hoy. Delivered package admin payout korle amount ta Paid out e chole
-        jay. Ekhon{' '}
+        hoy. Payout weekly process kora hoy — admin payout complete korle amount
+        ta Paid out e chole jay. Ekhon{' '}
         <span className="font-semibold text-foreground">
           {summary.pendingPackages}
         </span>{' '}

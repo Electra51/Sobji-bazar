@@ -133,7 +133,7 @@ export default function AdminPayoutsPage() {
     <div>
       <PageHeader
         title="Seller payouts"
-        description="Settle delivered order earnings to sellers after platform commission."
+        description="Settle delivered order earnings to sellers after platform commission. Payouts are processed on a weekly cycle."
         actions={
           <Button variant="outline" onClick={() => void loadOverview()}>
             Refresh

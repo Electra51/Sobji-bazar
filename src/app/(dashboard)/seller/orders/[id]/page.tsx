@@ -7,23 +7,11 @@ import { Package } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 import PageHeader from '@/components/dashboard/PageHeader'
-import StatusBadge, { formatStatus } from '@/components/orders/StatusBadge'
+import StatusBadge from '@/components/orders/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ApiError, api, formatPrice } from '@/lib/api'
 import type { SellerOrderView } from '@/types/api'
-
-// Sellers prepare the parcel up to READY. The admin delivery team handles
-// OUT_FOR_DELIVERY and DELIVERED from then on.
-const transitions: Record<string, string[]> = {
-  PLACED: ['CONFIRMED', 'CANCELLED'],
-  CONFIRMED: ['PACKING', 'CANCELLED'],
-  PACKING: ['READY', 'CANCELLED'],
-  READY: [],
-  OUT_FOR_DELIVERY: [],
-  DELIVERED: [],
-  CANCELLED: [],
-}
 
 export default function SellerOrderDetailPage() {
   const params = useParams<{ id: string }>()
@@ -31,7 +19,6 @@ export default function SellerOrderDetailPage() {
 
   const [order, setOrder] = useState<SellerOrderView | null>(null)
   const [loading, setLoading] = useState(true)
-  const [pendingStatus, setPendingStatus] = useState<string | null>(null)
 
   useEffect(() => {
     if (!sellerOrderId) return
@@ -62,35 +49,6 @@ export default function SellerOrderDetailPage() {
     }
   }, [sellerOrderId])
 
-  const updateStatus = async (nextStatus: string) => {
-    if (!order) return
-    if (
-      nextStatus === 'CANCELLED' &&
-      !window.confirm('Cancel this seller order?')
-    ) {
-      return
-    }
-
-    setPendingStatus(nextStatus)
-
-    try {
-      const updated = await api.patch<SellerOrderView>(
-        `/api/v1/order/seller/${order.id}/status`,
-        { status: nextStatus },
-      )
-      setOrder(updated)
-      toast.success(`Order marked ${formatStatus(nextStatus).toLowerCase()}`)
-    } catch (error) {
-      toast.error(
-        error instanceof ApiError
-          ? error.message
-          : 'Could not update the order status.',
-      )
-    } finally {
-      setPendingStatus(null)
-    }
-  }
-
   if (loading) {
     return (
       <div className="space-y-4">
@@ -108,7 +66,6 @@ export default function SellerOrderDetailPage() {
     )
   }
 
-  const nextStatuses = transitions[order.status] ?? []
   const shippingAddress = [
     order.order.shippingAddressLine1,
     order.order.shippingAddressLine2,
@@ -206,37 +163,14 @@ export default function SellerOrderDetailPage() {
           </Card>
 
           <Card className="p-5">
-            <h2 className="font-semibold">Order status</h2>
-            {order.status === 'READY' ? (
-              <p className="mt-2 text-sm text-muted-foreground">
-                This parcel is ready for handover. The admin delivery team will
-                pick it up, mark it out for delivery and complete delivery.
-              </p>
-            ) : null}
-            {nextStatuses.length === 0 && order.status !== 'READY' ? (
-              <p className="mt-2 text-sm text-muted-foreground">
-                This order is {formatStatus(order.status).toLowerCase()} and
-                cannot be updated further.
-              </p>
-            ) : null}
-            {nextStatuses.length > 0 ? (
-              <div className="mt-3 flex flex-wrap gap-2">
-                {nextStatuses.map((status) => (
-                  <Button
-                    key={status}
-                    variant={status === 'CANCELLED' ? 'outline' : 'default'}
-                    disabled={pendingStatus !== null}
-                    onClick={() => void updateStatus(status)}
-                  >
-                    {pendingStatus === status
-                      ? 'Updating…'
-                      : status === 'CANCELLED'
-                        ? 'Cancel order'
-                        : `Mark ${formatStatus(status).toLowerCase()}`}
-                  </Button>
-                ))}
-              </div>
-            ) : null}
+            <h2 className="font-semibold">Delivery status</h2>
+            <div className="mt-2 flex items-center gap-2 text-sm">
+              <StatusBadge status={order.status} />
+            </div>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              Delivery steps are managed by the admin delivery team. You can
+              track the live package status, payment and payout status here.
+            </p>
           </Card>
         </div>
 
