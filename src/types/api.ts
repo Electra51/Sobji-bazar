@@ -192,6 +192,7 @@ export interface AuthUser {
   emailVerified: boolean
   image?: string | null
   role: UserRole
+  isSellerApplicant?: boolean
   status?: 'ACTIVE' | 'SUSPENDED'
   createdAt?: string
   customer?: AuthCustomer | null

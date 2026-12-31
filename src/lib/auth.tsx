@@ -21,6 +21,7 @@ interface AuthContextValue {
     name: string,
     email: string,
     password: string,
+    options?: { seller?: boolean },
   ) => Promise<AuthUser | null>
   logout: () => Promise<void>
   refresh: () => Promise<void>
@@ -69,11 +70,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const register = useCallback(
-    async (name: string, email: string, password: string) => {
+    async (
+      name: string,
+      email: string,
+      password: string,
+      options?: { seller?: boolean },
+    ) => {
       const result = await api.post<AuthResult>('/api/v1/auth/register', {
         name,
         email,
         password,
+        ...(options?.seller ? { isSellerApplicant: true } : {}),
       })
 
       // Registration never signs the user in; they must sign in after

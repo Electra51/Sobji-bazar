@@ -1,6 +1,5 @@
-'use client'
+"use client";
 
-import { type FormEvent, useEffect, useRef, useState } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -17,39 +16,44 @@ import {
   Upload,
   UserRound,
   X,
-} from 'lucide-react'
-import toast from 'react-hot-toast'
+} from "lucide-react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
+import toast from "react-hot-toast";
 
-import PasswordInput from '@/components/auth/PasswordInput'
-import BrandLogo from '@/components/brand/BrandLogo'
-import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { ApiError, api, uploadFile } from '@/lib/api'
-import { useAuth } from '@/lib/auth'
-import { cn } from '@/lib/utils'
-import type { AuthUser, SellerApplication } from '@/types/api'
+import PasswordInput from "@/components/auth/PasswordInput";
+import BrandLogo from "@/components/brand/BrandLogo";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { ApiError, api, uploadFile } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { cn } from "@/lib/utils";
+import type { AuthUser, SellerApplication } from "@/types/api";
 
 interface SellerOnboardingWizardProps {
-  user: AuthUser | null
-  previousApplication: SellerApplication | null
-  onSubmitted: (application: SellerApplication) => void
-  onCancel: () => void
+  user: AuthUser | null;
+  previousApplication: SellerApplication | null;
+  onSubmitted: (application: SellerApplication) => void;
+  onCancel: () => void;
 }
 
 const wizardSteps = [
-  { number: 1, title: 'Account', description: 'Basic account details' },
-  { number: 2, title: 'Verify email', description: 'Email OTP verification' },
-  { number: 3, title: 'Store info', description: 'Store name, description & logo' },
+  { number: 1, title: "Account", description: "Basic account details" },
+  { number: 2, title: "Verify email", description: "Email OTP verification" },
+  {
+    number: 3,
+    title: "Store info",
+    description: "Store name, description & logo",
+  },
   {
     number: 4,
-    title: 'Contact & business',
-    description: 'Phone, address, trade license & NID',
+    title: "Contact & business",
+    description: "Phone, address, trade license & NID",
   },
-  { number: 5, title: 'Review & submit', description: 'Confirm and apply' },
-]
+  { number: 5, title: "Review & submit", description: "Confirm and apply" },
+];
 
 export default function SellerOnboardingWizard({
   user,
@@ -57,265 +61,265 @@ export default function SellerOnboardingWizard({
   onSubmitted,
   onCancel,
 }: SellerOnboardingWizardProps) {
-  const { register, login } = useAuth()
+  const { register, login } = useAuth();
 
-  const [step, setStep] = useState(user ? 3 : 1)
-  const [error, setError] = useState<string | null>(null)
+  const [step, setStep] = useState(user ? 3 : 1);
+  const [error, setError] = useState<string | null>(null);
 
   // Step 1 — account information (guest only)
   const [fullName, setFullName] = useState(
-    previousApplication?.user?.name ?? '',
-  )
-  const [email, setEmail] = useState(previousApplication?.user?.email ?? '')
-  const [password, setPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
-  const [accountSubmitting, setAccountSubmitting] = useState(false)
+    previousApplication?.user?.name ?? "",
+  );
+  const [email, setEmail] = useState(previousApplication?.user?.email ?? "");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [accountSubmitting, setAccountSubmitting] = useState(false);
 
   // Step 2 — email OTP
-  const [otp, setOtp] = useState('')
-  const [verifying, setVerifying] = useState(false)
-  const [resending, setResending] = useState(false)
-  const [resendCooldown, setResendCooldown] = useState(0)
+  const [otp, setOtp] = useState("");
+  const [verifying, setVerifying] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
 
   // Step 3 — store information
   const [storeName, setStoreName] = useState(
-    previousApplication?.storeName ?? '',
-  )
+    previousApplication?.storeName ?? "",
+  );
   const [description, setDescription] = useState(
-    previousApplication?.description ?? '',
-  )
-  const [logo, setLogo] = useState(previousApplication?.logo ?? '')
-  const [uploadingLogo, setUploadingLogo] = useState(false)
-  const logoInputRef = useRef<HTMLInputElement>(null)
+    previousApplication?.description ?? "",
+  );
+  const [logo, setLogo] = useState(previousApplication?.logo ?? "");
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const logoInputRef = useRef<HTMLInputElement>(null);
 
   // Step 4 — contact & business details
   const [contactNumber, setContactNumber] = useState(
-    previousApplication?.contactNumber ?? '',
-  )
-  const [address, setAddress] = useState(previousApplication?.address ?? '')
+    previousApplication?.contactNumber ?? "",
+  );
+  const [address, setAddress] = useState(previousApplication?.address ?? "");
   const [registrationNumber, setRegistrationNumber] = useState(
-    previousApplication?.registrationNumber ?? '',
-  )
+    previousApplication?.registrationNumber ?? "",
+  );
   const [nidNumber, setNidNumber] = useState(
-    previousApplication?.nidNumber ?? '',
-  )
+    previousApplication?.nidNumber ?? "",
+  );
 
   // Step 5 — terms & submit
-  const [agreedToTerms, setAgreedToTerms] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (resendCooldown <= 0) return
+    if (resendCooldown <= 0) return;
 
     const timer = window.setInterval(() => {
-      setResendCooldown((value) => Math.max(0, value - 1))
-    }, 1000)
+      setResendCooldown((value) => Math.max(0, value - 1));
+    }, 1000);
 
-    return () => window.clearInterval(timer)
-  }, [resendCooldown])
+    return () => window.clearInterval(timer);
+  }, [resendCooldown]);
 
   const goToStep = (nextStep: number) => {
-    setError(null)
-    setStep(nextStep)
-  }
+    setError(null);
+    setStep(nextStep);
+  };
 
   const submitAccount = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    setError(null)
+    event.preventDefault();
+    setError(null);
 
-    const trimmedName = fullName.trim()
-    const trimmedEmail = email.trim()
+    const trimmedName = fullName.trim();
+    const trimmedEmail = email.trim();
 
     if (trimmedName.length < 2) {
-      setError('Please enter your full name.')
-      return
+      setError("Please enter your full name.");
+      return;
     }
 
     if (!/^\S+@\S+\.\S+$/.test(trimmedEmail)) {
-      setError('Please enter a valid email address.')
-      return
+      setError("Please enter a valid email address.");
+      return;
     }
 
     if (password.length < 8) {
-      setError('Password must be at least 8 characters long.')
-      return
+      setError("Password must be at least 8 characters long.");
+      return;
     }
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match.')
-      return
+      setError("Passwords do not match.");
+      return;
     }
 
-    setAccountSubmitting(true)
+    setAccountSubmitting(true);
 
     try {
-      await register(trimmedName, trimmedEmail, password)
-      setOtp('')
-      setResendCooldown(30)
-      toast.success('Account created. Check your email for the OTP.')
-      goToStep(2)
+      await register(trimmedName, trimmedEmail, password, { seller: true });
+      setOtp("");
+      setResendCooldown(30);
+      toast.success("Account created. Check your email for the OTP.");
+      goToStep(2);
     } catch (registerError) {
       setError(
         registerError instanceof ApiError
           ? registerError.message
-          : 'Could not create your account. Please try again.',
-      )
+          : "Could not create your account. Please try again.",
+      );
     } finally {
-      setAccountSubmitting(false)
+      setAccountSubmitting(false);
     }
-  }
+  };
 
   const verifyOtp = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    setError(null)
+    event.preventDefault();
+    setError(null);
 
     if (otp.length !== 6) {
-      setError('Please enter the 6-digit OTP.')
-      return
+      setError("Please enter the 6-digit OTP.");
+      return;
     }
 
-    setVerifying(true)
+    setVerifying(true);
 
     try {
-      await api.post('/api/v1/auth/verify-email', {
+      await api.post("/api/v1/auth/verify-email", {
         email: email.trim(),
         otp,
-      })
+      });
     } catch (verifyError) {
       setError(
         verifyError instanceof ApiError
           ? verifyError.message
-          : 'Could not verify the OTP. Please try again.',
-      )
-      setVerifying(false)
-      return
+          : "Could not verify the OTP. Please try again.",
+      );
+      setVerifying(false);
+      return;
     }
 
     try {
-      await login(email.trim(), password)
-      toast.success('Email verified successfully.')
-      goToStep(3)
+      await login(email.trim(), password);
+      toast.success("Email verified successfully.");
+      goToStep(3);
     } catch {
       setError(
-        'Your email is verified, but automatic sign-in failed. Please sign in and continue from Become a Seller.',
-      )
+        "Your email is verified, but automatic sign-in failed. Please sign in and continue from Become a Seller.",
+      );
     } finally {
-      setVerifying(false)
+      setVerifying(false);
     }
-  }
+  };
 
   const resendOtp = async () => {
-    if (resendCooldown > 0 || resending) return
+    if (resendCooldown > 0 || resending) return;
 
-    setError(null)
-    setResending(true)
+    setError(null);
+    setResending(true);
 
     try {
-      await api.post('/api/v1/auth/resend-otp', { email: email.trim() })
-      setResendCooldown(30)
-      toast.success('A new OTP has been sent to your email.')
+      await api.post("/api/v1/auth/resend-otp", { email: email.trim() });
+      setResendCooldown(30);
+      toast.success("A new OTP has been sent to your email.");
     } catch (resendError) {
       setError(
         resendError instanceof ApiError
           ? resendError.message
-          : 'Could not resend the OTP. Please try again.',
-      )
+          : "Could not resend the OTP. Please try again.",
+      );
     } finally {
-      setResending(false)
+      setResending(false);
     }
-  }
+  };
 
   const handleLogoUpload = async (
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
-    const file = event.target.files?.[0]
-    event.target.value = ''
+    const file = event.target.files?.[0];
+    event.target.value = "";
 
-    if (!file) return
+    if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      setError('Please choose an image file for your store logo.')
-      return
+    if (!file.type.startsWith("image/")) {
+      setError("Please choose an image file for your store logo.");
+      return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      setError('Store logo must be 5MB or smaller.')
-      return
+      setError("Store logo must be 5MB or smaller.");
+      return;
     }
 
-    setError(null)
-    setUploadingLogo(true)
+    setError(null);
+    setUploadingLogo(true);
 
     try {
       const uploaded = await uploadFile<{ url: string; publicId: string }>(
-        '/api/v1/seller/application/upload-logo',
+        "/api/v1/seller/application/upload-logo",
         file,
-      )
-      setLogo(uploaded.url)
-      toast.success('Logo uploaded')
+      );
+      setLogo(uploaded.url);
+      toast.success("Logo uploaded");
     } catch (uploadError) {
       setError(
         uploadError instanceof ApiError
           ? uploadError.message
-          : 'Could not upload the logo. Please try again.',
-      )
+          : "Could not upload the logo. Please try again.",
+      );
     } finally {
-      setUploadingLogo(false)
+      setUploadingLogo(false);
     }
-  }
+  };
 
   const submitStoreInfo = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    setError(null)
+    event.preventDefault();
+    setError(null);
 
     if (storeName.trim().length < 2) {
-      setError('Store name must be at least 2 characters.')
-      return
+      setError("Store name must be at least 2 characters.");
+      return;
     }
 
-    goToStep(4)
-  }
+    goToStep(4);
+  };
 
   const submitBusinessDetails = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    setError(null)
+    event.preventDefault();
+    setError(null);
 
     if (!/^[0-9+\-\s]{6,20}$/.test(contactNumber.trim())) {
-      setError('Please enter a valid phone number.')
-      return
+      setError("Please enter a valid phone number.");
+      return;
     }
 
     if (address.trim().length < 5) {
-      setError('Please enter your full store address.')
-      return
+      setError("Please enter your full store address.");
+      return;
     }
 
     if (registrationNumber.trim().length < 3) {
-      setError('Please enter your trade license number.')
-      return
+      setError("Please enter your trade license number.");
+      return;
     }
 
     if (nidNumber.trim().length < 6) {
-      setError('Please enter a valid NID number.')
-      return
+      setError("Please enter a valid NID number.");
+      return;
     }
 
-    goToStep(5)
-  }
+    goToStep(5);
+  };
 
   const submitApplication = async () => {
-    setError(null)
+    setError(null);
 
     if (!agreedToTerms) {
-      setError('Please accept the terms and seller guidelines to continue.')
-      return
+      setError("Please accept the terms and seller guidelines to continue.");
+      return;
     }
 
-    setSubmitting(true)
+    setSubmitting(true);
 
     try {
       const application = await api.post<SellerApplication>(
-        '/api/v1/seller/apply',
+        "/api/v1/seller/apply",
         {
           storeName: storeName.trim(),
           description: description.trim() || undefined,
@@ -325,21 +329,21 @@ export default function SellerOnboardingWizard({
           registrationNumber: registrationNumber.trim(),
           nidNumber: nidNumber.trim(),
         },
-      )
-      onSubmitted(application)
+      );
+      onSubmitted(application);
     } catch (submitError) {
       setError(
         submitError instanceof ApiError
           ? submitError.message
-          : 'Could not submit your application. Please try again.',
-      )
+          : "Could not submit your application. Please try again.",
+      );
     } finally {
-      setSubmitting(false)
+      setSubmitting(false);
     }
-  }
+  };
 
-  const displayName = user?.name ?? fullName.trim()
-  const displayEmail = user?.email ?? email.trim()
+  const displayName = user?.name ?? fullName.trim();
+  const displayEmail = user?.email ?? email.trim();
 
   const renderError = () =>
     error ? (
@@ -349,7 +353,7 @@ export default function SellerOnboardingWizard({
       >
         {error}
       </p>
-    ) : null
+    ) : null;
 
   return (
     <section className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
@@ -368,10 +372,10 @@ export default function SellerOnboardingWizard({
         </span>
       </div>
 
-      <ol className="mt-6 flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <ol className="mt-6 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none [&::-webkit-scrollbar]:hidden">
         {wizardSteps.map((item, index) => {
-          const completed = item.number < step
-          const active = item.number === step
+          const completed = item.number < step;
+          const active = item.number === step;
 
           return (
             <li
@@ -380,28 +384,28 @@ export default function SellerOnboardingWizard({
             >
               <div
                 className={cn(
-                  'flex min-w-0 items-center gap-2 rounded-lg px-2 py-1.5',
-                  active && 'bg-primary/10',
+                  "flex min-w-0 items-center gap-2 rounded-lg px-2 py-1.5",
+                  active && "bg-primary/10",
                 )}
               >
                 <span
                   className={cn(
-                    'flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold',
+                    "flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold",
                     completed
-                      ? 'bg-primary text-primary-foreground'
+                      ? "bg-primary text-primary-foreground"
                       : active
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-muted text-muted-foreground',
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted text-muted-foreground",
                   )}
                 >
                   {completed ? <Check className="size-4" /> : item.number}
                 </span>
                 <span
                   className={cn(
-                    'hidden truncate text-xs font-medium sm:block',
+                    "hidden truncate text-xs font-medium sm:block",
                     active || completed
-                      ? 'text-foreground'
-                      : 'text-muted-foreground',
+                      ? "text-foreground"
+                      : "text-muted-foreground",
                   )}
                 >
                   {item.title}
@@ -410,13 +414,13 @@ export default function SellerOnboardingWizard({
               {index < wizardSteps.length - 1 ? (
                 <span
                   className={cn(
-                    'h-px min-w-3 flex-1',
-                    completed ? 'bg-primary' : 'bg-border',
+                    "h-px min-w-3 flex-1",
+                    completed ? "bg-primary" : "bg-border",
                   )}
                 />
               ) : null}
             </li>
-          )
+          );
         })}
       </ol>
 
@@ -492,7 +496,7 @@ export default function SellerOnboardingWizard({
 
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-xs text-muted-foreground">
-                Already have an account?{' '}
+                Already have an account?{" "}
                 <a
                   href="/login?redirect=/become-seller"
                   className="font-medium text-primary hover:underline"
@@ -501,7 +505,7 @@ export default function SellerOnboardingWizard({
                 </a>
               </p>
               <Button type="submit" disabled={accountSubmitting}>
-                {accountSubmitting ? 'Creating account…' : 'Continue'}
+                {accountSubmitting ? "Creating account…" : "Continue"}
                 <ArrowRight className="size-4" />
               </Button>
             </div>
@@ -516,12 +520,12 @@ export default function SellerOnboardingWizard({
                 <h2 className="text-lg font-semibold">Verify your email</h2>
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
-                We sent a 6-digit OTP to{' '}
+                We sent a 6-digit OTP to{" "}
                 <span className="font-medium text-foreground">
                   {email.trim()}
                 </span>
-                . Enter it below to verify your email address. The code is
-                valid for 2 minutes.
+                . Enter it below to verify your email address. The code is valid
+                for 2 minutes.
               </p>
             </div>
 
@@ -536,7 +540,7 @@ export default function SellerOnboardingWizard({
                 maxLength={6}
                 value={otp}
                 onChange={(event) =>
-                  setOtp(event.target.value.replace(/\D/g, '').slice(0, 6))
+                  setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))
                 }
                 placeholder="123456"
                 className="max-w-xs tracking-[0.5em]"
@@ -553,13 +557,13 @@ export default function SellerOnboardingWizard({
                 className="text-sm font-medium text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {resending
-                  ? 'Sending…'
+                  ? "Sending…"
                   : resendCooldown > 0
                     ? `Resend OTP in ${resendCooldown}s`
-                    : 'Resend OTP'}
+                    : "Resend OTP"}
               </button>
               <Button type="submit" disabled={verifying}>
-                {verifying ? 'Verifying…' : 'Verify email & continue'}
+                {verifying ? "Verifying…" : "Verify email & continue"}
                 <ArrowRight className="size-4" />
               </Button>
             </div>
@@ -592,7 +596,8 @@ export default function SellerOnboardingWizard({
 
             <div className="space-y-2">
               <Label htmlFor="store-description">
-                Description <span className="text-muted-foreground">(optional)</span>
+                Description{" "}
+                <span className="text-muted-foreground">(optional)</span>
               </Label>
               <Textarea
                 id="store-description"
@@ -606,7 +611,7 @@ export default function SellerOnboardingWizard({
             <div>
               <div className="space-y-2">
                 <Label>
-                  Store logo{' '}
+                  Store logo{" "}
                   <span className="text-muted-foreground">(optional)</span>
                 </Label>
                 <input
@@ -643,10 +648,10 @@ export default function SellerOnboardingWizard({
                         <Upload className="size-4" />
                       )}
                       {uploadingLogo
-                        ? 'Uploading…'
+                        ? "Uploading…"
                         : logo
-                          ? 'Change logo'
-                          : 'Upload logo'}
+                          ? "Change logo"
+                          : "Upload logo"}
                     </Button>
                     {logo ? (
                       <Button
@@ -654,7 +659,7 @@ export default function SellerOnboardingWizard({
                         size="sm"
                         variant="ghost"
                         disabled={uploadingLogo}
-                        onClick={() => setLogo('')}
+                        onClick={() => setLogo("")}
                       >
                         <X className="size-4" />
                         Remove
@@ -699,8 +704,8 @@ export default function SellerOnboardingWizard({
                 </h2>
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
-                These details are used for verification and to contact you
-                about your store.
+                These details are used for verification and to contact you about
+                your store.
               </p>
             </div>
 
@@ -798,8 +803,8 @@ export default function SellerOnboardingWizard({
                 <h2 className="text-lg font-semibold">Review &amp; submit</h2>
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
-                Please review your information before submitting it to our
-                admin team for verification.
+                Please review your information before submitting it to our admin
+                team for verification.
               </p>
             </div>
 
@@ -838,16 +843,16 @@ export default function SellerOnboardingWizard({
                 </div>
                 <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
                   <div>
-                    <dt className="text-xs text-muted-foreground">Store name</dt>
+                    <dt className="text-xs text-muted-foreground">
+                      Store name
+                    </dt>
                     <dd className="font-medium">{storeName.trim()}</dd>
                   </div>
                   <div className="sm:col-span-2">
                     <dt className="text-xs text-muted-foreground">
                       Description
                     </dt>
-                    <dd className="font-medium">
-                      {description.trim() || '—'}
-                    </dd>
+                    <dd className="font-medium">{description.trim() || "—"}</dd>
                   </div>
                   {logo ? (
                     <div>
@@ -888,9 +893,7 @@ export default function SellerOnboardingWizard({
                     <dt className="text-xs text-muted-foreground">
                       Trade license
                     </dt>
-                    <dd className="font-medium">
-                      {registrationNumber.trim()}
-                    </dd>
+                    <dd className="font-medium">{registrationNumber.trim()}</dd>
                   </div>
                   <div className="sm:col-span-2">
                     <dt className="text-xs text-muted-foreground">Address</dt>
@@ -913,10 +916,10 @@ export default function SellerOnboardingWizard({
               />
               <span className="text-muted-foreground">
                 I confirm that the information provided is accurate and I agree
-                to the Pachmisheli{' '}
+                to the Pachmisheli{" "}
                 <span className="font-medium text-foreground">
                   terms &amp; conditions
-                </span>{' '}
+                </span>{" "}
                 and seller guidelines.
               </span>
             </label>
@@ -955,7 +958,7 @@ export default function SellerOnboardingWizard({
         ) : null}
       </Card>
     </section>
-  )
+  );
 }
 
 function LinkBack({ onCancel }: { onCancel?: () => void }) {
@@ -973,5 +976,5 @@ function LinkBack({ onCancel }: { onCancel?: () => void }) {
         </button>
       ) : null}
     </div>
-  )
+  );
 }

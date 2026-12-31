@@ -213,16 +213,6 @@ export default function DashboardShell({
       </nav>
 
       <div className="space-y-1 border-t p-3">
-        {isCustomerArea ? (
-          <Link
-            href="/become-seller"
-            onClick={onNavigate}
-            className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          >
-            <Store className="size-4" />
-            Become a seller
-          </Link>
-        ) : null}
         <Link
           href="/"
           onClick={onNavigate}

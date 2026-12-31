@@ -20,6 +20,7 @@ import ProductReviews from '@/components/reviews/ProductReviews'
 import RatingStars from '@/components/home/RatingStars'
 import { cn } from '@/lib/utils'
 import { ApiError, formatPrice } from '@/lib/api'
+import { useAuth } from '@/lib/auth'
 import { useCart } from '@/lib/cart'
 import type { Product, ProductReviewsResult } from '@/types/api'
 
@@ -89,7 +90,12 @@ export default function FoodDetails({
   product: Product
   initialReviews?: ProductReviewsResult | null
 }) {
+  const { user } = useAuth()
   const { addItem, adding } = useCart()
+  const isOwnProduct = Boolean(
+    user?.seller?.id && user.seller.id === product.seller.id,
+  )
+  const cannotBuyByRole = Boolean(user && user.role !== 'CUSTOMER')
 
   const defaultVariant =
     product.variants.find((variant) => variant.isDefault) ?? product.variants[0]
@@ -121,7 +127,11 @@ export default function FoodDetails({
     product.weeklyDiscount != null
       ? originalPrice
       : (mrp ?? originalPrice)
-  const canAddToCart = Boolean(selectedVariant) && maxStock > 0
+  const canAddToCart =
+    Boolean(selectedVariant) &&
+    maxStock > 0 &&
+    !isOwnProduct &&
+    !cannotBuyByRole
 
   const addToCart = async () => {
     if (!selectedVariant || !canAddToCart) return
@@ -493,19 +503,23 @@ export default function FoodDetails({
     <div className="space-y-10">
       <div className="flex flex-col gap-10 md:flex-row md:items-start">
         <div className="flex-1 space-y-4">
-          {selectedImage ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={selectedImage}
-              alt={product.name}
-              className="mx-auto block w-full max-w-[420px] rounded-xl object-contain"
-            />
-          ) : (
-            <div className="mx-auto h-[320px] w-full max-w-[420px] rounded-xl bg-muted" />
-          )}
+          <div className="relative mx-auto h-[340px] w-full max-w-[420px] overflow-hidden rounded-xl bg-muted/20 sm:h-[400px] md:mx-0">
+            {selectedImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={selectedImage}
+                alt={product.name}
+                className="h-full w-full object-contain p-2"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">
+                No image
+              </div>
+            )}
+          </div>
 
           {product.images.length > 1 ? (
-            <div className="flex flex-wrap justify-center gap-2">
+            <div className="flex flex-wrap justify-center gap-2 md:justify-start">
               {product.images.map((image) => (
                 <button
                   key={image.id}
@@ -705,13 +719,31 @@ export default function FoodDetails({
             </div>
           </div>
 
+          {cannotBuyByRole ? (
+            <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
+              Only customer accounts can purchase products. Seller and admin
+              accounts cannot buy products.
+            </p>
+          ) : isOwnProduct ? (
+            <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
+              This is a product from your own store. You cannot buy your own
+              products.
+            </p>
+          ) : null}
+
           <Button
             className="w-full md:w-2/5"
             disabled={!canAddToCart || adding}
             onClick={addToCart}
           >
             <ShoppingCart />
-            {adding ? 'Adding…' : 'Add To Cart'}
+            {cannotBuyByRole
+              ? 'Customer Account Only'
+              : isOwnProduct
+                ? 'Your Own Product'
+                : adding
+                  ? 'Adding…'
+                  : 'Add To Cart'}
           </Button>
         </div>
       </div>

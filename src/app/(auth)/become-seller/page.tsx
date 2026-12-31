@@ -239,7 +239,7 @@ function PendingApplicationView({
 }
 
 export default function BecomeSellerPage() {
-  const { user, loading, refresh } = useAuth()
+  const { user, loading, refresh, logout } = useAuth()
 
   const [application, setApplication] = useState<SellerApplication | null>(null)
   const [loadingApplication, setLoadingApplication] = useState(false)
@@ -331,6 +331,34 @@ export default function BecomeSellerPage() {
             </Button>
             <Button asChild variant="outline">
               <Link href="/">Back to home</Link>
+            </Button>
+          </div>
+        </Card>
+      </section>
+    )
+  } else if (
+    user &&
+    user.role === 'CUSTOMER' &&
+    !user.seller &&
+    !user.isSellerApplicant &&
+    !application
+  ) {
+    content = (
+      <section className="mx-auto w-full max-w-xl px-4 py-12 sm:px-6 lg:px-8">
+        <BrandLogo className="mb-5" />
+        <Card className="p-6">
+          <h1 className="text-2xl font-semibold">Customer account</h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            Customer accounts cannot apply to become sellers. If you want to
+            open a store, sign out and create a new seller account with a
+            different email address.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Button type="button" onClick={() => void logout()}>
+              Sign out
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/account">Go to my account</Link>
             </Button>
           </div>
         </Card>

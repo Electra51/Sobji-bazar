@@ -142,7 +142,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       return
     }
 
-    if (user.role === 'ADMIN') {
+    if (user.role !== 'CUSTOMER') {
       setCart(null)
       setLoading(false)
       return
@@ -172,7 +172,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         return
       }
 
-      if (user.role === 'ADMIN') {
+      if (user.role !== 'CUSTOMER') {
         setCart(null)
         setLoading(false)
         return
@@ -317,7 +317,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [user, updateGuestItems])
 
   const initialSyncPending = Boolean(
-    user && user.role !== 'ADMIN' && syncedUserId !== user.id,
+    user && user.role === 'CUSTOMER' && syncedUserId !== user.id,
   )
 
   const value = useMemo(
