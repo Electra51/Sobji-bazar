@@ -1,7 +1,7 @@
 "use client";
 
 import { Link } from '@/i18n/navigation'
-import { useRouter } from "next/navigation";
+import { useRouter } from '@/i18n/navigation';
 import { useCallback, useEffect, useState } from "react";
 import { localize } from '@/lib/content';
 import { useLocale, useTranslations } from "next-intl";

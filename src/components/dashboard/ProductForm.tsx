@@ -2,7 +2,7 @@
 
 import { ImagePlus, X } from "lucide-react";
 import { Link } from '@/i18n/navigation'
-import { useRouter } from "next/navigation";
+import { useRouter } from '@/i18n/navigation'
 import { useLocale } from "next-intl";
 import { localize } from "@/lib/content";
 import { type FormEvent, useState } from "react";

@@ -1,8 +1,7 @@
 "use client";
 
 import { ChevronRight, Plus, RefreshCw } from "lucide-react";
-import { Link } from '@/i18n/navigation'
-import { usePathname, useRouter } from "next/navigation";
+import { Link, usePathname, useRouter } from '@/i18n/navigation'
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import toast from "react-hot-toast";

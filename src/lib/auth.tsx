@@ -8,7 +8,7 @@ import {
   useMemo,
   useState,
 } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/i18n/navigation'
 
 import { API_URL, api } from '@/lib/api'
 import type { AuthResult, AuthUser } from '@/types/api'

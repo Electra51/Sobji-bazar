@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { Link } from '@/i18n/navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import { useRouter } from "next/navigation";
+import { useRouter } from '@/i18n/navigation'
 import { type FormEvent, useEffect, useState } from "react";
 
 import AuthButtons from "@/components/auth/AuthButtons";

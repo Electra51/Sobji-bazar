@@ -1,8 +1,7 @@
 "use client";
 
 import { BadgePercent, EllipsisVertical, PhoneCall } from "lucide-react";
-import { Link } from '@/i18n/navigation'
-import { usePathname } from "next/navigation";
+import { Link, usePathname } from '@/i18n/navigation'
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";

@@ -1,7 +1,7 @@
 'use client'
 
 import { Link } from '@/i18n/navigation'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@/i18n/navigation'
 import { type FormEvent, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
