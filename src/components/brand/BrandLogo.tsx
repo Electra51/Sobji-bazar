@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl'
+
 import { Link } from '@/i18n/navigation'
 
 import { cn } from '@/lib/utils'
@@ -33,18 +35,19 @@ export default function BrandLogo({
   showTagline = true,
   className,
 }: BrandLogoProps) {
+  const t = useTranslations()
   const styles = sizes[size]
 
   return (
     <Link
       href={href}
-      aria-label="Pachmisheli — All fresh groceries, in one basket"
+      aria-label={`${t('common.brand')} — ${t('common.tagline')}`}
       className={cn('inline-flex shrink-0 items-center gap-2.5', className)}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/logo.svg"
-        alt="Pachmisheli logo"
+        alt={t('common.brand')}
         className={cn(styles.icon, 'shrink-0 object-contain')}
       />
       <span className="flex flex-col leading-tight">
@@ -54,7 +57,7 @@ export default function BrandLogo({
             styles.name,
           )}
         >
-          Pachmisheli
+          {t('common.brand')}
         </span>
         {showTagline ? (
           <span
@@ -63,7 +66,7 @@ export default function BrandLogo({
               styles.tagline,
             )}
           >
-            All fresh groceries, in one basket
+            {t('common.tagline')}
           </span>
         ) : null}
       </span>

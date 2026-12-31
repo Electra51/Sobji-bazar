@@ -188,7 +188,7 @@ export default function DashboardShell({
           className="h-8 w-8 shrink-0 object-contain"
         />
         <span className="text-sm font-extrabold tracking-tight text-[#1d3308]">
-          Pachmisheli
+          {t('common.brand')}
         </span>
         <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
           {areaLabel}
