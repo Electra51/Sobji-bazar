@@ -1,6 +1,7 @@
 'use client'
 
 import { type FormEvent, useState } from 'react'
+import { useTranslations } from 'next-intl'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -38,6 +39,7 @@ export default function AddressForm({
   submitLabel = 'Save address',
   initialValue,
 }: AddressFormProps) {
+  const t = useTranslations('address')
   const [form, setForm] = useState<AddressFormState>(() =>
     buildInitialForm(initialValue),
   )
@@ -81,18 +83,18 @@ export default function AddressForm({
     <form className="space-y-4" onSubmit={handleSubmit}>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="address-fullName">Full name</Label>
+          <Label htmlFor="address-fullName">{t('fullName')}</Label>
           <Input
             id="address-fullName"
             required
             value={form.fullName}
             onChange={(event) => updateField('fullName', event.target.value)}
-            placeholder="Recipient name"
+            placeholder={t('recipientName')}
           />
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="address-phone">Phone</Label>
+          <Label htmlFor="address-phone">{t('phone')}</Label>
           <Input
             id="address-phone"
             required
@@ -104,7 +106,7 @@ export default function AddressForm({
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="address-line1">Address</Label>
+        <Label htmlFor="address-line1">{t('address')}</Label>
         <Input
           id="address-line1"
           required
@@ -112,13 +114,13 @@ export default function AddressForm({
           onChange={(event) =>
             updateField('addressLine1', event.target.value)
           }
-          placeholder="House, road, area…"
+          placeholder={t('addressPlaceholder')}
         />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="space-y-2">
-          <Label htmlFor="address-city">City</Label>
+          <Label htmlFor="address-city">{t('city')}</Label>
           <Input
             id="address-city"
             required
@@ -129,7 +131,7 @@ export default function AddressForm({
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="address-state">State (optional)</Label>
+          <Label htmlFor="address-state">{t('state')}</Label>
           <Input
             id="address-state"
             value={form.state}
@@ -139,7 +141,7 @@ export default function AddressForm({
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="address-postalCode">Postal code (optional)</Label>
+          <Label htmlFor="address-postalCode">{t('postalCode')}</Label>
           <Input
             id="address-postalCode"
             value={form.postalCode}
@@ -159,11 +161,11 @@ export default function AddressForm({
 
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={submitting}>
-          {submitting ? 'Saving…' : submitLabel}
+          {submitting ? t('saving') : submitLabel}
         </Button>
         {onCancel ? (
           <Button type="button" variant="ghost" onClick={onCancel}>
-            Cancel
+            {t('cancel')}
           </Button>
         ) : null}
       </div>

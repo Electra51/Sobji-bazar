@@ -1,12 +1,14 @@
 'use client'
 
 import { useState } from 'react'
+import { useLocale } from 'next-intl'
 import { Pencil, Star, Trash2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { ApiError, api } from '@/lib/api'
+import { localize } from '@/lib/content'
 import { cn } from '@/lib/utils'
 import type {
   OrderItem,
@@ -34,6 +36,7 @@ export default function OrderItemReview({
 }: {
   orderItem: OrderItem
 }) {
+  const locale = useLocale()
   const [review, setReview] = useState<OrderItemReviewData | null>(
     orderItem.review ?? null,
   )

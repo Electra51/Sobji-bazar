@@ -1,13 +1,13 @@
-import { Card } from '@/components/ui/card'
+import { Card } from "@/components/ui/card";
 
 export default function EmptyState({
   title,
   description,
   action,
 }: {
-  title: string
-  description?: string
-  action?: React.ReactNode
+  title: string;
+  description?: string;
+  action?: React.ReactNode;
 }) {
   return (
     <Card className="p-8 text-center">
@@ -17,5 +17,5 @@ export default function EmptyState({
       ) : null}
       {action ? <div className="mt-4 flex justify-center">{action}</div> : null}
     </Card>
-  )
+  );
 }

@@ -1,7 +1,8 @@
 'use client'
 
 import { type FormEvent, useState } from 'react'
-import Link from 'next/link'
+import { useTranslations } from 'next-intl'
+import { Link } from '@/i18n/navigation'
 import { Mail, MapPin, Phone, Send, ShieldCheck } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { FaFacebookF, FaInstagram, FaTwitter } from 'react-icons/fa'
@@ -10,33 +11,35 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
 const quickLinks = [
-  { href: '/', label: 'Home' },
-  { href: '/shop', label: 'Shop' },
-  { href: '/weekly-discount', label: 'Weekly Discount' },
-  { href: '/about', label: 'About Us' },
-  { href: '/contact', label: 'Contact' },
+  { href: '/', labelKey: 'common.home' },
+  { href: '/shop', labelKey: 'common.shop' },
+  { href: '/weekly-discount', labelKey: 'common.weeklyDiscount' },
+  { href: '/about', labelKey: 'common.aboutUs' },
+  { href: '/contact', labelKey: 'common.contact' },
 ]
 
 const sellerLinks = [
-  { href: '/become-seller', label: 'Become a Seller' },
-  { href: '/seller', label: 'Seller Dashboard' },
-  { href: '/seller/offers', label: 'Weekly Offers' },
-  { href: '/login?redirect=/seller', label: 'Seller Sign In' },
+  { href: '/become-seller', labelKey: 'common.becomeSeller' },
+  { href: '/seller', labelKey: 'footer.sellerDashboard' },
+  { href: '/seller/offers', labelKey: 'footer.weeklyOffers' },
+  { href: '/login?redirect=/seller', labelKey: 'footer.sellerSignIn' },
 ]
 
 const customerLinks = [
-  { href: '/account', label: 'My Account' },
-  { href: '/account/orders', label: 'My Orders' },
-  { href: '/account/addresses', label: 'Delivery Address' },
-  { href: '/cart', label: 'Shopping Cart' },
+  { href: '/account', labelKey: 'common.myAccount' },
+  { href: '/account/orders', labelKey: 'footer.myOrders' },
+  { href: '/account/addresses', labelKey: 'footer.deliveryAddress' },
+  { href: '/cart', labelKey: 'footer.shoppingCart' },
 ]
 
 function LinkColumn({
   title,
   links,
+  t,
 }: {
   title: string
-  links: { href: string; label: string }[]
+  links: { href: string; labelKey: string }[]
+  t: (key: string) => string
 }) {
   return (
     <div>
@@ -51,7 +54,7 @@ function LinkColumn({
               href={link.href}
               className="text-white/65 transition-colors hover:text-[#a3c35a]"
             >
-              {link.label}
+              {t(link.labelKey)}
             </Link>
           </li>
         ))}
@@ -61,6 +64,7 @@ function LinkColumn({
 }
 
 export default function Footer() {
+  const t = useTranslations()
   const [email, setEmail] = useState('')
   const [subscribed, setSubscribed] = useState(false)
 
@@ -70,13 +74,13 @@ export default function Footer() {
     const value = email.trim()
 
     if (!/^\S+@\S+\.\S+$/.test(value)) {
-      toast.error('Please enter a valid email address.')
+      toast.error(t('footer.invalidEmail'))
       return
     }
 
     setSubscribed(true)
     setEmail('')
-    toast.success('Thanks for subscribing to Pachmisheli updates!')
+    toast.success(t('footer.subscribeSuccess'))
   }
 
   return (
@@ -89,29 +93,28 @@ export default function Footer() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/logo.svg"
-                  alt="Pachmisheli logo"
+                  alt={`${t('common.brand')} logo`}
                   className="h-full w-full object-contain"
                 />
               </span>
               <span className="flex flex-col leading-tight">
                 <span className="text-lg font-extrabold tracking-tight text-white">
-                  Pachmisheli
+                  {t('common.brand')}
                 </span>
                 <span className="text-[10px] font-medium text-white/60">
-                  All fresh groceries, in one basket
+                  {t('common.tagline')}
                 </span>
               </span>
             </Link>
 
             <p className="mt-4 max-w-sm text-sm leading-6 text-white/60">
-              All fresh groceries, in one basket — a multi-vendor marketplace
-              connecting local sellers with customers across Bangladesh.
+              {t('footer.description')}
             </p>
 
             <ul className="mt-5 space-y-2.5 text-sm text-white/65">
               <li className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 size-4 shrink-0 text-[#a3c35a]" />
-                Dhaka, Bangladesh
+                {t('topbar.locations.dhaka')}
               </li>
               <li className="flex items-start gap-2.5">
                 <Phone className="mt-0.5 size-4 shrink-0 text-[#a3c35a]" />
@@ -148,24 +151,22 @@ export default function Footer() {
             </div>
           </div>
 
-          <LinkColumn title="Quick Links" links={quickLinks} />
-          <LinkColumn title="For Sellers" links={sellerLinks} />
-          <LinkColumn title="Customer Care" links={customerLinks} />
+          <LinkColumn title={t('footer.quickLinks')} links={quickLinks} t={t} />
+          <LinkColumn title={t('footer.forSellers')} links={sellerLinks} t={t} />
+          <LinkColumn title={t('footer.customerCare')} links={customerLinks} t={t} />
 
           <div>
             <h3 className="text-sm font-semibold uppercase tracking-wide text-white">
-              Newsletter
+              {t('footer.newsletter')}
             </h3>
             <span className="mt-2 mb-4 block h-0.5 w-8 rounded-full bg-primary" />
             <p className="text-sm leading-6 text-white/60">
-              Get weekly deals, fresh arrivals and seller updates straight to
-              your inbox.
+              {t('footer.newsletterDesc')}
             </p>
 
             {subscribed ? (
               <p className="mt-4 rounded-md border border-primary/40 bg-primary/15 px-3 py-2.5 text-sm text-[#c5dd8f]">
-                You&apos;re subscribed! Watch your inbox for our next weekly
-                deals.
+                {t('footer.subscribedNote')}
               </p>
             ) : (
               <form className="mt-4 flex flex-col gap-2.5" onSubmit={subscribe}>
@@ -173,8 +174,8 @@ export default function Footer() {
                   type="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  placeholder="Enter your email"
-                  aria-label="Email for newsletter"
+                  placeholder={t('footer.emailPlaceholder')}
+                  aria-label={t('footer.emailAria')}
                   required
                   className="h-10 border-white/15 bg-white/5 text-white placeholder:text-white/40 focus-visible:border-primary focus-visible:ring-primary/30"
                 />
@@ -183,27 +184,25 @@ export default function Footer() {
                   className="h-10 w-full bg-primary text-white hover:bg-primary/90 sm:w-fit sm:px-5"
                 >
                   <Send className="size-4" />
-                  Subscribe
+                  {t('footer.subscribe')}
                 </Button>
               </form>
             )}
 
             <p className="mt-3 text-xs text-white/40">
-              No spam. Unsubscribe anytime.
+              {t('footer.noSpam')}
             </p>
           </div>
         </div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/45 sm:flex-row sm:items-center">
-          <p>
-            © {new Date().getFullYear()} Pachmisheli. All rights reserved.
-          </p>
+          <p>{t('footer.rights', { year: new Date().getFullYear() })}</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="size-3.5 text-[#a3c35a]" />
-              Cash on Delivery available
+              {t('footer.cod')}
             </span>
-            <span>All fresh groceries, in one basket.</span>
+            <span>{t('common.tagline')}</span>
           </div>
         </div>
       </div>

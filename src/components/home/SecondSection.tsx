@@ -1,22 +1,21 @@
 import { ArrowRight, CheckCircle2, Leaf } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from '@/i18n/navigation'
+
+import { getTranslations } from "next-intl/server";
 
 import { Button } from "@/components/ui/button";
 import { api, safeApi } from "@/lib/api";
 import type { Category, Paginated, Product } from "@/types/api";
 import FeaturedCategoryRail from "./FeaturedCategoryRail";
 
-const highlights = [
-  "No added preservatives",
-  "Quality checked daily",
-  "Delivered fresh to your door",
-];
+const highlightKeys = ['home.natural1', 'home.natural2', 'home.natural3'];
 
 const MEAT_FISH_SLUG = "meat-fish";
 const meatFishPattern = /meat|fish/i;
 
 export default async function SecondSection() {
+  const t = await getTranslations()
   const categories = await safeApi(() =>
     api.get<Category[]>("/api/v1/category"),
   );
@@ -48,20 +47,18 @@ export default async function SecondSection() {
         <div className="relative grid items-stretch lg:grid-cols-[1.05fr_0.95fr]">
           <div className="flex flex-col justify-center px-6 py-9 sm:px-10 sm:py-10 lg:px-14 lg:py-5">
             <h2 className="text-[22px] font-extrabold leading-tight tracking-tight text-[#1d3308] sm:text-4xl lg:text-[30px]">
-              100% Natural Product
+              {t('home.naturalTitle')}
             </h2>
 
             <p className="mt-3 max-w-lg text-sm leading-relaxed text-[#3c5524] sm:text-base">
-              Fresh meat, fish, chicken and everyday essentials sourced from
-              trusted local sellers — carefully selected for your family&apos;s
-              table.
+              {t('home.naturalDesc')}
             </p>
 
             <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-[#33501b]">
-              {highlights.map((item) => (
-                <li key={item} className="inline-flex items-center gap-1.5">
+              {highlightKeys.map((key) => (
+                <li key={key} className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="size-4 shrink-0 text-primary" />
-                  {item}
+                  {t(key)}
                 </li>
               ))}
             </ul>
@@ -75,7 +72,7 @@ export default async function SecondSection() {
                       : "/shop"
                   }
                 >
-                  See More
+                  {t('common.seeMore')}
                   <ArrowRight className="size-4" />
                 </Link>
               </Button>
@@ -86,7 +83,7 @@ export default async function SecondSection() {
             <div className="pointer-events-none absolute inset-x-0 top-0 bottom-0 lg:-top-14">
               <Image
                 src="/meat-fish.png"
-                alt="Fresh meat, fish and chicken"
+                alt={t('home.naturalAlt')}
                 fill
                 sizes="(min-width: 1024px) 48vw, 100vw"
                 className="object-contain object-bottom-right drop-shadow-xl"
@@ -95,7 +92,7 @@ export default async function SecondSection() {
 
             <span className="absolute bottom-4 left-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-semibold text-[#2f4a13] shadow-sm backdrop-blur sm:bottom-5 sm:left-5">
               <Leaf className="size-3.5 text-primary" />
-              Farm Fresh Quality
+              {t('home.farmQuality')}
             </span>
           </div>
         </div>

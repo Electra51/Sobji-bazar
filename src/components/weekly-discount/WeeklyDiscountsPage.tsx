@@ -2,7 +2,8 @@
 
 import { BadgePercent, Clock, Plus, ShoppingBag } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { Link } from '@/i18n/navigation'
 import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 
@@ -11,6 +12,7 @@ import { Card } from "@/components/ui/card";
 import { ApiError, formatPrice } from "@/lib/api";
 import { useCart } from "@/lib/cart";
 import { cn } from "@/lib/utils";
+import { localize } from '@/lib/content'
 import type {
   Product,
   WeeklyDiscountCurrent,
@@ -41,6 +43,7 @@ const formatEndsAt = (value: string) =>
   });
 
 function OfferCountdown({ endsAt }: { endsAt: string }) {
+  const t = useTranslations('weekly')
   const [remaining, setRemaining] = useState<number | null>(null);
 
   useEffect(() => {
@@ -59,7 +62,7 @@ function OfferCountdown({ endsAt }: { endsAt: string }) {
 
   if (remaining <= 0) {
     return (
-      <p className="text-sm font-medium text-white/90">This offer has ended</p>
+      <p className="text-sm font-medium text-white/90">{t('ended')}</p>
     );
   }
 
@@ -69,10 +72,10 @@ function OfferCountdown({ endsAt }: { endsAt: string }) {
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
   const units = [
-    { label: "Days", value: days },
-    { label: "Hours", value: hours },
-    { label: "Mins", value: minutes },
-    { label: "Secs", value: seconds },
+    { label: t('days'), value: days },
+    { label: t('hours'), value: hours },
+    { label: t('mins'), value: minutes },
+    { label: t('secs'), value: seconds },
   ];
 
   return (
@@ -95,6 +98,9 @@ function OfferCountdown({ endsAt }: { endsAt: string }) {
 }
 
 function OfferProductCard({ offer }: { offer: WeeklyDiscountOffer }) {
+  const locale = useLocale()
+  const t = useTranslations('weekly')
+  const tc = useTranslations('common')
   const { addItem } = useCart();
   const product = offer.product;
 
@@ -169,7 +175,7 @@ function OfferProductCard({ offer }: { offer: WeeklyDiscountOffer }) {
           </span>
         ) : null}
         <span className="rounded-md bg-primary px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm">
-          Weekly Discount
+          {t('title')}
         </span>
       </div>
 
@@ -179,25 +185,25 @@ function OfferProductCard({ offer }: { offer: WeeklyDiscountOffer }) {
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={image}
-              alt={product.name}
+              alt={localize(locale, product.name, product.nameBn)}
               className="h-full w-full object-contain transition-transform duration-300 hover:scale-105"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center rounded-md bg-muted text-xs text-muted-foreground">
-              No image
+              {tc('noImage')}
             </div>
           )}
         </div>
       </Link>
 
       <p className="mt-3 text-xs text-muted-foreground">
-        {product.category.name}
+        {localize(locale, product.category.name, product.category.nameBn)}
       </p>
       <Link
         href={`/product/${product.slug}`}
         className="mt-1 line-clamp-2 min-h-10 text-sm font-semibold leading-snug text-foreground hover:text-primary"
       >
-        {product.name}
+        {localize(locale, product.name, product.nameBn)}
       </Link>
 
       <div className="mt-2 flex flex-wrap items-baseline gap-1.5">
@@ -207,7 +213,7 @@ function OfferProductCard({ offer }: { offer: WeeklyDiscountOffer }) {
           </span>
         ) : null}
         <span className="text-lg font-bold text-red-600">
-          {price != null ? formatPrice(price) : "Price unavailable"}
+          {price != null ? formatPrice(price) : tc('priceUnavailable')}
         </span>
         {unitLabel ? (
           <span className="text-[11px] text-muted-foreground">
@@ -218,7 +224,7 @@ function OfferProductCard({ offer }: { offer: WeeklyDiscountOffer }) {
 
       <p className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
         <Clock className="size-3" />
-        Ends {formatEndsAt(offer.endAt)}
+        {t('ends', { date: formatEndsAt(offer.endAt) })}
       </p>
 
       <div className="mt-auto pt-3">
@@ -226,7 +232,7 @@ function OfferProductCard({ offer }: { offer: WeeklyDiscountOffer }) {
           <select
             value={variantId}
             onChange={(event) => setVariantId(event.target.value)}
-            aria-label={`Choose variant for ${product.name}`}
+            aria-label={`Choose variant for ${localize(locale, product.name, product.nameBn)}`}
             className="mb-2 flex h-8 w-full rounded-md border border-input bg-background px-2 text-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             {variants.map((variant) => (
@@ -249,7 +255,7 @@ function OfferProductCard({ offer }: { offer: WeeklyDiscountOffer }) {
           onClick={() => void addToBag()}
         >
           <Plus className="size-4" />
-          {adding ? "Adding…" : outOfStock ? "Out of Stock" : "Add to Cart"}
+          {adding ? tc('adding') : outOfStock ? tc('outOfStock') : tc('addToCart')}
         </Button>
       </div>
     </article>
@@ -263,6 +269,9 @@ export default function WeeklyDiscountsPage({
   initialOffers: WeeklyDiscountOffer[];
   current: WeeklyDiscountCurrent | null;
 }) {
+  const locale = useLocale()
+  const t = useTranslations('weekly')
+  const tc = useTranslations('common')
   const [offers] = useState(initialOffers);
   const [sort, setSort] = useState<"discount" | "ending" | "price" | "newest">(
     "discount",
@@ -336,26 +345,24 @@ export default function WeeklyDiscountsPage({
           <div className="bg-linear-to-br from-[#75d34d] via-[#8acc69] to-[#82cb52] p-6 sm:p-8 lg:bg-none lg:p-10 xl:p-12">
             <span className="flex items-center gap-2">
               <BadgePercent className="size-4" />
-              Limited time offers
+              {t('limitedOffers')}
             </span>
 
             <h1 className="mt-4 text-3xl font-bold leading-tight sm:text-4xl lg:text-[42px]">
-              Weekly Discount
+              {t('title')}
             </h1>
 
             <p className="mt-3 max-w-lg text-sm leading-relaxed text-white/85 sm:text-base">
-              Fresh groceries and everyday essentials at special weekly prices.
-              Deals are verified by our team and refreshed every week — grab
-              them before the countdown ends.
+              {t('desc')}
             </p>
 
             <div className="mt-5 flex flex-wrap gap-2">
               <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-medium">
-                {activeCount} active offer{activeCount === 1 ? "" : "s"}
+                {t('activeOffers', { count: activeCount })}
               </span>
               {maxDiscount > 0 ? (
                 <span className="rounded-full bg-yellow-400 px-3 py-1 text-xs font-bold text-foreground">
-                  Up to {maxDiscount}% OFF
+                  {t('upToOff', { percent: maxDiscount })}
                 </span>
               ) : null}
             </div>
@@ -364,7 +371,7 @@ export default function WeeklyDiscountsPage({
               <div className="z-10 mt-6 ml-auto w-fit rounded-xl border border-white/20 bg-[#1f4514]/55 p-4 shadow-lg backdrop-blur-md lg:absolute lg:right-6 lg:bottom-6 lg:mt-0">
                 <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-white/85">
                   <Clock className="size-3.5" />
-                  Next offer ends in
+                  {t('nextOfferEnds')}
                 </p>
                 <OfferCountdown endsAt={endsAt} />
               </div>
@@ -392,14 +399,13 @@ export default function WeeklyDiscountsPage({
             <ShoppingBag className="size-6" />
           </div>
           <h2 className="mt-4 text-lg font-semibold">
-            No weekly discounts right now
+            {t('noOffersTitle')}
           </h2>
           <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-            New weekly offers are added regularly. Check back soon or browse the
-            full shop in the meantime.
+            {t('noOffersDesc')}
           </p>
           <Button asChild className="mt-5">
-            <Link href="/shop">Browse shop</Link>
+            <Link href="/shop">{t('browseShop')}</Link>
           </Button>
         </Card>
       ) : (
@@ -411,7 +417,7 @@ export default function WeeklyDiscountsPage({
             <div
               className="flex gap-2 overflow-x-auto pb-1 scrollbar-none [&::-webkit-scrollbar]:hidden"
               role="tablist"
-              aria-label="Filter weekly discounts by category"
+              aria-label={t('filterByCategory')}
             >
               <button
                 type="button"
@@ -425,7 +431,7 @@ export default function WeeklyDiscountsPage({
                     : "border bg-white text-muted-foreground hover:text-foreground",
                 )}
               >
-                All offers
+                {t('allOffers')}
               </button>
               {categories.map((category) => (
                 <button
@@ -441,7 +447,7 @@ export default function WeeklyDiscountsPage({
                       : "border bg-white text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  {category.name}
+                  {localize(locale, category.name, (category as { nameBn?: string | null }).nameBn)}
                 </button>
               ))}
             </div>
@@ -457,19 +463,19 @@ export default function WeeklyDiscountsPage({
                     | "newest",
                 )
               }
-              aria-label="Sort weekly discounts"
+              aria-label={t('sortLabel')}
               className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:w-52"
             >
-              <option value="discount">Biggest discount</option>
-              <option value="ending">Ending soon</option>
-              <option value="price">Price: low to high</option>
-              <option value="newest">Newest offers</option>
+              <option value="discount">{t('biggestDiscount')}</option>
+              <option value="ending">{t('endingSoon')}</option>
+              <option value="price">{t('priceLowHigh')}</option>
+              <option value="newest">{t('newestOffers')}</option>
             </select>
           </div>
 
           {visibleOffers.length === 0 ? (
             <p className="mt-10 rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-              No weekly discounts in this category yet.
+              {t('noCategoryOffers')}
             </p>
           ) : (
             <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

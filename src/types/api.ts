@@ -1,6 +1,8 @@
 export interface Category {
   id: string
   name: string
+  nameBn?: string | null
+  descriptionBn?: string | null
   slug: string
   description?: string | null
   image?: string | null
@@ -104,6 +106,8 @@ export interface ProductImage {
 export interface Product {
   id: string
   name: string
+  nameBn?: string | null
+  descriptionBn?: string | null
   slug: string
   description?: string | null
   specifications?: string | null
@@ -138,6 +142,7 @@ export interface Product {
   category: {
     id: string
     name: string
+    nameBn?: string | null
     slug: string
   }
   seller: SellerSummary
@@ -477,6 +482,7 @@ export interface CartVariant {
 export interface CartProduct {
   id: string
   name: string
+  nameBn?: string | null
   slug: string
   image: string | null
 }
@@ -611,6 +617,7 @@ export interface OrderItem {
   variantId?: string | null
   productId?: string | null
   productName: string
+  productNameBn?: string | null
   variantLabel?: string | null
   unit: ProductUnit
   unitPrice: number
@@ -694,16 +701,22 @@ export interface Banner {
   type: BannerType
   theme: BannerTheme
   badge?: string | null
+  badgeBn?: string | null
   title: string
+  titleBn?: string | null
   subtitle?: string | null
+  subtitleBn?: string | null
   description?: string | null
+  descriptionBn?: string | null
   image: string
   images?: string[]
   href: string
   ctaLabel: string
+  ctaLabelBn?: string | null
   priceLabel?: string | null
   price?: number | null
   discountText?: string | null
+  discountTextBn?: string | null
   sortOrder: number
   isActive: boolean
   createdAt?: string

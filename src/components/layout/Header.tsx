@@ -7,12 +7,14 @@ import {
   Search,
   Store,
 } from "lucide-react";
-import Link from "next/link";
+import { Link } from '@/i18n/navigation'
+import { useLocale, useTranslations } from 'next-intl'
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 
 import AuthButtons from "@/components/auth/AuthButtons";
 import CartButton from "@/components/cart/CartButton";
+import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
 import WishlistHeaderButton from "@/components/wishlist/WishlistHeaderButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,8 +28,11 @@ import {
 import { api } from "@/lib/api";
 import { categoryShopHref } from "@/lib/links";
 import type { Category } from "@/types/api";
+import { localize } from '@/lib/content'
 
 export default function Header() {
+  const t = useTranslations()
+  const locale = useLocale()
   const router = useRouter();
   const [categories, setCategories] = useState<Category[]>([]);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -56,7 +61,7 @@ export default function Header() {
   }, []);
 
   const filteredCategories = categories.filter((category) =>
-    category.name.toLowerCase().includes(categoryQuery.trim().toLowerCase()),
+    (category.name.toLowerCase().includes(categoryQuery.trim().toLowerCase()) || (category.nameBn ?? "").toLowerCase().includes(categoryQuery.trim().toLowerCase())),
   );
 
   const submitSearch = (event: FormEvent<HTMLFormElement>) => {
@@ -84,7 +89,7 @@ export default function Header() {
                   className="h-10 gap-1.5 rounded-lg px-3.5"
                 >
                   <Menu className="size-4" />
-                  <span className="text-sm font-semibold">All</span>
+                  <span className="text-sm font-semibold">{t('common.all')}</span>
                 </Button>
               </SheetTrigger>
               <SheetContent
@@ -96,15 +101,15 @@ export default function Header() {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src="/logo.svg"
-                      alt="Pachmisheli logo"
+                      alt={t('common.brand') + ' logo'}
                       className="h-9 w-9 shrink-0 object-contain"
                     />
                     <span className="flex flex-col leading-tight">
                       <span className="text-base font-extrabold tracking-tight text-[#1d3308]">
-                        Pachmisheli
+                        {t('common.brand')}
                       </span>
                       <span className="text-[10px] font-medium text-muted-foreground">
-                        All fresh groceries, in one basket
+                        {t('common.tagline')}
                       </span>
                     </span>
                   </SheetTitle>
@@ -117,8 +122,8 @@ export default function Header() {
                       type="search"
                       value={categoryQuery}
                       onChange={(event) => setCategoryQuery(event.target.value)}
-                      placeholder="Search categories…"
-                      aria-label="Search categories"
+                      placeholder={t('nav.searchCategories')}
+                      aria-label={t('nav.searchCategories')}
                       className="h-9 border-transparent bg-muted/60 pl-9 text-sm focus-visible:border-ring focus-visible:bg-background"
                     />
                   </div>
@@ -127,7 +132,7 @@ export default function Header() {
                 <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-3 pb-4">
                   <nav
                     className="flex flex-col gap-0.5"
-                    aria-label="Quick links"
+                    aria-label={t('nav.quickLinks')}
                   >
                     <Link
                       href="/shop"
@@ -138,7 +143,7 @@ export default function Header() {
                         <LayoutGrid className="size-4" />
                       </span>
                       <span className="flex-1 text-sm font-medium text-foreground">
-                        All Products
+                        {t('nav.allProducts')}
                       </span>
                       <ChevronRight className="size-4 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5" />
                     </Link>
@@ -147,7 +152,7 @@ export default function Header() {
                   <div className="my-3 border-t" />
 
                   <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Shop by Category
+                    {t('nav.shopByCategory')}
                   </p>
 
                   <nav
@@ -174,12 +179,12 @@ export default function Header() {
                               />
                             ) : (
                               <span className="text-xs font-bold text-primary">
-                                {category.name.charAt(0).toUpperCase()}
+                                {localize(locale, category.name, category.nameBn).charAt(0).toUpperCase()}
                               </span>
                             )}
                           </span>
                           <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
-                            {category.name}
+                            {localize(locale, category.name, category.nameBn)}
                           </span>
                           {category.quantity != null ? (
                             <span className="text-xs tabular-nums text-muted-foreground">
@@ -193,12 +198,11 @@ export default function Header() {
 
                     {categories.length === 0 ? (
                       <p className="px-3 py-4 text-center text-sm text-muted-foreground">
-                        Categories will appear here shortly.
+                        {t('nav.categoriesSoon')}
                       </p>
                     ) : filteredCategories.length === 0 ? (
                       <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-                        No categories found for &ldquo;{categoryQuery.trim()}
-                        &rdquo;
+                        {t('nav.noCategories', { query: categoryQuery.trim() })}
                       </p>
                     ) : null}
                   </nav>
@@ -215,7 +219,7 @@ export default function Header() {
                       onClick={() => setIsDrawerOpen(false)}
                     >
                       <Store className="size-4 text-primary" />
-                      Become a Seller
+                      {t('common.becomeSeller')}
                       <ChevronRight className="ml-auto size-4 text-muted-foreground/60" />
                     </Link>
                   </Button>
@@ -232,13 +236,13 @@ export default function Header() {
                 type="search"
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder="Search for products, categories…"
-                aria-label="Search products"
+                placeholder={t('nav.searchPlaceholder')}
+                aria-label={t('common.search')}
                 className="h-10 rounded-lg border-input bg-muted/40 pr-11 pl-3.5 focus-visible:bg-background"
               />
               <button
                 type="submit"
-                aria-label="Search"
+                aria-label={t('common.search')}
                 className="absolute top-1/2 right-1 flex size-8 -translate-y-1/2 items-center justify-center rounded-md bg-primary text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
               >
                 <Search className="size-4" />
@@ -249,27 +253,28 @@ export default function Header() {
           {/* Logo on the left */}
           <Link
             href="/"
-            aria-label="Pachmisheli — All fresh groceries, in one basket"
+            aria-label={`${t('common.brand')} — ${t('common.tagline')}`}
             className="order-1 flex shrink-0 items-center gap-2.5"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/logo.svg"
-              alt="Pachmisheli logo"
+              alt={t('common.brand') + ' logo'}
               className="h-10 w-10 shrink-0 object-contain sm:h-11 sm:w-11"
             />
             <span className="flex flex-col leading-tight">
               <span className="text-lg font-extrabold tracking-tight text-[#1d3308] sm:text-xl">
-                Pachmisheli
+                {t('common.brand')}
               </span>
               <span className="hidden text-[10px] font-medium text-muted-foreground sm:block">
-                All fresh groceries, in one basket
+                {t('common.tagline')}
               </span>
             </span>
           </Link>
 
           {/* Right actions */}
           <div className="order-1 ml-auto flex items-center gap-1 sm:gap-2 lg:order-3">
+            <LanguageSwitcher className="hidden sm:inline-flex" />
             <WishlistHeaderButton />
             <CartButton />
             <AuthButtons />

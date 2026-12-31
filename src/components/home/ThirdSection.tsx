@@ -1,11 +1,13 @@
 import { ChevronRight, Star } from "lucide-react";
-import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
+import { Link } from '@/i18n/navigation'
 
 import { Button } from "@/components/ui/button";
 import { api, formatPrice, safeApi } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import type { Paginated, Product } from "@/types/api";
 import WishlistButton from "./WishlistButton";
+import { localize } from '@/lib/content'
 
 const getPricing = (product: Product) => {
   const variants = product.variants.filter((variant) => variant.isActive);
@@ -25,7 +27,9 @@ const getPricing = (product: Product) => {
   return { minPrice, maxPrice, defaultVariant, mrp, discount };
 };
 
-function TrendingCard({ product }: { product: Product }) {
+async function TrendingCard({ product }: { product: Product }) {
+  const t = await getTranslations();
+  const locale = await getLocale();
   const { minPrice, maxPrice, defaultVariant, mrp, discount } =
     getPricing(product);
   const image =
@@ -49,12 +53,12 @@ function TrendingCard({ product }: { product: Product }) {
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={image}
-              alt={product.name}
+              alt={localize(locale, product.name, product.nameBn)}
               className="h-full w-full object-contain p-1 transition-transform duration-300 group-hover:scale-105"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-[10px] text-muted-foreground">
-              No image
+              {t('common.noImage')}
             </div>
           )}
         </div>
@@ -62,10 +66,10 @@ function TrendingCard({ product }: { product: Product }) {
         <div className="min-w-0 flex-1 pr-6">
           <div className="flex flex-wrap items-center gap-1.5 pr-6">
             <p className="text-xs text-muted-foreground">
-              {product.category.name}
+              {localize(locale, product.category.name, product.category.nameBn)}
             </p>
             <span className="rounded-full bg-orange-100 px-1.5 py-0.5 text-[10px] font-semibold text-orange-700">
-              Trending
+              {t('common.trending')}
             </span>
           </div>
 
@@ -79,7 +83,7 @@ function TrendingCard({ product }: { product: Product }) {
                 <span className="text-sm font-bold text-foreground">
                   {minPrice != null
                     ? formatPrice(minPrice)
-                    : "Price unavailable"}
+                    : t('common.priceUnavailable')}
                 </span>
                 {mrp && defaultVariant && mrp > defaultVariant.price ? (
                   <span className="text-xs text-muted-foreground line-through">
@@ -97,7 +101,7 @@ function TrendingCard({ product }: { product: Product }) {
           </div>
 
           <h3 className="mt-1 line-clamp-2 text-sm font-medium leading-snug text-foreground">
-            {product.name}
+            {localize(locale, product.name, product.nameBn)}
           </h3>
 
           <div className="mt-2 flex items-center gap-0.5">
@@ -113,7 +117,7 @@ function TrendingCard({ product }: { product: Product }) {
               />
             ))}
             <span className="ml-1 text-xs text-muted-foreground">
-              {reviewCount > 0 ? `(${rating.toFixed(2)})` : "(New)"}
+              {reviewCount > 0 ? `(${rating.toFixed(2)})` : t('common.newLabel')}
             </span>
           </div>
         </div>
@@ -125,6 +129,7 @@ function TrendingCard({ product }: { product: Product }) {
 }
 
 export default async function ThirdSection() {
+  const t = await getTranslations()
   const [trendingProducts, latestProducts] = await Promise.all([
     safeApi(() => api.get<Product[]>("/api/v1/product/trending?limit=8")),
     safeApi(() =>
@@ -144,18 +149,18 @@ export default async function ThirdSection() {
   return (
     <section className="mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-8">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold">Trending Products</h2>
+        <h2 className="text-xl font-semibold">{t('home.trending')}</h2>
         <span className="hidden h-0.5 w-10 shrink-0 rounded-full bg-primary sm:block" />
         <span className="hidden h-px flex-1 bg-border sm:block" />
         <Button asChild variant="outline" size="sm">
           <Link href="/shop">
-            See More
+            {t('common.seeMore')}
             <ChevronRight className="size-4" />
           </Link>
         </Button>
       </div>
       <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-        Gaining momentum this week — based on recent orders, views, wishlist adds and reviews.
+        {t('home.trendingHint')}
       </p>
 
       <div className="my-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

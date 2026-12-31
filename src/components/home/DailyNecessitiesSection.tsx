@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { getTranslations } from "next-intl/server";
 
 import { api, safeApi } from "@/lib/api";
 import type { Category, Paginated, Product } from "@/types/api";
@@ -29,6 +30,7 @@ const STAPLE_MATCHERS: Array<(category: Category) => boolean> = [
 ];
 
 export default async function DailyNecessitiesSection() {
+  const t = await getTranslations()
   const categories = await safeApi(() =>
     api.get<Category[]>("/api/v1/category"),
   );
@@ -87,7 +89,7 @@ export default async function DailyNecessitiesSection() {
         <div className="relative hidden min-h-90 w-75 shrink-0 overflow-hidden rounded-xl lg:block xl:w-77">
           <Image
             src="/daily necessities.jpeg"
-            alt="Daily necessities — rice, dal, oil, eggs, milk and everyday groceries"
+            alt={t('home.dailyNecessitiesAlt')}
             fill
             sizes="(min-width: 1280px) 25vw, 300px"
             className="object-fit"

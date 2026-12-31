@@ -1,6 +1,7 @@
 import { CheckCircle2 } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { Link } from '@/i18n/navigation'
 
 import { Button } from "@/components/ui/button";
 import { fetchDailyGroceryDeals } from "@/lib/home-products";
@@ -9,6 +10,7 @@ import RecommendedRail from "./RecommendedRail";
 const CAMPAIGN_DISCOUNT_PERCENT = 9;
 
 export default async function DailyGroceryDealSection() {
+  const t = await getTranslations()
   const { items, categorySlugs } = await fetchDailyGroceryDeals(12);
 
   if (items.length === 0) {
@@ -27,27 +29,26 @@ export default async function DailyGroceryDealSection() {
         <div className="grid items-center gap-6 px-5 sm:px-8 lg:grid-cols-[1.2fr_auto_1fr]">
           <div>
             <p className="inline-flex items-center gap-1.5 rounded-full text-xs font-semibold uppercase tracking-wide text-primary">
-              Beverages
+              {t('home.beverages')}
             </p>
             <h2 className="mt-3 text-2xl font-bold leading-tight sm:text-3xl">
-              Tuesday Night <span className="text-primary">Deal!</span>
+              {t('home.tuesdayNightDeal')}
             </h2>
             <p className="mt-2 max-w-md text-sm text-muted-foreground">
-              Soft drinks, juices, ice cream &amp; more are 9% off or more right
-              now. Limited time only.
+              {t('home.dailyGroceryDesc')}
             </p>
             <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
               <li className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="size-3.5 text-primary" />
-                Beverages &amp; ice cream only
+                {t('home.beveragesOnly')}
               </li>
               <li className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="size-3.5 text-primary" />
-                Cash on Delivery
+                {t('home.cashOnDelivery')}
               </li>
             </ul>
             <Button asChild className="mt-4 rounded-full">
-              <Link href={shopHref}>Shop Now</Link>
+              <Link href={shopHref}>{t('common.shopNow')}</Link>
             </Button>
           </div>
 
@@ -57,17 +58,17 @@ export default async function DailyGroceryDealSection() {
                 {badgePercent}%
               </span>
               <span className="mt-1 text-[11px] font-semibold uppercase sm:text-xs">
-                Discount
+                {t('home.discount')}
               </span>
               <span className="mt-1 text-[9px] text-white/80 sm:text-[10px]">
-                Limited Time Only
+                {t('home.limitedTime')}
               </span>
             </div>
           </div>
 
           <Image
             src="/beverage1.png"
-            alt="Soft drinks, juices and ice cream"
+            alt={t('home.beveragesAlt')}
             width={810}
             height={520}
             sizes="(min-width: 1024px) 480px, 320px"

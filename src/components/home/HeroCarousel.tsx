@@ -1,11 +1,13 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
+import { useLocale } from 'next-intl'
+import { Link } from '@/i18n/navigation'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { normalizeShopHref } from '@/lib/links'
+import { localize } from '@/lib/content'
 import { cn } from '@/lib/utils'
 import type { Banner } from '@/types/api'
 
@@ -20,6 +22,7 @@ export default function HeroCarousel({
   lowestPrice,
   scriptClassName,
 }: HeroCarouselProps) {
+  const locale = useLocale()
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
 
@@ -82,7 +85,7 @@ export default function HeroCarousel({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={slide.image}
-              alt={slide.title}
+              alt={localize(locale, slide.title, slide.titleBn)}
               fetchPriority={slideIndex === 0 ? 'high' : 'auto'}
               className="absolute inset-0 h-full w-full object-cover object-center"
             />
@@ -104,7 +107,7 @@ export default function HeroCarousel({
                       'polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%)',
                   }}
                 >
-                  {slide.badge}
+                  {localize(locale, slide.badge, slide.badgeBn)}
                 </span>
               ) : null}
 
@@ -115,7 +118,7 @@ export default function HeroCarousel({
                   isDark ? 'text-white' : 'text-foreground',
                 )}
               >
-                {slide.title}
+                {localize(locale, slide.title, slide.titleBn)}
               </Heading>
 
               {slide.subtitle ? (
@@ -125,7 +128,7 @@ export default function HeroCarousel({
                     isDark ? 'text-lime-300' : 'text-primary',
                   )}
                 >
-                  {slide.subtitle}
+                  {localize(locale, slide.subtitle, slide.subtitleBn)}
                 </p>
               ) : null}
 
@@ -162,7 +165,7 @@ export default function HeroCarousel({
                   )}
                 >
                   <Link href={normalizeShopHref(slide.href)}>
-                    {slide.ctaLabel || 'Shop Now'}
+                    {localize(locale, slide.ctaLabel, slide.ctaLabelBn) || 'Shop Now'}
                   </Link>
                 </Button>
               </div>

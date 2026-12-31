@@ -1,6 +1,7 @@
 'use client'
 
 import { MessageSquareText, ShieldCheck, Star } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 
@@ -39,6 +40,7 @@ export default function ProductReviews({
   productId: string
   initialData?: ProductReviewsResult | null
 }) {
+  const t = useTranslations('product')
   const [data, setData] = useState<ProductReviewsResult | null>(
     initialData ?? null,
   )
@@ -118,15 +120,15 @@ export default function ProductReviews({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold text-foreground">
-              Customer reviews &amp; ratings
+              {t('reviewsTitle')}
             </h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              Ratings are collected from verified delivered orders.
+              {t('reviewsSubtitle')}
             </p>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
             <ShieldCheck className="size-3.5" />
-            Verified purchases
+            {t('verifiedPurchases')}
           </span>
         </div>
 
@@ -141,11 +143,10 @@ export default function ProductReviews({
               <MessageSquareText className="size-5" />
             </span>
             <p className="mt-3 text-sm font-semibold text-foreground">
-              No reviews yet
+              {t('noReviews')}
             </p>
             <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">
-              Be the first to share your experience. Once your order is
-              delivered, you can rate and review this product from My orders.
+              {t('noReviewsDesc')}
             </p>
           </div>
         ) : (
@@ -159,7 +160,7 @@ export default function ProductReviews({
                   <ReviewStars rating={Math.round(average)} />
                 </div>
                 <p className="mt-1.5 text-xs text-muted-foreground">
-                  Based on {totalReviews} review{totalReviews === 1 ? '' : 's'}
+                  {t('basedOn', { count: totalReviews })}
                 </p>
               </div>
 
@@ -230,7 +231,7 @@ export default function ProductReviews({
                   {review.sellerReply ? (
                     <div className="mt-3 rounded-lg bg-muted/50 p-3 text-sm">
                       <p className="text-xs font-semibold text-foreground">
-                        Seller response
+                        {t('sellerResponse')}
                         {review.repliedAt
                           ? ` · ${formatDate(review.repliedAt)}`
                           : ''}
@@ -251,7 +252,7 @@ export default function ProductReviews({
                     disabled={loadingMore}
                     onClick={() => void loadMore()}
                   >
-                    {loadingMore ? 'Loading…' : 'Load more reviews'}
+                    {loadingMore ? t('loading') : t('loadMore')}
                   </Button>
                 </div>
               ) : null}

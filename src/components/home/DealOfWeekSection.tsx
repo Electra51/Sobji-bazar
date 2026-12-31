@@ -1,5 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
+import { Link } from '@/i18n/navigation'
 import { ArrowRight } from "lucide-react";
 
 import { formatPrice } from "@/lib/api";
@@ -8,6 +9,7 @@ import type { Product } from "@/types/api";
 import DealCountdown from "./DealCountdown";
 import RatingStars from "./RatingStars";
 import WishlistButton from "./WishlistButton";
+import { localize } from '@/lib/content'
 
 const getActiveVariants = (product: Product) =>
   product.variants.filter((variant) => variant.isActive);
@@ -49,6 +51,8 @@ const getProductImage = (product: Product) =>
   null;
 
 export default async function DealOfWeekSection() {
+  const t = await getTranslations()
+  const locale = await getLocale()
   const items = await fetchDealOfWeekProducts(3);
 
   if (items.length === 0) {
@@ -58,7 +62,7 @@ export default async function DealOfWeekSection() {
   return (
     <section className="mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-8">
       <div className="rounded-2xl border-2 border-red-600 bg-[#fbfaf4] p-4 sm:p-6 lg:p-8">
-        <h2 className="sr-only">Deal Of The Week</h2>
+        <h2 className="sr-only">{t('home.dealOfWeek')}</h2>
 
         <div className="mb-4 flex items-center gap-4">
           <span className="hidden h-px flex-1 bg-border sm:block" />
@@ -128,7 +132,7 @@ export default async function DealOfWeekSection() {
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={image}
-                          alt={product.name}
+                          alt={localize(locale, product.name, product.nameBn)}
                           className="h-full w-full object-contain"
                         />
                       ) : (
@@ -140,7 +144,7 @@ export default async function DealOfWeekSection() {
 
                     <div className="min-w-0 flex-1 pr-6">
                       <p className="text-[11px] text-muted-foreground">
-                        {product.category.name}
+                        {localize(locale, product.category.name, product.category.nameBn)}
                       </p>
 
                       <div className="mt-1 flex flex-wrap items-baseline gap-1">
@@ -163,7 +167,7 @@ export default async function DealOfWeekSection() {
                       </div>
 
                       <h3 className="mt-1 line-clamp-2 text-xs font-medium leading-snug text-foreground">
-                        {product.name}
+                        {localize(locale, product.name, product.nameBn)}
                       </h3>
 
                       <div className="mt-1.5">

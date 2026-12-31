@@ -1,7 +1,11 @@
+'use client'
+
 import Image from 'next/image'
-import Link from 'next/link'
+import { useTranslations } from 'next-intl'
+import { Link } from '@/i18n/navigation'
 
 import { Card } from '@/components/ui/card'
+import LanguageSwitcher from '@/components/layout/LanguageSwitcher'
 
 interface AuthLayoutProps {
   title: string
@@ -16,12 +20,15 @@ export default function AuthLayout({
   children,
   footer,
 }: AuthLayoutProps) {
+  const t = useTranslations('auth')
+  const common = useTranslations('common')
   return (
-    <section className="mx-auto grid w-full max-w-5xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:px-8">
+    <section className="relative mx-auto grid w-full max-w-5xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:px-8">
+      <LanguageSwitcher className="absolute right-4 top-3 z-10 sm:right-6 lg:right-8" />
       <div className="relative hidden min-h-[440px] overflow-hidden rounded-2xl lg:block">
         <Image
           src="/images/shop1.jpg"
-          alt="Fresh fruits and vegetables at a market"
+          alt={t('tagline')}
           fill
           priority
           sizes="(min-width: 1024px) 50vw, 100vw"
@@ -29,9 +36,9 @@ export default function AuthLayout({
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
         <div className="absolute bottom-8 left-8 max-w-xs text-white">
-          <p className="text-2xl font-semibold">Fresh groceries, delivered.</p>
+          <p className="text-2xl font-semibold">{t('tagline')}</p>
           <p className="mt-2 text-sm text-white/80">
-            Shop from trusted local sellers and get same-day delivery.
+            {t('taglineSubtitle')}
           </p>
         </div>
       </div>
@@ -42,15 +49,15 @@ export default function AuthLayout({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/logo.svg"
-              alt="Pachmisheli logo"
+              alt={`${common('brand')} logo`}
               className="h-8 w-8 shrink-0 object-contain"
             />
             <span className="flex flex-col leading-tight">
               <span className="text-base font-extrabold tracking-tight text-[#1d3308]">
-                Pachmisheli
+                {common('brand')}
               </span>
               <span className="text-[10px] font-medium text-muted-foreground">
-                All fresh groceries, in one basket
+                {common('tagline')}
               </span>
             </span>
           </Link>

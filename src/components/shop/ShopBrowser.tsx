@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import {
   ChevronLeft,
   ChevronRight,
@@ -40,6 +41,7 @@ export default function ShopBrowser({
   priceBounds,
   limit,
 }: ShopBrowserProps) {
+  const t = useTranslations()
   const [products, setProducts] = useState(initialProducts)
   const [total, setTotal] = useState(initialTotal)
   const [totalPages, setTotalPages] = useState(initialTotalPages)
@@ -293,7 +295,7 @@ export default function ShopBrowser({
             onChange={(event) =>
               setDraftMin(Math.min(Number(event.target.value), draftMax))
             }
-            aria-label="Minimum price"
+            aria-label={t('shopExtra.minPrice')}
             className={thumbClass}
             style={{ zIndex: draftMin >= draftMax ? 30 : 20 }}
           />
@@ -306,7 +308,7 @@ export default function ShopBrowser({
             onChange={(event) =>
               setDraftMax(Math.max(Number(event.target.value), draftMin))
             }
-            aria-label="Maximum price"
+            aria-label={t('shopExtra.maxPrice')}
             className={thumbClass}
             style={{ zIndex: 10 }}
           />
@@ -346,7 +348,7 @@ export default function ShopBrowser({
               }}
               className="size-4 shrink-0 cursor-pointer rounded border-input accent-foreground"
             />
-            <span>In Stock</span>
+            <span>{t('shop.inStock')}</span>
           </label>
           <label className="flex cursor-pointer items-center gap-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
             <input
@@ -358,7 +360,7 @@ export default function ShopBrowser({
               }}
               className="size-4 shrink-0 cursor-pointer rounded border-input accent-foreground"
             />
-            <span>On Sale</span>
+            <span>{t('shop.onSale')}</span>
           </label>
         </div>
       </div>
@@ -401,7 +403,7 @@ export default function ShopBrowser({
                     setSearch('')
                     setPage(1)
                   }}
-                  aria-label="Clear search"
+                  aria-label={t('shopExtra.clearSearch')}
                   className="rounded-full p-0.5 transition-colors hover:bg-primary/20"
                 >
                   <X className="size-3.5" />
@@ -428,13 +430,13 @@ export default function ShopBrowser({
                 setSort(event.target.value as SortOption)
                 setPage(1)
               }}
-              aria-label="Sort products"
+              aria-label={t('shopExtra.sortAria')}
               className="h-9 rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
-              <option value="newest">Newest first</option>
-              <option value="name">Name: A to Z</option>
-              <option value="price_asc">Price: low to high</option>
-              <option value="price_desc">Price: high to low</option>
+              <option value="newest">{t('shopExtra.newestFirst')}</option>
+              <option value="name">{t('shopExtra.nameAZ')}</option>
+              <option value="price_asc">{t('shopExtra.priceLowHigh')}</option>
+              <option value="price_desc">{t('shopExtra.priceHighLow')}</option>
             </select>
           </div>
         </div>
@@ -457,7 +459,7 @@ export default function ShopBrowser({
         ) : products.length === 0 ? (
           <div className="mt-6 rounded-xl border border-dashed p-10 text-center">
             <p className="text-base font-medium text-foreground">
-              No products match your filters
+              {t('shopExtra.noMatch')}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
               Try widening the price range or clearing some filters.
@@ -486,7 +488,7 @@ export default function ShopBrowser({
         {products.length > 0 && totalPages > 1 ? (
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t pt-5">
             <p className="text-sm text-muted-foreground">
-              Showing {startItem}–{endItem} of {total} products
+              {t('shopExtra.showing', { count: total })}
             </p>
             <div className="flex items-center gap-2">
               <Button

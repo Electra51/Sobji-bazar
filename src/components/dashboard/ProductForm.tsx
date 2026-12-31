@@ -1,8 +1,10 @@
 "use client";
 
 import { ImagePlus, X } from "lucide-react";
-import Link from "next/link";
+import { Link } from '@/i18n/navigation'
 import { useRouter } from "next/navigation";
+import { useLocale } from "next-intl";
+import { localize } from "@/lib/content";
 import { type FormEvent, useState } from "react";
 import toast from "react-hot-toast";
 
@@ -44,9 +46,14 @@ export default function ProductForm({
   categories: Category[];
 }) {
   const router = useRouter();
+  const locale = useLocale();
 
   const [name, setName] = useState(product?.name ?? "");
+  const [nameBn, setNameBn] = useState(product?.nameBn ?? "");
   const [description, setDescription] = useState(product?.description ?? "");
+  const [descriptionBn, setDescriptionBn] = useState(
+    product?.descriptionBn ?? "",
+  );
   const [specifications, setSpecifications] = useState(
     product?.specifications ?? "",
   );
@@ -275,7 +282,9 @@ export default function ProductForm({
 
     const payload: Record<string, unknown> = {
       name: name.trim(),
+      nameBn: nameBn.trim() || undefined,
       description: description.trim() || undefined,
+      descriptionBn: descriptionBn.trim() || undefined,
       specifications: specifications.trim() || undefined,
       benefits: benefits.trim() || undefined,
       instructions: instructions.trim() || undefined,
@@ -351,6 +360,33 @@ export default function ProductForm({
           </div>
 
           <div className="space-y-2">
+            <Label htmlFor="product-name-bn">
+              পণ্যের নাম (বাংলা){' '}
+              <span className="text-muted-foreground">(ঐচ্ছিক)</span>
+            </Label>
+            <Input
+              id="product-name-bn"
+              value={nameBn}
+              onChange={(event) => setNameBn(event.target.value)}
+              placeholder="যেমন: তাজা টমেটো"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="product-description-bn">
+              বিবরণ (বাংলা){' '}
+              <span className="text-muted-foreground">(ঐচ্ছিক)</span>
+            </Label>
+            <Textarea
+              id="product-description-bn"
+              rows={3}
+              value={descriptionBn}
+              onChange={(event) => setDescriptionBn(event.target.value)}
+              placeholder="পণ্যের বাংলা বিবরণ লিখুন..."
+            />
+          </div>
+
+          <div className="space-y-2">
             <Label htmlFor="product-brand">
               Brand{" "}
               <span className="text-muted-foreground">(optional)</span>
@@ -379,7 +415,7 @@ export default function ProductForm({
                 <option value="">Select a category</option>
                 {categories.map((category) => (
                   <option key={category.id} value={category.id}>
-                    {category.name}
+                    {localize(locale, category.name, category.nameBn)}
                   </option>
                 ))}
               </select>

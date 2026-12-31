@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 
 import PageHeader from '@/components/dashboard/PageHeader'
 import { Button } from '@/components/ui/button'

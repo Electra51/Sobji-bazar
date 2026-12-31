@@ -1,9 +1,10 @@
 "use client";
 
 import { ChevronRight, Plus, RefreshCw } from "lucide-react";
-import Link from "next/link";
+import { Link } from '@/i18n/navigation'
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import toast from "react-hot-toast";
 
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,7 @@ import { cn } from "@/lib/utils";
 import type { Product, ProductVariant } from "@/types/api";
 import RatingStars from "./RatingStars";
 import WishlistButton from "./WishlistButton";
+import { localize } from '@/lib/content'
 
 const unitLabels: Record<string, string> = {
   KG: "Kg",
@@ -51,6 +53,8 @@ const formatRange = (minPrice: number | null, maxPrice: number | null) => {
 };
 
 function useAddToBag(product: Product) {
+  const t = useTranslations();
+  const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
   const { user } = useAuth();
@@ -66,7 +70,7 @@ function useAddToBag(product: Product) {
     if (!variant || outOfStock) return;
 
     if (!user) {
-      toast("Please sign in to add items to your bag.");
+      toast(t('common.signInToAdd'));
       router.push(`/login?redirect=${encodeURIComponent(pathname || "/")}`);
       return;
     }
@@ -75,12 +79,12 @@ function useAddToBag(product: Product) {
 
     try {
       await addItem(variant.id, 1);
-      toast.success("Added to bag");
+      toast.success(t('common.addedToBag'));
     } catch (error) {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : "Could not add this item to your bag.",
+          : t('common.couldNotAdd'),
       );
     } finally {
       setAdding(false);
@@ -91,6 +95,8 @@ function useAddToBag(product: Product) {
 }
 
 function FeaturedCard({ product }: { product: Product }) {
+  const t = useTranslations();
+  const locale = useLocale();
   const variants = product.variants.filter((variant) => variant.isActive);
   const defaultVariant =
     variants.find((variant) => variant.isDefault) ?? variants[0];
@@ -125,7 +131,7 @@ function FeaturedCard({ product }: { product: Product }) {
   return (
     <article className="relative flex h-full flex-col rounded-xl border bg-card p-5">
       <span className="text-xs text-muted-foreground">
-        {product.category.name}
+        {localize(locale, product.category.name, product.category.nameBn)}
       </span>
       <WishlistButton productId={product.id} />
 
@@ -138,12 +144,12 @@ function FeaturedCard({ product }: { product: Product }) {
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={image}
-              alt={product.name}
+              alt={localize(locale, product.name, product.nameBn)}
               className="h-full w-full object-contain transition-transform duration-300 hover:scale-105"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center rounded-lg bg-muted text-xs text-muted-foreground">
-              No image
+              {t('common.noImage')}
             </div>
           )}
         </div>
@@ -202,13 +208,15 @@ function FeaturedCard({ product }: { product: Product }) {
         href={`/product/${product.slug}`}
         className="mt-2 line-clamp-2 text-sm font-semibold leading-snug text-foreground hover:text-primary"
       >
-        {product.name}
+        {localize(locale, product.name, product.nameBn)}
       </Link>
     </article>
   );
 }
 
 function SmallCard({ product }: { product: Product }) {
+  const t = useTranslations();
+  const locale = useLocale();
   const { minPrice, maxPrice } = getPriceRange(product);
   const variants = product.variants.filter((variant) => variant.isActive);
   const defaultVariant =
@@ -223,7 +231,7 @@ function SmallCard({ product }: { product: Product }) {
   return (
     <article className="group relative flex flex-col rounded-xl border bg-card p-4">
       <span className="pr-8 text-xs text-muted-foreground">
-        {product.category.name}
+        {localize(locale, product.category.name, product.category.nameBn)}
       </span>
       <WishlistButton productId={product.id} />
 
@@ -233,12 +241,12 @@ function SmallCard({ product }: { product: Product }) {
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={image}
-              alt={product.name}
+              alt={localize(locale, product.name, product.nameBn)}
               className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center rounded-md bg-muted text-[10px] text-muted-foreground">
-              No image
+              {t('common.noImage')}
             </div>
           )}
         </div>
@@ -249,14 +257,14 @@ function SmallCard({ product }: { product: Product }) {
           type="button"
           onClick={() => void addToBag()}
           disabled={adding || outOfStock}
-          aria-label={`Add ${product.name} to bag`}
+          aria-label={`Add ${localize(locale, product.name, product.nameBn)} to bag`}
           className="flex size-8 items-center justify-center rounded-full border bg-white text-muted-foreground shadow-sm transition-colors hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Plus className="size-4" />
         </button>
         <Link
           href={`/product/${product.slug}`}
-          aria-label={`View ${product.name}`}
+          aria-label={`View ${localize(locale, product.name, product.nameBn)}`}
           className="flex size-8 items-center justify-center rounded-full border bg-white text-muted-foreground shadow-sm transition-colors hover:border-primary hover:text-primary"
         >
           <RefreshCw className="size-3.5" />
@@ -271,7 +279,7 @@ function SmallCard({ product }: { product: Product }) {
         ) : (
           <>
             <span className="text-sm font-bold text-foreground">
-              {price != null ? formatPrice(price) : "Price unavailable"}
+              {price != null ? formatPrice(price) : t('common.priceUnavailable')}
             </span>
             {mrp != null && price != null && mrp > price ? (
               <span className="text-xs text-muted-foreground line-through">
@@ -293,18 +301,20 @@ function SmallCard({ product }: { product: Product }) {
         href={`/product/${product.slug}`}
         className="mt-1.5 line-clamp-2 text-sm font-medium leading-snug text-foreground hover:text-primary"
       >
-        {product.name}
+        {localize(locale, product.name, product.nameBn)}
       </Link>
     </article>
   );
 }
 
 function BestSellingCard({ products }: { products: Product[] }) {
+  const t = useTranslations();
+  const locale = useLocale();
   return (
     <aside className="h-fit rounded-xl border bg-card p-5">
-      <h3 className="text-xl font-semibold">Best Selling</h3>
+      <h3 className="text-xl font-semibold">{t('home.bestSelling')}</h3>
       <p className="mt-0.5 text-[11px] text-muted-foreground">
-        Based on orders from the last 30 days
+        {t('home.bestSellingHint')}
       </p>
       <div className="mt-2 flex items-center gap-2">
         <span className="h-0.5 w-10 rounded-full bg-primary" />
@@ -327,19 +337,19 @@ function BestSellingCard({ products }: { products: Product[] }) {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={image}
-                      alt={product.name}
+                      alt={localize(locale, product.name, product.nameBn)}
                       className="h-full w-full object-contain p-1 transition-transform duration-300 group-hover:scale-105"
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center text-[10px] text-muted-foreground">
-                      No image
+                      {t('common.noImage')}
                     </div>
                   )}
                 </div>
 
                 <div className="min-w-0 flex-1">
                   <p className="mt-1 line-clamp-1 text-sm text-muted-foreground group-hover:text-foreground">
-                    {product.name}
+                    {localize(locale, product.name, product.nameBn)}
                   </p>
                   <div className="flex items-center gap-2">
                     <p className="text-sm font-bold text-foreground">
@@ -347,7 +357,7 @@ function BestSellingCard({ products }: { products: Product[] }) {
                     </p>
                     {product.soldCount && product.soldCount > 0 ? (
                       <p className="mt-1 inline-flex w-fit rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
-                        Sold {product.soldCount}+
+                        {t('home.soldCount', { count: product.soldCount })}
                       </p>
                     ) : null}
                   </div>
@@ -377,11 +387,13 @@ export default function TopRatedProducts({
   grid: Product[];
   bestSelling: Product[];
 }) {
+  const t = useTranslations();
+  const locale = useLocale();
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_330px]">
       <div className="min-w-0">
         <div className="flex items-center gap-3 sm:gap-4">
-          <h2 className="shrink-0 text-xl font-semibold">Featured Products</h2>
+          <h2 className="shrink-0 text-xl font-semibold">{t('home.featuredProducts')}</h2>
           <span className="hidden h-0.5 w-10 shrink-0 rounded-full bg-primary sm:block" />
           <span className="hidden h-px flex-1 bg-border sm:block" />
           <Button
@@ -391,7 +403,7 @@ export default function TopRatedProducts({
             className="ml-auto shrink-0 sm:ml-0"
           >
             <Link href="/shop">
-              See More
+              {t('common.seeMore')}
               <ChevronRight className="size-4" />
             </Link>
           </Button>

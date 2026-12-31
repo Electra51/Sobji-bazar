@@ -1,4 +1,5 @@
 import { Star } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 
 import { cn } from '@/lib/utils'
 
@@ -9,6 +10,7 @@ export default function RatingStars({
   rating?: number | null
   reviewCount?: number
 }) {
+  const t = useTranslations('common')
   const value = rating ?? 0
   const count = reviewCount ?? 0
   const filledStars = Math.round(value)
@@ -27,7 +29,7 @@ export default function RatingStars({
         />
       ))}
       <span className="ml-1 text-xs text-muted-foreground">
-        {count > 0 ? `(${value.toFixed(2)})` : '(New)'}
+        {count > 0 ? `(${value.toFixed(2)})` : t('newLabel')}
       </span>
     </div>
   )

@@ -1,11 +1,13 @@
 "use client";
 
 import { Sparkles } from "lucide-react";
-import Link from "next/link";
+import { Link } from '@/i18n/navigation'
 import { useEffect, useState } from "react";
+import { useLocale } from "next-intl";
 
 import { formatPrice } from "@/lib/api";
 import { normalizeShopHref } from "@/lib/links";
+import { localize } from "@/lib/content";
 import { cn } from "@/lib/utils";
 import type { Banner } from "@/types/api";
 
@@ -87,12 +89,12 @@ export default function PromoBannerCard({
   lowestPrice,
   layout,
 }: PromoBannerCardProps) {
+  const locale = useLocale();
   const styles = themeStyles[banner.theme] ?? themeStyles.light;
   const resolvedPrice =
     banner.price ?? (banner.priceLabel ? lowestPrice : null);
-  const discountLines = banner.discountText
-    ? banner.discountText.trim().split(/\s+/)
-    : [];
+  const discountText = localize(locale, banner.discountText, banner.discountTextBn);
+  const discountLines = discountText ? discountText.trim().split(/\s+/) : [];
   const isWide = layout === "wide";
   const galleryImages = isWide
     ? Array.from(
@@ -114,9 +116,9 @@ export default function PromoBannerCard({
   }, [isWide, galleryImages.length]);
 
   if (!isWide && banner.theme === "green") {
-    const badgeText = banner.badge || banner.description;
-    const discountMatch = banner.discountText
-      ? banner.discountText.trim().match(/^(up to)\s+(.+)$/i)
+    const badgeText = localize(locale, banner.badge, banner.badgeBn) || localize(locale, banner.description, banner.descriptionBn);
+    const discountMatch = discountText
+      ? discountText.trim().match(/^(up to)\s+(.+)$/i)
       : null;
 
     return (
@@ -135,12 +137,12 @@ export default function PromoBannerCard({
 
         <div className="relative z-10 mt-2.5 max-w-[62%]">
           <h2 className="text-2xl font-extrabold leading-tight text-[#0f4d23] sm:text-[26px]">
-            {banner.title}
+            {localize(locale, banner.title, banner.titleBn)}
           </h2>
 
           {banner.subtitle ? (
             <p className="mt-1 text-sm font-medium leading-snug text-[#173f25]">
-              {banner.subtitle}
+              {localize(locale, banner.subtitle, banner.subtitleBn)}
             </p>
           ) : null}
 
@@ -152,7 +154,7 @@ export default function PromoBannerCard({
           ) : null}
 
           <span className="mt-3.5 inline-flex h-9 items-center gap-1.5 rounded-full text-[#0f4d23] px-4 text-xs font-semibold bg-white shadow-sm transition-colors">
-            {banner.ctaLabel || "Shop Now"}
+            {localize(locale, banner.ctaLabel, banner.ctaLabelBn) || "Shop Now"}
           </span>
         </div>
 
@@ -160,7 +162,7 @@ export default function PromoBannerCard({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={banner.image}
-            alt={banner.title}
+            alt={localize(locale, banner.title, banner.titleBn)}
             className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
           />
         </div>
@@ -212,7 +214,7 @@ export default function PromoBannerCard({
               styles.eyebrow,
             )}
           >
-            {banner.description}
+            {localize(locale, banner.description, banner.descriptionBn)}
           </p>
         ) : null}
 
@@ -223,12 +225,12 @@ export default function PromoBannerCard({
             styles.title,
           )}
         >
-          {banner.title}
+          {localize(locale, banner.title, banner.titleBn)}
         </h2>
 
         {banner.subtitle ? (
           <p className={cn("mt-1 text-xs font-medium", styles.subtitle)}>
-            {banner.subtitle}
+            {localize(locale, banner.subtitle, banner.subtitleBn)}
           </p>
         ) : null}
 
@@ -246,7 +248,7 @@ export default function PromoBannerCard({
             styles.cta,
           )}
         >
-          {banner.ctaLabel || "Shop Now"}
+          {localize(locale, banner.ctaLabel, banner.ctaLabelBn) || "Shop Now"}
         </span>
       </div>
 
@@ -286,7 +288,7 @@ export default function PromoBannerCard({
             <img
               key={`${image}-${index}`}
               src={image}
-              alt={banner.title}
+              alt={localize(locale, banner.title, banner.titleBn)}
               aria-hidden={index !== safeImageIndex}
               className={cn(
                 "absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-700 group-hover:scale-105",
@@ -298,7 +300,7 @@ export default function PromoBannerCard({
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={banner.image}
-            alt={banner.title}
+            alt={localize(locale, banner.title, banner.titleBn)}
             className={cn(
               "h-full w-full transition-transform duration-300 group-hover:scale-105",
               banner.theme === "pink"

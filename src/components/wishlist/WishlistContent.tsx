@@ -1,7 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import Link from 'next/link'
+import { useTranslations } from 'next-intl'
+import { Link } from '@/i18n/navigation'
 import { Heart, Trash2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 
@@ -14,6 +15,7 @@ import type { Paginated, Product } from '@/types/api'
 const STORAGE_KEY = 'sobjibazar.wishlist'
 
 export default function WishlistContent() {
+  const t = useTranslations('wishlist')
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
   const [hasSavedIds, setHasSavedIds] = useState(false)
@@ -83,7 +85,7 @@ export default function WishlistContent() {
     }
 
     window.dispatchEvent(new Event('sobjibazar-wishlist-updated'))
-    toast.success('Wishlist cleared')
+    toast.success(t('cleared'))
   }
 
   return (
@@ -91,11 +93,10 @@ export default function WishlistContent() {
       <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            My Wishlist
+            {t('title')}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Products you saved for later. Add them to your cart whenever you
-            are ready.
+            {t('desc')}
           </p>
         </div>
 
@@ -107,7 +108,7 @@ export default function WishlistContent() {
             onClick={clearWishlist}
           >
             <Trash2 className="size-4" />
-            Clear wishlist
+            {t('clear')}
           </Button>
         ) : null}
       </div>
@@ -132,10 +133,10 @@ export default function WishlistContent() {
               : 'Your wishlist is empty'}
           </h2>
           <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-            Tap the heart icon on any product card to save it here for later.
+            {t('emptyDesc')}
           </p>
           <Button asChild className="mt-5">
-            <Link href="/shop">Browse products</Link>
+            <Link href="/shop">{t('browse')}</Link>
           </Button>
         </Card>
       ) : (

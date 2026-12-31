@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 
 import { api, safeApi } from '@/lib/api'
 import { categoryShopHref } from '@/lib/links'

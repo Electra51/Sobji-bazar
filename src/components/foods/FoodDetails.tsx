@@ -1,6 +1,7 @@
 'use client'
 
 import { type ReactNode, useState } from 'react'
+import { useLocale, useTranslations } from 'next-intl'
 import {
   BadgePercent,
   CheckCircle2,
@@ -23,6 +24,7 @@ import { ApiError, formatPrice } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { useCart } from '@/lib/cart'
 import type { Product, ProductReviewsResult } from '@/types/api'
+import { localize } from '@/lib/content'
 
 const storageLabels: Record<string, string> = {
   AMBIENT: 'Ambient',
@@ -90,6 +92,9 @@ export default function FoodDetails({
   product: Product
   initialReviews?: ProductReviewsResult | null
 }) {
+  const t = useTranslations('product')
+  const locale = useLocale()
+  const tc = useTranslations('common')
   const { user } = useAuth()
   const { addItem, adding } = useCart()
   const isOwnProduct = Boolean(
@@ -152,7 +157,7 @@ export default function FoodDetails({
   const parsedSpecs = parseKeyValue(product.specifications)
   const specRows: { label: string; value: string }[] = []
 
-  if (product.brand) specRows.push({ label: 'Brand', value: product.brand })
+  if (product.brand) specRows.push({ label: t('brand'), value: product.brand })
 
   const sizeLabels = product.variants
     .filter((variant) => variant.isActive)
@@ -168,17 +173,17 @@ export default function FoodDetails({
 
   if (product.storageType) {
     specRows.push({
-      label: 'Storage type',
+      label: t('storageType'),
       value: storageLabels[product.storageType] ?? product.storageType,
     })
   }
   if (product.storageTemperature) {
     specRows.push({
-      label: 'Storage temperature',
+      label: t('storageTemp'),
       value: product.storageTemperature,
     })
   }
-  if (expiryText) specRows.push({ label: 'Expiry / Best before', value: expiryText })
+  if (expiryText) specRows.push({ label: t('expiry'), value: expiryText })
   if (product.cutType) specRows.push({ label: 'Cut type', value: product.cutType })
   if (product.sourceFarm) {
     specRows.push({ label: 'Source / Farm', value: product.sourceFarm })
@@ -223,21 +228,21 @@ export default function FoodDetails({
 
   tabs.push({
     id: 'description',
-    label: 'Description',
+    label: t('descriptionTab'),
     content: (
       <div className="space-y-4">
         {product.description ? (
           <p className="whitespace-pre-line text-sm leading-7 text-muted-foreground">
-            {product.description}
+            {localize(locale, product.description, product.descriptionBn)}
           </p>
         ) : (
           <p className="text-sm text-muted-foreground">
-            No description has been provided for this product yet.
+            {t('descriptionEmpty')}
           </p>
         )}
         {product.details ? (
           <div className={cn(product.description && 'border-t pt-4')}>
-            <h3 className="text-sm font-semibold text-foreground">Details</h3>
+            <h3 className="text-sm font-semibold text-foreground">{t('detailsTitle')}</h3>
             <p className="mt-1.5 whitespace-pre-line text-sm leading-7 text-muted-foreground">
               {product.details}
             </p>
@@ -250,7 +255,7 @@ export default function FoodDetails({
   if (specRows.length > 0 || parsedSpecs.plainLines.length > 0) {
     tabs.push({
       id: 'specifications',
-      label: 'Specifications',
+      label: t('specificationsTab'),
       content: (
         <div className="space-y-4">
           {specRows.length > 0 ? (
@@ -290,7 +295,7 @@ export default function FoodDetails({
   if (benefitLines.length > 0) {
     tabs.push({
       id: 'benefits',
-      label: 'Benefits',
+      label: t('benefitsTab'),
       content: (
         <ul className="space-y-2.5 text-sm leading-relaxed text-muted-foreground">
           {benefitLines.map((line, index) => (
@@ -307,13 +312,13 @@ export default function FoodDetails({
   if (instructionLines.length > 0 || hasStorageInfo) {
     tabs.push({
       id: 'instructions',
-      label: 'Instructions / Storage',
+      label: t('instructionsTab'),
       content: (
         <div className="space-y-4">
           {instructionLines.length > 0 ? (
             <div>
               <h3 className="text-sm font-semibold text-foreground">
-                How to use / store
+                {t('howToUse')}
               </h3>
               <ul className="mt-2 space-y-1.5 text-sm leading-7 text-muted-foreground">
                 {instructionLines.map((line, index) => (
@@ -379,7 +384,7 @@ export default function FoodDetails({
   if (hasNutritionInfo) {
     tabs.push({
       id: 'nutrition',
-      label: 'Ingredients & Nutrition',
+      label: t('nutritionTab'),
       content: (
         <div className="space-y-4">
           {product.ingredients ? (
@@ -395,7 +400,7 @@ export default function FoodDetails({
 
           {product.allergenInfo ? (
             <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-              <span className="font-semibold">Allergen information: </span>
+              <span className="font-semibold">Allergen: </span>
               {product.allergenInfo}
             </div>
           ) : null}
@@ -448,7 +453,7 @@ export default function FoodDetails({
 
   tabs.push({
     id: 'delivery',
-    label: 'Delivery & Return',
+    label: t('deliveryReturnTab'),
     content: (
       <div className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2">
@@ -508,12 +513,12 @@ export default function FoodDetails({
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={selectedImage}
-                alt={product.name}
+                alt={localize(locale, product.name, product.nameBn)}
                 className="h-full w-full object-contain p-2"
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">
-                No image
+                {t('noImage')}
               </div>
             )}
           </div>
@@ -548,9 +553,9 @@ export default function FoodDetails({
         <div className="flex-1 space-y-6">
           <div className="space-y-2">
             <p className="text-sm font-medium text-primary">
-              {product.category.name}
+              {localize(locale, product.category.name, product.category.nameBn)}
             </p>
-            <h1 className="text-3xl font-semibold">{product.name}</h1>
+            <h1 className="text-3xl font-semibold">{localize(locale, product.name, product.nameBn)}</h1>
 
             <div className="flex flex-wrap items-center gap-2.5">
               <RatingStars
@@ -562,8 +567,8 @@ export default function FoodDetails({
                 className="text-xs font-semibold text-primary hover:underline"
               >
                 {product.reviewCount && product.reviewCount > 0
-                  ? `See ${product.reviewCount} review${product.reviewCount === 1 ? '' : 's'}`
-                  : 'See reviews'}
+                  ? `${t('seeReviews')} (${product.reviewCount})`
+                  : t('seeReviews')}
               </a>
             </div>
 
@@ -601,12 +606,12 @@ export default function FoodDetails({
             </div>
 
             <p className="text-sm text-muted-foreground">
-              Sold by {product.seller.name}
+              {t('soldBy', { seller: product.seller.name })}
             </p>
           </div>
 
           {product.description ? (
-            <p className="max-w-[500px] leading-7">{product.description}</p>
+            <p className="max-w-[500px] leading-7">{localize(locale, product.description, product.descriptionBn)}</p>
           ) : null}
 
           {product.weeklyDiscount ? (
@@ -641,7 +646,7 @@ export default function FoodDetails({
 
           {product.variants.length > 1 ? (
             <div className="space-y-2">
-              <p className="text-sm font-medium">Choose an option</p>
+              <p className="text-sm font-medium">{t('chooseOption')}</p>
               <div className="flex flex-wrap gap-2">
                 {product.variants.map((variant) => (
                   <Button
@@ -667,15 +672,15 @@ export default function FoodDetails({
 
           {maxStock <= 0 ? (
             <p className="inline-flex items-center gap-1.5 text-sm font-medium text-destructive">
-              Out of stock
+              {t('outOfStock')}
             </p>
           ) : isLowStock ? (
             <p className="inline-flex items-center gap-1.5 text-sm font-medium text-amber-600">
-              Only {maxStock} left in stock
+              {t('onlyLeft', { count: maxStock })}
             </p>
           ) : (
             <p className="text-sm text-muted-foreground">
-              {maxStock} in stock
+              {t('inStock', { count: maxStock })}
             </p>
           )}
 
@@ -721,13 +726,11 @@ export default function FoodDetails({
 
           {cannotBuyByRole ? (
             <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
-              Only customer accounts can purchase products. Seller and admin
-              accounts cannot buy products.
+              {t('rolePurchaseWarning')}
             </p>
           ) : isOwnProduct ? (
             <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
-              This is a product from your own store. You cannot buy your own
-              products.
+              {t('ownProduct')}
             </p>
           ) : null}
 
@@ -738,12 +741,12 @@ export default function FoodDetails({
           >
             <ShoppingCart />
             {cannotBuyByRole
-              ? 'Customer Account Only'
+              ? tc('customerOnly')
               : isOwnProduct
-                ? 'Your Own Product'
+                ? tc('ownProduct')
                 : adding
                   ? 'Adding…'
-                  : 'Add To Cart'}
+                  : t('addToCart')}
           </Button>
         </div>
       </div>

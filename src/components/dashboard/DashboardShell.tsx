@@ -1,6 +1,7 @@
 'use client'
 
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
+import { useTranslations } from 'next-intl'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import {
@@ -23,6 +24,7 @@ import {
   Wallet,
 } from 'lucide-react'
 
+import LanguageSwitcher from '@/components/layout/LanguageSwitcher'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -35,58 +37,58 @@ import { cn } from '@/lib/utils'
 
 interface NavItem {
   href: string
-  label: string
+  labelKey: string
   icon: React.ComponentType<{ className?: string }>
 }
 
 const customerNav: NavItem[] = [
-  { href: '/account', label: 'Overview', icon: LayoutDashboard },
-  { href: '/account/orders', label: 'My orders', icon: ShoppingBag },
-  { href: '/account/reviews', label: 'My reviews', icon: Star },
-  { href: '/account/addresses', label: 'Delivery address', icon: MapPin },
+  { href: '/account', labelKey: 'dashboard.overview', icon: LayoutDashboard },
+  { href: '/account/orders', labelKey: 'dashboard.myOrders', icon: ShoppingBag },
+  { href: '/account/reviews', labelKey: 'dashboard.myReviews', icon: Star },
+  { href: '/account/addresses', labelKey: 'dashboard.deliveryAddress', icon: MapPin },
 ]
 
 const sellerNav: NavItem[] = [
-  { href: '/seller', label: 'Overview', icon: LayoutDashboard },
-  { href: '/seller/products', label: 'Products', icon: Package },
-  { href: '/seller/orders', label: 'Orders', icon: ShoppingBag },
+  { href: '/seller', labelKey: 'dashboard.overview', icon: LayoutDashboard },
+  { href: '/seller/products', labelKey: 'dashboard.products', icon: Package },
+  { href: '/seller/orders', labelKey: 'dashboard.orders', icon: ShoppingBag },
   {
     href: '/seller/payouts',
-    label: 'Earnings & payouts',
+    labelKey: 'dashboard.earningsPayouts',
     icon: Wallet,
   },
-  { href: '/seller/reviews', label: 'Reviews', icon: Star },
-  { href: '/seller/offers', label: 'Weekly offers', icon: BadgePercent },
-  { href: '/seller/store', label: 'Store settings', icon: Store },
-  { href: '/seller/profile', label: 'Profile', icon: UserRound },
+  { href: '/seller/reviews', labelKey: 'dashboard.reviews', icon: Star },
+  { href: '/seller/offers', labelKey: 'dashboard.weeklyOffers', icon: BadgePercent },
+  { href: '/seller/store', labelKey: 'dashboard.storeSettings', icon: Store },
+  { href: '/seller/profile', labelKey: 'dashboard.profile', icon: UserRound },
 ]
 
 const adminNav: NavItem[] = [
-  { href: '/admin', label: 'Overview', icon: LayoutDashboard },
+  { href: '/admin', labelKey: 'dashboard.overview', icon: LayoutDashboard },
   {
     href: '/admin/seller-applications',
-    label: 'Seller applications',
+    labelKey: 'dashboard.sellerApplications',
     icon: ClipboardCheck,
   },
-  { href: '/admin/sellers', label: 'Sellers', icon: Store },
-  { href: '/admin/categories', label: 'Categories', icon: FolderTree },
-  { href: '/admin/banners', label: 'Banners', icon: ImageIcon },
-  { href: '/admin/products', label: 'Products', icon: Package },
+  { href: '/admin/sellers', labelKey: 'dashboard.sellers', icon: Store },
+  { href: '/admin/categories', labelKey: 'dashboard.categories', icon: FolderTree },
+  { href: '/admin/banners', labelKey: 'dashboard.banners', icon: ImageIcon },
+  { href: '/admin/products', labelKey: 'dashboard.products', icon: Package },
   {
     href: '/admin/weekly-discounts',
-    label: 'Weekly discounts',
+    labelKey: 'dashboard.weeklyDiscounts',
     icon: BadgePercent,
   },
-  { href: '/admin/orders', label: 'Orders', icon: ShoppingBag },
-  { href: '/admin/payouts', label: 'Seller payouts', icon: Wallet },
+  { href: '/admin/orders', labelKey: 'dashboard.orders', icon: ShoppingBag },
+  { href: '/admin/payouts', labelKey: 'dashboard.sellerPayouts', icon: Wallet },
   {
     href: '/admin/delivery-slots',
-    label: 'Delivery slots',
+    labelKey: 'dashboard.deliverySlots',
     icon: Clock,
   },
-  { href: '/admin/reviews', label: 'Reviews', icon: Star },
-  { href: '/admin/users', label: 'Users', icon: UsersRound },
-  { href: '/admin/profile', label: 'Profile', icon: UserRound },
+  { href: '/admin/reviews', labelKey: 'dashboard.reviews', icon: Star },
+  { href: '/admin/users', labelKey: 'dashboard.users', icon: UsersRound },
+  { href: '/admin/profile', labelKey: 'dashboard.profile', icon: UserRound },
 ]
 
 export default function DashboardShell({
@@ -95,6 +97,7 @@ export default function DashboardShell({
   children: React.ReactNode
 }) {
   const { user, loading, logout } = useAuth()
+  const t = useTranslations()
   const pathname = usePathname()
   const router = useRouter()
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -112,15 +115,15 @@ export default function DashboardShell({
       ? '/account'
       : '/seller'
   const areaLabel = isAdminArea
-    ? 'Admin'
+    ? t('dashboard.admin')
     : isCustomerArea
-      ? 'Customer'
-      : 'Seller'
+      ? t('dashboard.customer')
+      : t('dashboard.seller')
   const areaSubtitle = isAdminArea
-    ? 'Platform administration'
+    ? t('dashboard.adminSubtitle')
     : isCustomerArea
-      ? 'Manage your orders & deliveries'
-      : 'Manage your store'
+      ? t('dashboard.customerSubtitle')
+      : t('dashboard.sellerSubtitle')
   const isActive = (href: string) =>
     href === overviewHref ? pathname === href : pathname.startsWith(href)
 
@@ -207,7 +210,7 @@ export default function DashboardShell({
             )}
           >
             <item.icon className="size-4" />
-            {item.label}
+            {t(item.labelKey)}
           </Link>
         ))}
       </nav>
@@ -219,7 +222,7 @@ export default function DashboardShell({
           className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           <ExternalLink className="size-4" />
-          Back to store
+          {t('common.backToStore')}
         </Link>
         <button
           type="button"
@@ -227,7 +230,7 @@ export default function DashboardShell({
           className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           <LogOut className="size-4" />
-          Log out
+          {t('common.logOut')}
         </button>
       </div>
     </div>
@@ -250,7 +253,7 @@ export default function DashboardShell({
               </SheetTrigger>
               <SheetContent side="left" className="w-72 p-0">
                 <SheetTitle className="sr-only">
-                  Dashboard navigation
+                  {t('dashboard.navLabel')}
                 </SheetTitle>
                 {sidebar(() => setMobileOpen(false))}
               </SheetContent>
@@ -259,7 +262,7 @@ export default function DashboardShell({
 
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold">
-              {activeItem.label}
+              {t(activeItem.labelKey)}
             </p>
             <p className="truncate text-xs text-muted-foreground">
               {areaSubtitle}
@@ -267,6 +270,7 @@ export default function DashboardShell({
           </div>
 
           <div className="ml-auto flex items-center gap-3">
+            <LanguageSwitcher className="hidden sm:inline-flex" />
             <div className="hidden text-right sm:block">
               <p className="max-w-40 truncate text-sm font-medium">
                 {user.name}
@@ -280,7 +284,7 @@ export default function DashboardShell({
                 href={isAdminArea ? '/admin/profile' : '/seller/profile'}
                 className="hidden rounded-md border px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary hover:text-primary sm:block"
               >
-                My account
+                {t('common.myAccount')}
               </Link>
             ) : null}
           </div>

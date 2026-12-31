@@ -1,6 +1,8 @@
 import { ArrowRight, Leaf, Truck } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from '@/i18n/navigation'
+
+import { getTranslations } from "next-intl/server";
 
 import { Button } from "@/components/ui/button";
 import { api, safeApi } from "@/lib/api";
@@ -8,6 +10,7 @@ import type { Category, Paginated, Product } from "@/types/api";
 import VegetableRail from "./VegetableRail";
 
 export default async function FreshVegetablesSection() {
+  const t = await getTranslations()
   const categories = await safeApi(() =>
     api.get<Category[]>("/api/v1/category"),
   );
@@ -43,18 +46,17 @@ export default async function FreshVegetablesSection() {
         <div className="relative grid items-center gap-8 px-6 py-8 sm:grid-cols-[1.05fr_0.95fr] sm:px-10 sm:py-10 lg:px-14 lg:py-12">
           <div>
             <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-[#1d3308] sm:text-4xl lg:text-5xl">
-              Fresh Vegetables
+              {t('home.freshVegetables')}
             </h2>
 
             <p className="mt-2 max-w-md text-sm leading-relaxed text-[#3c5524] sm:text-base">
-              Handpicked from local farms every morning — crisp, organic and
-              full of nutrition, delivered fresh to your door.
+              {t('home.freshVegetablesDesc')}
             </p>
 
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <Button asChild size="lg" className="rounded-full px-6">
                 <Link href={categoryHref}>
-                  Shop Vegetables
+                  {t('home.shopVegetables')}
                   <ArrowRight className="size-4" />
                 </Link>
               </Button>
@@ -62,11 +64,11 @@ export default async function FreshVegetablesSection() {
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-[#33501b]">
                 <span className="inline-flex items-center gap-1.5">
                   <Leaf className="size-3.5 text-primary" />
-                  100% Fresh &amp; Organic
+                  {t('home.freshSubBadge')}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Truck className="size-3.5 text-primary" />
-                  Delivery in 1–2 hours
+                  {t('home.deliveryInHours')}
                 </span>
               </div>
             </div>
@@ -77,7 +79,7 @@ export default async function FreshVegetablesSection() {
 
             <Image
               src="/vegetables-section.png"
-              alt="Fresh vegetables"
+              alt={t('home.vegetablesAlt')}
               width={626}
               height={352}
               priority
@@ -87,7 +89,7 @@ export default async function FreshVegetablesSection() {
 
             <span className="absolute top-2 right-2 z-20 hidden items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-semibold text-[#2f4a13] shadow-md backdrop-blur sm:inline-flex">
               <Leaf className="size-3.5 text-primary" />
-              100% Organic
+              {t('home.freshBadge')}
             </span>
           </div>
         </div>

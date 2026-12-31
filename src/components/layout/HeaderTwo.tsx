@@ -1,8 +1,9 @@
 "use client";
 
 import { BadgePercent, EllipsisVertical, PhoneCall } from "lucide-react";
-import Link from "next/link";
+import { Link } from '@/i18n/navigation'
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -16,12 +17,13 @@ import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
-  { href: "/", label: "Home" },
-  { href: "/shop", label: "Shop" },
-  { href: "/about", label: "About" },
+  { href: "/", labelKey: "common.home" },
+  { href: "/shop", labelKey: "common.shop" },
+  { href: "/about", labelKey: "common.about" },
 ];
 
 export default function HeaderTwo() {
+  const t = useTranslations();
   const pathname = usePathname();
   const { user } = useAuth();
 
@@ -33,7 +35,7 @@ export default function HeaderTwo() {
   return (
     <div className="sticky top-0 z-40 border-b border-black/5 bg-primary text-primary-foreground shadow-sm">
       <div className="mx-auto flex w-full max-w-360 items-center gap-2 px-4 py-2 sm:gap-3 sm:px-6 lg:px-8">
-        <nav className="flex items-center gap-1" aria-label="Main navigation">
+        <nav className="flex items-center gap-1" aria-label={t('common.mainNavigation')}>
           {navLinks.map((link) => {
             const active = isActive(link.href);
 
@@ -51,7 +53,7 @@ export default function HeaderTwo() {
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                 >
-                  {link.label}
+                  {t(link.labelKey)}
                 </Link>
               </Button>
             );
@@ -64,7 +66,7 @@ export default function HeaderTwo() {
             className="hidden items-center gap-1.5 rounded-full  px-3 py-1.5 text-sm font-normal transition-colors hover:underline hover:font-medium lg:flex"
           >
             <BadgePercent className="size-4" />
-            <span>Weekly Discount</span>
+            <span>{t('common.weeklyDiscount')}</span>
           </Link>
 
           <span className="hidden h-5 w-px bg-white/20 lg:block" />
@@ -78,7 +80,7 @@ export default function HeaderTwo() {
             </span>
             <span className="leading-tight">
               <span className="block text-[10px] leading-none text-white/80">
-                Hotline Number
+                {t('nav.hotlineLabel')}
               </span>
               <span className="mt-0.5 block text-xs font-semibold leading-none">
                 +9888-256-666
@@ -92,7 +94,7 @@ export default function HeaderTwo() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label="Open menu"
+                  aria-label={t('common.openMenu')}
                   className="text-primary-foreground hover:bg-white/15 hover:text-primary-foreground"
                 >
                   <EllipsisVertical />
@@ -103,7 +105,7 @@ export default function HeaderTwo() {
                   <>
                     <DropdownMenuItem asChild>
                       <Link href="/become-seller" className="w-full">
-                        Become a Seller
+                        {t('common.becomeSeller')}
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
@@ -115,7 +117,7 @@ export default function HeaderTwo() {
                     className="flex w-full items-center gap-2"
                   >
                     <BadgePercent className="size-4" />
-                    Weekly Discount!
+                    {t('common.weeklyDiscount')}
                   </Link>
                 </DropdownMenuItem>
                 <a
@@ -125,7 +127,7 @@ export default function HeaderTwo() {
                   <PhoneCall className="size-4" />
                   <span className="leading-tight">
                     <span className="block text-[10px] leading-none text-white/80">
-                      Hotline Number
+                      {t('nav.hotlineLabel')}
                     </span>
                     <span className="mt-0.5 block text-xs font-semibold leading-none">
                       +9888-256-666

@@ -1,8 +1,10 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
-import Link from "next/link";
+import { Link } from '@/i18n/navigation'
 import { useCallback, useEffect, useRef, useState } from "react";
+import { localize } from '@/lib/content';
+import { useLocale, useTranslations } from "next-intl";
 import toast from "react-hot-toast";
 
 import { Button } from "@/components/ui/button";
@@ -17,6 +19,8 @@ interface ProductGroup {
 }
 
 function ProductCard({ product }: { product: Product }) {
+  const t = useTranslations()
+  const locale = useLocale()
   const { addItem } = useCart();
 
   const variants = product.variants.filter((variant) => variant.isActive);
@@ -60,12 +64,12 @@ function ProductCard({ product }: { product: Product }) {
 
     try {
       await addItem(selectedVariant.id, 1);
-      toast.success("Added to cart");
+      toast.success(t('common.addedToBag'));
     } catch (error) {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : "Could not add this item to your cart.",
+          : t('common.couldNotAdd'),
       );
     } finally {
       setAdding(false);
@@ -83,21 +87,21 @@ function ProductCard({ product }: { product: Product }) {
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={image}
-              alt={product.name}
+              alt={localize(locale, product.name, product.nameBn)}
               className="h-full w-full object-contain transition-transform duration-300 hover:scale-105"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center rounded-md bg-muted text-[10px] text-muted-foreground">
-              No image
+              {t('common.noImage')}
             </div>
           )}
         </div>
 
         <p className="mt-2 text-[11px] italic text-muted-foreground">
-          Delivery 1-2 hours
+          {t('common.deliveryHours')}
         </p>
         <h3 className="mt-1 line-clamp-2 min-h-10 text-sm font-semibold leading-snug text-foreground">
-          {product.name}
+          {localize(locale, product.name, product.nameBn)}
         </h3>
       </Link>
 
@@ -107,7 +111,7 @@ function ProductCard({ product }: { product: Product }) {
         </span>
         {unitLabel ? (
           <span className="text-[11px] text-muted-foreground">
-            Per {unitLabel}
+            {t('common.perUnit', { unit: unitLabel })}
           </span>
         ) : null}
       </div>
@@ -117,7 +121,7 @@ function ProductCard({ product }: { product: Product }) {
           <select
             value={variantId}
             onChange={(event) => setVariantId(event.target.value)}
-            aria-label={`Choose variant for ${product.name}`}
+            aria-label={`Choose variant for ${localize(locale, product.name, product.nameBn)}`}
             className="mx-auto mb-2 flex h-8 w-full max-w-32.5 rounded-md border border-input bg-background px-2 text-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             {variants.map((variant) => (
@@ -127,7 +131,7 @@ function ProductCard({ product }: { product: Product }) {
                 disabled={variant.stock <= 0}
               >
                 {variant.label ?? variant.unit}
-                {variant.stock <= 0 ? " (Out of stock)" : ""}
+                {variant.stock <= 0 ? ` ${t('common.outOfStockOption')}` : ""}
               </option>
             ))}
           </select>
@@ -140,7 +144,7 @@ function ProductCard({ product }: { product: Product }) {
           onClick={() => void addToBag()}
         >
           <Plus className="size-4" />
-          {adding ? "Adding…" : outOfStock ? "Out of Stock" : "Add to Cart"}
+          {adding ? t('common.adding') : outOfStock ? t('common.outOfStock') : t('common.addToCart')}
         </Button>
       </div>
     </article>
@@ -152,6 +156,7 @@ export default function DailyNecessitiesTabs({
 }: {
   groups: ProductGroup[];
 }) {
+  const locale = useLocale()
   const [activeId, setActiveId] = useState(groups[0]?.category.id ?? "");
   const railRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -222,7 +227,7 @@ export default function DailyNecessitiesTabs({
                   : "border bg-white text-muted-foreground hover:text-foreground",
               )}
             >
-              {group.category.name}
+              {localize(locale, group.category.name, (group.category as { nameBn?: string | null }).nameBn)}
             </button>
           );
         })}

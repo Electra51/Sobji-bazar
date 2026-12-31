@@ -1,8 +1,9 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
-import Link from "next/link";
+import { Link } from '@/i18n/navigation'
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import toast from "react-hot-toast";
 
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,7 @@ import { ApiError, formatPrice } from "@/lib/api";
 import { useCart } from "@/lib/cart";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/types/api";
+import { localize } from '@/lib/content'
 
 const unitLabels: Record<string, string> = {
   KG: "Kg",
@@ -29,23 +31,24 @@ function getBadge(
   product: Product,
   isTopSeller: boolean,
   isMostPicked: boolean,
+  labels: { buySave: string; b2g1: string; topSeller: string; mostPicked: string },
 ): { label: string; className: string } | null {
   const name = product.name.toLowerCase();
 
   if (/buy\s*1\s*get\s*1/.test(name)) {
-    return { label: "Buy & Save", className: "bg-purple-600" };
+    return { label: labels.buySave, className: "bg-purple-600" };
   }
 
   if (/buy\s*2\s*get\s*1|\bb2g1\b/.test(name)) {
-    return { label: "B2G1", className: "bg-purple-600" };
+    return { label: labels.b2g1, className: "bg-purple-600" };
   }
 
   if (isTopSeller) {
-    return { label: "Top Seller", className: "bg-teal-600" };
+    return { label: labels.topSeller, className: "bg-teal-600" };
   }
 
   if (isMostPicked) {
-    return { label: "Most Picked", className: "bg-orange-500" };
+    return { label: labels.mostPicked, className: "bg-orange-500" };
   }
 
   return null;
@@ -60,6 +63,8 @@ function ProductCard({
   isTopSeller: boolean;
   isMostPicked: boolean;
 }) {
+  const t = useTranslations();
+  const locale = useLocale();
   const { addItem } = useCart();
 
   const variants = product.variants.filter((variant) => variant.isActive);
@@ -97,7 +102,12 @@ function ProductCard({
   const hasDiscount = mrp != null && price != null && mrp > price;
   const discountAmount =
     hasDiscount && mrp != null && price != null ? mrp - price : null;
-  const badge = getBadge(product, isTopSeller, isMostPicked);
+  const badge = getBadge(product, isTopSeller, isMostPicked, {
+    buySave: t('common.buySave'),
+    b2g1: t('common.b2g1'),
+    topSeller: t('common.topSeller'),
+    mostPicked: t('common.mostPicked'),
+  });
   const unitLabel =
     selectedVariant?.label ??
     (selectedVariant?.unit ? unitLabels[selectedVariant.unit] : "") ??
@@ -111,12 +121,12 @@ function ProductCard({
 
     try {
       await addItem(selectedVariant.id, 1);
-      toast.success("Added to cart");
+      toast.success(t('common.addedToBag'));
     } catch (error) {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : "Could not add this item to your cart.",
+          : t('common.couldNotAdd'),
       );
     } finally {
       setAdding(false);
@@ -157,21 +167,21 @@ function ProductCard({
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={image}
-              alt={product.name}
+              alt={localize(locale, product.name, product.nameBn)}
               className="h-full w-full object-contain transition-transform duration-300 hover:scale-105"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center rounded-md bg-muted text-[10px] text-muted-foreground">
-              No image
+              {t('common.noImage')}
             </div>
           )}
         </div>
 
         <p className="mt-2 text-[11px] italic text-muted-foreground">
-          Delivery 1-2 hours
+          {t('common.deliveryHours')}
         </p>
         <h3 className="mt-1 line-clamp-2 min-h-10 text-sm font-bold leading-snug text-foreground">
-          {product.name}
+          {localize(locale, product.name, product.nameBn)}
         </h3>
       </Link>
 
@@ -186,7 +196,7 @@ function ProductCard({
         </span>
         {unitLabel ? (
           <span className="text-[11px] text-muted-foreground">
-            Per {unitLabel}
+            {t('common.perUnit', { unit: unitLabel })}
           </span>
         ) : null}
       </div>
@@ -196,7 +206,7 @@ function ProductCard({
           <select
             value={variantId}
             onChange={(event) => setVariantId(event.target.value)}
-            aria-label={`Choose variant for ${product.name}`}
+            aria-label={`Choose variant for ${localize(locale, product.name, product.nameBn)}`}
             className="mx-auto mb-2 flex h-8 w-full max-w-32.5 rounded-md border border-input bg-background px-2 text-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             {variants.map((variant) => (
@@ -206,7 +216,7 @@ function ProductCard({
                 disabled={variant.stock <= 0}
               >
                 {variant.label ?? variant.unit}
-                {variant.stock <= 0 ? " (Out of stock)" : ""}
+                {variant.stock <= 0 ? ` ${t('common.outOfStockOption')}` : ""}
               </option>
             ))}
           </select>
@@ -219,7 +229,7 @@ function ProductCard({
           onClick={() => void addToBag()}
         >
           <Plus className="size-4" />
-          {adding ? "Adding…" : outOfStock ? "Out of Stock" : "Add to Cart"}
+          {adding ? t('common.adding') : outOfStock ? t('common.outOfStock') : t('common.addToCart')}
         </Button>
       </div>
     </article>

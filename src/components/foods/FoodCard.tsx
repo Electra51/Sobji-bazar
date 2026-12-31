@@ -1,8 +1,9 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import Link from "next/link";
+import { Link } from '@/i18n/navigation'
 import { useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import toast from "react-hot-toast";
 
 import RatingStars from "@/components/home/RatingStars";
@@ -11,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { ApiError, formatPrice } from "@/lib/api";
 import { useCart } from "@/lib/cart";
 import type { Product } from "@/types/api";
+import { localize } from '@/lib/content'
 
 const unitLabels: Record<string, string> = {
   KG: "Kg",
@@ -27,6 +29,8 @@ const formatDiscount = (amount: number) =>
     : `৳${amount.toFixed(2).replace(/\.?0+$/, "")}`;
 
 export default function FoodCard({ product }: { product: Product }) {
+  const t = useTranslations();
+  const locale = useLocale();
   const { addItem } = useCart();
 
   const variants = product.variants.filter((variant) => variant.isActive);
@@ -84,12 +88,12 @@ export default function FoodCard({ product }: { product: Product }) {
 
     try {
       await addItem(selectedVariant.id, 1);
-      toast.success("Added to cart");
+      toast.success(t('common.addedToBag'));
     } catch (error) {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : "Could not add this item to your cart.",
+          : t('common.couldNotAdd'),
       );
     } finally {
       setAdding(false);
@@ -99,7 +103,7 @@ export default function FoodCard({ product }: { product: Product }) {
   return (
     <article className="relative flex h-full w-full flex-col items-center rounded-xl border bg-card p-4 pt-6 text-center shadow-sm transition-shadow hover:shadow-md">
       <span className="absolute top-2.5 left-3 z-10 max-w-[55%] truncate text-xs text-muted-foreground">
-        {product.category.name}
+        {localize(locale, product.category.name, product.category.nameBn)}
       </span>
       <WishlistButton productId={product.id} />
 
@@ -124,27 +128,27 @@ export default function FoodCard({ product }: { product: Product }) {
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={image}
-              alt={product.name}
+              alt={localize(locale, product.name, product.nameBn)}
               className="h-full w-full object-contain transition-transform duration-300 hover:scale-105"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center rounded-md bg-muted text-[10px] text-muted-foreground">
-              No image
+              {t('common.noImage')}
             </div>
           )}
 
           {product.weeklyDiscount ? (
             <span className="absolute bottom-0 left-0 rounded-md bg-primary px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm">
-              Weekly Discount
+              {t('common.weeklyDiscount')}
             </span>
           ) : null}
         </div>
 
         <p className="mt-2 text-[11px] italic text-muted-foreground">
-          Delivery 1-2 hours
+          {t('common.deliveryHours')}
         </p>
         <h3 className="mt-1 line-clamp-2 min-h-10 text-sm font-semibold leading-snug text-foreground">
-          {product.name}
+          {localize(locale, product.name, product.nameBn)}
         </h3>
       </Link>
 
@@ -159,7 +163,7 @@ export default function FoodCard({ product }: { product: Product }) {
         </span>
         {unitLabel ? (
           <span className="text-[11px] text-muted-foreground">
-            Per {unitLabel}
+            {t('common.perUnit', { unit: unitLabel })}
           </span>
         ) : null}
       </div>
@@ -176,7 +180,7 @@ export default function FoodCard({ product }: { product: Product }) {
           <select
             value={variantId}
             onChange={(event) => setVariantId(event.target.value)}
-            aria-label={`Choose variant for ${product.name}`}
+            aria-label={`Choose variant for ${localize(locale, product.name, product.nameBn)}`}
             className="mx-auto mb-2 flex h-8 w-full max-w-[150px] rounded-md border border-input bg-background px-2 text-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             {variants.map((variant) => (
@@ -186,7 +190,7 @@ export default function FoodCard({ product }: { product: Product }) {
                 disabled={variant.stock <= 0}
               >
                 {variant.label ?? unitLabels[variant.unit] ?? variant.unit}
-                {variant.stock <= 0 ? " (Out of stock)" : ""}
+                {variant.stock <= 0 ? ` ${t('common.outOfStockOption')}` : ""}
               </option>
             ))}
           </select>
@@ -199,7 +203,7 @@ export default function FoodCard({ product }: { product: Product }) {
           onClick={() => void addToBag()}
         >
           <Plus className="size-4" />
-          {adding ? "Adding…" : outOfStock ? "Out of Stock" : "Add to Cart"}
+          {adding ? t('common.adding') : outOfStock ? t('common.outOfStock') : t('common.addToCart')}
         </Button>
       </div>
     </article>

@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
+import { useTranslations } from 'next-intl'
+import { Link } from '@/i18n/navigation'
 import { Check, ChevronDown, Headphones, MapPin, Truck } from 'lucide-react'
 
 import {
@@ -14,33 +15,34 @@ import {
 } from '@/components/ui/dropdown-menu'
 
 const locations = [
-  'Dhaka, Bangladesh',
-  'Chattogram, Bangladesh',
-  'Sylhet, Bangladesh',
-  'Khulna, Bangladesh',
-  'Rajshahi, Bangladesh',
-  'Barishal, Bangladesh',
-  'Rangpur, Bangladesh',
-  'Mymensingh, Bangladesh',
-]
+  'dhaka',
+  'chattogram',
+  'sylhet',
+  'khulna',
+  'rajshahi',
+  'barishal',
+  'rangpur',
+  'mymensingh',
+] as const
 
 const storageKey = 'sobjibazar.location'
 
 export default function TopLocationBar() {
-  const [location, setLocation] = useState(locations[0])
+  const t = useTranslations('topbar')
+  const [location, setLocation] = useState<(typeof locations)[number]>(locations[0])
 
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(storageKey)
-      if (saved && locations.includes(saved)) {
-        setLocation(saved)
+      if (saved && locations.includes(saved as (typeof locations)[number])) {
+        setLocation(saved as (typeof locations)[number])
       }
     } catch {
       // Ignore storage access errors (e.g. private browsing).
     }
   }, [])
 
-  const selectLocation = (value: string) => {
+  const selectLocation = (value: (typeof locations)[number]) => {
     setLocation(value)
 
     try {
@@ -58,16 +60,16 @@ export default function TopLocationBar() {
             <button
               type="button"
               className="flex items-center gap-1.5 rounded-md px-1 py-0.5 text-left outline-none transition-colors hover:text-primary focus-visible:text-primary"
-              aria-label="Choose delivery location"
+              aria-label={t('chooseDeliveryLocation')}
             >
               <MapPin className="size-4 text-primary" />
-              <span className="text-muted-foreground">Deliver to:</span>
-              <span className="font-medium">{location}</span>
+              <span className="text-muted-foreground">{t('deliverTo')}</span>
+              <span className="font-medium">{t(`locations.${location}`)}</span>
               <ChevronDown className="size-3.5 text-muted-foreground" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-56">
-            <DropdownMenuLabel>Choose your location</DropdownMenuLabel>
+            <DropdownMenuLabel>{t('chooseLocation')}</DropdownMenuLabel>
             <DropdownMenuSeparator />
             {locations.map((item) => (
               <DropdownMenuItem
@@ -75,7 +77,7 @@ export default function TopLocationBar() {
                 onClick={() => selectLocation(item)}
                 className="flex items-center justify-between gap-2"
               >
-                <span>{item}</span>
+                <span>{t(`locations.${item}`)}</span>
                 {item === location ? (
                   <Check className="size-4 text-primary" />
                 ) : null}
@@ -87,7 +89,7 @@ export default function TopLocationBar() {
         <div className="ml-auto hidden items-center gap-4 text-xs text-muted-foreground sm:flex">
           <span className="inline-flex items-center gap-1.5">
             <Truck className="size-3.5 text-primary" />
-            Free delivery on ৳1000+
+            {t('freeDelivery')}
           </span>
           <span className="h-3.5 w-px bg-border" />
           <Link
@@ -95,7 +97,7 @@ export default function TopLocationBar() {
             className="inline-flex items-center gap-1.5 transition-colors hover:text-primary"
           >
             <Headphones className="size-3.5 text-primary" />
-            Help &amp; Support
+            {t('helpSupport')}
           </Link>
         </div>
       </div>

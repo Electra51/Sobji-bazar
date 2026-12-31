@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import { Link } from '@/i18n/navigation'
 import {
   ChevronDown,
   LayoutDashboard,
@@ -17,9 +17,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { useTranslations } from 'next-intl'
+
 import { useAuth } from '@/lib/auth'
 
 export default function AuthButtons() {
+  const t = useTranslations()
   const { user, loading, logout } = useAuth()
 
   if (loading) {
@@ -62,7 +65,7 @@ export default function AuthButtons() {
           size="sm"
           className="hidden sm:inline-flex"
         >
-          <Link href="/become-seller">Become a Seller</Link>
+          <Link href="/become-seller">{t('common.becomeSeller')}</Link>
         </Button>
       ) : null}
 
@@ -70,7 +73,7 @@ export default function AuthButtons() {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button size="sm" variant="outline" className="gap-1.5">
-              Hi, {user.name.split(' ')[0] || 'there'}
+              {t('common.hi', { name: user.name.split(' ')[0] || 'there' })}
               <ChevronDown className="size-3.5 text-muted-foreground" />
             </Button>
           </DropdownMenuTrigger>
@@ -87,13 +90,13 @@ export default function AuthButtons() {
             <DropdownMenuItem asChild>
               <Link href={dashboardHref} className="w-full">
                 <LayoutDashboard />
-                Dashboard
+                {t('common.dashboard')}
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href={profileHref} className="w-full">
                 <UserRound />
-                Profile
+                {t('common.profile')}
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
@@ -102,13 +105,13 @@ export default function AuthButtons() {
               className="text-destructive focus:text-destructive"
             >
               <LogOut />
-              Log out
+              {t('common.logOut')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       ) : (
         <Button asChild size="sm">
-          <Link href="/login">Sign In</Link>
+          <Link href="/login">{t('common.signIn')}</Link>
         </Button>
       )}
     </div>

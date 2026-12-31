@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useTranslations } from 'next-intl'
 
 interface TimeLeft {
   days: number
@@ -36,6 +37,7 @@ const getTimeLeft = (target: Date): TimeLeft => {
 }
 
 export default function DealCountdown() {
+  const t = useTranslations('common')
   const [timeLeft, setTimeLeft] = useState<TimeLeft | null>(null)
 
   useEffect(() => {
@@ -59,7 +61,7 @@ export default function DealCountdown() {
     <div
       className="flex items-center gap-2"
       role="timer"
-      aria-label="Deal of the week countdown"
+      aria-label={t('dealTimerAria')}
     >
       {items.map((item) => (
         <div
