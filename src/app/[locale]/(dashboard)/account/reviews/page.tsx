@@ -33,6 +33,7 @@ const StarRow = ({ rating }: { rating: number }) => (
 
 export default function MyReviewsPage() {
   const t = useTranslations('account')
+  const td = useTranslations('dashboardShared')
   const [page, setPage] = useState(1)
   const [data, setData] = useState<Paginated<Review> | null>(null)
   const [loading, setLoading] = useState(true)
@@ -54,7 +55,7 @@ export default function MyReviewsPage() {
       toast.error(
         error instanceof ApiError
           ? error.message
-: t('myReviewsDesc'),
+: td('reviews.loadError'),
       )
     } finally {
       setLoading(false)
@@ -96,7 +97,7 @@ export default function MyReviewsPage() {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not update your review.',
+          : td('reviews.updateError'),
       )
     } finally {
       setPendingId(null)
@@ -104,7 +105,7 @@ export default function MyReviewsPage() {
   }
 
   const deleteReview = async (review: Review) => {
-    if (!window.confirm('Delete your review?')) return
+    if (!window.confirm(td('reviews.deleteConfirm'))) return
 
     setPendingId(review.id)
 
@@ -127,7 +128,7 @@ export default function MyReviewsPage() {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not delete your review.',
+          : td('reviews.deleteError'),
       )
     } finally {
       setPendingId(null)
@@ -192,7 +193,7 @@ export default function MyReviewsPage() {
                           <button
                             key={value}
                             type="button"
-                            aria-label={`${value} star${value === 1 ? '' : 's'}`}
+                            aria-label={td('reviews.starLabel', { value })}
                             onClick={() => setRating(value)}
                             className="rounded p-0.5 transition-transform hover:scale-110"
                           >
@@ -216,7 +217,7 @@ export default function MyReviewsPage() {
                         onChange={(event) => setComment(event.target.value)}
                         rows={3}
                         maxLength={2000}
-                        placeholder="Share your experience (optional)"
+                        placeholder={td('reviews.commentPlaceholder')}
                       />
 
                       <div className="flex flex-wrap gap-2">
@@ -300,10 +301,10 @@ export default function MyReviewsPage() {
                 disabled={page <= 1}
                 onClick={() => setPage((current) => Math.max(1, current - 1))}
               >
-                Previous
+                {td('reviews.previous')}
               </Button>
               <span className="text-xs text-muted-foreground">
-                Page {data.meta.page} of {data.meta.totalPages}
+                {td('reviews.pageInfo', { page: data.meta.page, total: data.meta.totalPages })}
               </span>
               <Button
                 variant="outline"
@@ -315,7 +316,7 @@ export default function MyReviewsPage() {
                   )
                 }
               >
-                Next
+                {td('reviews.next')}
               </Button>
             </div>
           ) : null}

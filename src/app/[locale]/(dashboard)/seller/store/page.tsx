@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 
@@ -19,6 +20,7 @@ function StoreForm({
   profile: SellerProfile
   onUpdated: (profile: SellerProfile) => void
 }) {
+  const t = useTranslations('sellerPages')
   const [name, setName] = useState(profile.name)
   const [description, setDescription] = useState(profile.description ?? '')
   const [contactNumber, setContactNumber] = useState(
@@ -54,12 +56,12 @@ function StoreForm({
       })
 
       onUpdated(updated)
-      toast.success('Store settings updated')
+      toast.success(t('store.updateSuccess'))
     } catch (submitError) {
       setError(
         submitError instanceof ApiError
           ? submitError.message
-          : 'Could not update the store.',
+          : t('store.updateError'),
       )
     } finally {
       setSubmitting(false)
@@ -69,10 +71,10 @@ function StoreForm({
   return (
     <form className="space-y-5" onSubmit={handleSubmit}>
       <Card className="space-y-4 p-5">
-        <h2 className="font-semibold">Store profile</h2>
+        <h2 className="font-semibold">{t('store.storeProfile')}</h2>
 
         <div className="space-y-2">
-          <Label htmlFor="store-name">Store name</Label>
+          <Label htmlFor="store-name">{t('store.storeName')}</Label>
           <Input
             id="store-name"
             required
@@ -82,7 +84,9 @@ function StoreForm({
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="store-description">Description</Label>
+          <Label htmlFor="store-description">
+            {t('store.description')}
+          </Label>
           <Textarea
             id="store-description"
             rows={3}
@@ -93,7 +97,9 @@ function StoreForm({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="store-contact">Contact number</Label>
+            <Label htmlFor="store-contact">
+              {t('store.contactNumber')}
+            </Label>
             <Input
               id="store-contact"
               value={contactNumber}
@@ -102,7 +108,7 @@ function StoreForm({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="store-minOrder">Minimum order (৳)</Label>
+            <Label htmlFor="store-minOrder">{t('store.minOrder')}</Label>
             <Input
               id="store-minOrder"
               type="number"
@@ -115,7 +121,7 @@ function StoreForm({
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="store-address">Store address</Label>
+          <Label htmlFor="store-address">{t('store.storeAddress')}</Label>
           <Textarea
             id="store-address"
             rows={2}
@@ -126,7 +132,7 @@ function StoreForm({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="store-logo">Logo URL</Label>
+            <Label htmlFor="store-logo">{t('store.logoUrl')}</Label>
             <Input
               id="store-logo"
               value={logo}
@@ -136,7 +142,7 @@ function StoreForm({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="store-banner">Banner URL</Label>
+            <Label htmlFor="store-banner">{t('store.bannerUrl')}</Label>
             <Input
               id="store-banner"
               value={banner}
@@ -152,7 +158,7 @@ function StoreForm({
             checked={vacationMode}
             onChange={(event) => setVacationMode(event.target.checked)}
           />
-          Vacation mode (pause new orders)
+          {t('store.vacationModeLabel')}
         </label>
 
         {error ? (
@@ -162,7 +168,7 @@ function StoreForm({
         ) : null}
 
         <Button type="submit" disabled={submitting}>
-          {submitting ? 'Saving…' : 'Save changes'}
+          {submitting ? t('store.saving') : t('store.saveChanges')}
         </Button>
       </Card>
     </form>
@@ -170,6 +176,7 @@ function StoreForm({
 }
 
 export default function SellerStorePage() {
+  const t = useTranslations('sellerPages')
   const [profile, setProfile] = useState<SellerProfile | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -186,7 +193,7 @@ export default function SellerStorePage() {
           toast.error(
             error instanceof ApiError
               ? error.message
-              : 'Could not load your store.',
+              : t('store.loadError'),
           )
         }
       })
@@ -197,7 +204,7 @@ export default function SellerStorePage() {
     return () => {
       active = false
     }
-  }, [])
+  }, [t])
 
   if (loading) {
     return <div className="h-96 animate-pulse rounded-xl bg-muted" />
@@ -206,7 +213,7 @@ export default function SellerStorePage() {
   if (!profile) {
     return (
       <Card className="p-6 text-sm text-muted-foreground">
-        Store profile not found.
+        {t('store.notFound')}
       </Card>
     )
   }
@@ -214,8 +221,8 @@ export default function SellerStorePage() {
   return (
     <div>
       <PageHeader
-        title="Store settings"
-        description="Update the details customers see when they shop from you."
+        title={t('store.title')}
+        description={t('store.description')}
       />
 
       <div className="grid gap-4 lg:grid-cols-[1.3fr_0.7fr]">
@@ -223,27 +230,35 @@ export default function SellerStorePage() {
 
         <div className="space-y-4">
           <Card className="space-y-3 p-5 text-sm">
-            <h2 className="font-semibold">Store status</h2>
+            <h2 className="font-semibold">{t('store.storeStatus')}</h2>
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Active</span>
+              <span className="text-muted-foreground">
+                {t('store.active')}
+              </span>
               <span className="font-medium">
-                {profile.isActive ? 'Yes' : 'No'}
+                {profile.isActive ? t('store.yes') : t('store.no')}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Vacation mode</span>
+              <span className="text-muted-foreground">
+                {t('store.vacationMode')}
+              </span>
               <span className="font-medium">
-                {profile.vacationMode ? 'On' : 'Off'}
+                {profile.vacationMode ? t('store.on') : t('store.off')}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Commission</span>
+              <span className="text-muted-foreground">
+                {t('store.commission')}
+              </span>
               <span className="font-medium">
                 {profile.commissionRate}%
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Average rating</span>
+              <span className="text-muted-foreground">
+                {t('store.averageRating')}
+              </span>
               <span className="font-medium">
                 {profile.averageRating
                   ? profile.averageRating.toFixed(1)
@@ -251,7 +266,9 @@ export default function SellerStorePage() {
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Minimum order</span>
+              <span className="text-muted-foreground">
+                {t('store.minimumOrder')}
+              </span>
               <span className="font-medium">
                 {formatPrice(profile.minOrderAmount)}
               </span>
@@ -259,8 +276,7 @@ export default function SellerStorePage() {
           </Card>
 
           <Card className="p-5 text-sm text-muted-foreground">
-            Product changes and new products are reviewed by an admin before
-            they appear in the storefront.
+            {t('store.reviewNote')}
           </Card>
         </div>
       </div>

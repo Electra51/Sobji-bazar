@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { Eye, EyeOff, Star } from 'lucide-react'
 import toast from 'react-hot-toast'
 
@@ -12,12 +13,13 @@ import { ApiError, api, priceRange } from '@/lib/api'
 import type { Paginated, Product } from '@/types/api'
 
 const visibilityOptions = [
-  { value: '', label: 'All products' },
-  { value: 'false', label: 'Visible' },
-  { value: 'true', label: 'Hidden' },
-]
+  { value: '', labelKey: 'allProducts' },
+  { value: 'false', labelKey: 'visible' },
+  { value: 'true', labelKey: 'hidden' },
+] as const
 
 export default function AdminProductsPage() {
+  const t = useTranslations('adminContent')
   const [visibility, setVisibility] = useState('')
   const [page, setPage] = useState(1)
   const [data, setData] = useState<Paginated<Product> | null>(null)
@@ -44,12 +46,12 @@ export default function AdminProductsPage() {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not load products.',
+          : t('products.couldNotLoad'),
       )
     } finally {
       setLoading(false)
     }
-  }, [page, visibility])
+  }, [page, visibility, t])
 
   useEffect(() => {
     void load()
@@ -64,15 +66,15 @@ export default function AdminProductsPage() {
       })
       toast.success(
         hidden
-          ? 'Product hidden from the storefront'
-          : 'Product is now visible on the storefront',
+          ? t('products.hiddenSuccess')
+          : t('products.visibleSuccess'),
       )
       await load()
     } catch (error) {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not update product visibility.',
+          : t('products.couldNotUpdateVisibility'),
       )
     } finally {
       setPendingId(null)
@@ -88,15 +90,15 @@ export default function AdminProductsPage() {
       })
       toast.success(
         product.isFeatured
-          ? 'Removed from Featured Products'
-          : 'Marked as Featured Product',
+          ? t('products.featuredRemoved')
+          : t('products.featuredMarked'),
       )
       await load()
     } catch (error) {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not update featured status.',
+          : t('products.couldNotUpdateFeatured'),
       )
     } finally {
       setPendingId(null)
@@ -106,8 +108,8 @@ export default function AdminProductsPage() {
   return (
     <div>
       <PageHeader
-        title="Products"
-        description="Manage all products. Hide faulty products from the storefront or feature selected products on the homepage."
+        title={t('products.pageTitle')}
+        description={t('products.pageDescription')}
       />
 
       <div className="mb-4 flex flex-wrap gap-2">
@@ -121,7 +123,7 @@ export default function AdminProductsPage() {
               setPage(1)
             }}
           >
-            {option.label}
+            {t(`products.${option.labelKey}`)}
           </Button>
         ))}
       </div>
@@ -130,8 +132,8 @@ export default function AdminProductsPage() {
         <div className="h-72 animate-pulse rounded-xl bg-muted" />
       ) : !data?.items.length ? (
         <EmptyState
-          title="No products found"
-          description="Products matching this filter will appear here."
+          title={t('products.noProducts')}
+          description={t('products.noProductsDesc')}
         />
       ) : (
         <>
@@ -152,16 +154,16 @@ export default function AdminProductsPage() {
                       {product.isFeatured ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">
                           <Star className="size-3 fill-amber-500 text-amber-500" />
-                          Featured
+                          {t('products.featured')}
                         </span>
                       ) : null}
                       {product.isHiddenByAdmin ? (
                         <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-medium text-red-700">
-                          Hidden from storefront
+                          {t('products.hiddenFromStorefront')}
                         </span>
                       ) : (
                         <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
-                          Visible
+                          {t('products.visible')}
                         </span>
                       )}
                     </div>
@@ -179,19 +181,27 @@ export default function AdminProductsPage() {
 
                 <div className="mt-3 flex flex-wrap gap-4 text-sm">
                   <p>
-                    <span className="text-muted-foreground">Brand:</span>{' '}
+                    <span className="text-muted-foreground">
+                      {t('products.brand')}
+                    </span>{' '}
                     {product.brand || product.seller.name}
                   </p>
                   <p>
-                    <span className="text-muted-foreground">Price:</span>{' '}
+                    <span className="text-muted-foreground">
+                      {t('products.price')}
+                    </span>{' '}
                     {priceRange(product.minPrice, product.maxPrice)}
                   </p>
                   <p>
-                    <span className="text-muted-foreground">Variants:</span>{' '}
+                    <span className="text-muted-foreground">
+                      {t('products.variants')}
+                    </span>{' '}
                     {product.variants.length}
                   </p>
                   <p>
-                    <span className="text-muted-foreground">Submitted:</span>{' '}
+                    <span className="text-muted-foreground">
+                      {t('products.submitted')}
+                    </span>{' '}
                     {new Date(product.createdAt).toLocaleDateString()}
                   </p>
                 </div>
@@ -208,12 +218,12 @@ export default function AdminProductsPage() {
                     {product.isHiddenByAdmin ? (
                       <>
                         <Eye className="size-4" />
-                        Show on storefront
+                        {t('products.showOnStorefront')}
                       </>
                     ) : (
                       <>
                         <EyeOff className="size-4" />
-                        Hide product
+                        {t('products.hideProduct')}
                       </>
                     )}
                   </Button>
@@ -233,8 +243,8 @@ export default function AdminProductsPage() {
                         }
                       />
                       {product.isFeatured
-                        ? 'Remove from Featured'
-                        : 'Feature on Homepage'}
+                        ? t('products.removeFromFeatured')
+                        : t('products.featureOnHomepage')}
                     </Button>
                   ) : null}
                 </div>
@@ -244,7 +254,10 @@ export default function AdminProductsPage() {
 
           <div className="mt-4 flex items-center justify-between text-sm">
             <p className="text-muted-foreground">
-              Page {data.meta.page} of {Math.max(1, data.meta.totalPages)}
+              {t('products.pageOf', {
+                page: data.meta.page,
+                total: Math.max(1, data.meta.totalPages),
+              })}
             </p>
             <div className="flex gap-2">
               <Button
@@ -253,7 +266,7 @@ export default function AdminProductsPage() {
                 disabled={page <= 1}
                 onClick={() => setPage((current) => current - 1)}
               >
-                Previous
+                {t('products.previous')}
               </Button>
               <Button
                 size="sm"
@@ -261,7 +274,7 @@ export default function AdminProductsPage() {
                 disabled={page >= data.meta.totalPages}
                 onClick={() => setPage((current) => current + 1)}
               >
-                Next
+                {t('products.next')}
               </Button>
             </div>
           </div>

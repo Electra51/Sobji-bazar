@@ -1,6 +1,7 @@
 'use client'
 
 import { Link } from '@/i18n/navigation'
+import { useTranslations } from 'next-intl'
 import { useParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
@@ -13,6 +14,7 @@ import { ApiError, api } from '@/lib/api'
 import type { Category, Product } from '@/types/api'
 
 export default function EditProductPage() {
+  const t = useTranslations('sellerPages')
   const params = useParams<{ id: string }>()
   const productId = params.id
 
@@ -40,7 +42,7 @@ export default function EditProductPage() {
           toast.error(
             error instanceof ApiError
               ? error.message
-              : 'Could not load this product.',
+              : t('productEdit.loadError'),
           )
         }
       })
@@ -51,16 +53,18 @@ export default function EditProductPage() {
     return () => {
       active = false
     }
-  }, [productId])
+  }, [productId, t])
 
   return (
     <div>
       <PageHeader
-        title="Edit product"
-        description="Update product details and stock. Changes go live immediately."
+        title={t('productEdit.title')}
+        description={t('productEdit.description')}
         actions={
           <Button asChild variant="outline">
-            <Link href="/seller/products">Back to products</Link>
+            <Link href="/seller/products">
+              {t('productEdit.backToProducts')}
+            </Link>
           </Button>
         }
       />
@@ -69,7 +73,7 @@ export default function EditProductPage() {
         <div className="h-96 animate-pulse rounded-xl bg-muted" />
       ) : !product ? (
         <Card className="p-6 text-sm text-muted-foreground">
-          Product not found.
+          {t('productEdit.notFound')}
         </Card>
       ) : (
         <ProductForm product={product} categories={categories} />

@@ -1,6 +1,7 @@
 'use client'
 
 import { Link } from '@/i18n/navigation'
+import { useTranslations } from 'next-intl'
 import { useParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
@@ -23,8 +24,14 @@ const adminTransitions: Record<string, string[]> = {
 }
 
 export default function AdminOrderDetailPage() {
+  const t = useTranslations('adminOps')
   const params = useParams<{ id: string }>()
   const orderId = params.id
+
+  const statusLabel = (status: string) =>
+    t.has(`statusLabels.${status}`)
+      ? t(`statusLabels.${status}`)
+      : formatStatus(status)
 
   const [order, setOrder] = useState<Order | null>(null)
   const [loading, setLoading] = useState(true)
@@ -44,17 +51,16 @@ export default function AdminOrderDetailPage() {
         `/api/v1/order/admin/${orderId}`,
       )
       setOrder(freshOrder)
-      const labels = {
-        CONFIRM: 'confirmed',
-        OUT_FOR_DELIVERY: 'out for delivery',
-        DELIVERED: 'delivered',
-      }
-      toast.success(`Order marked ${labels[action]}`)
+      toast.success(
+        t('orderDetail.orderMarked', {
+          status: t(`orderDetail.bulkStatus.${action}`),
+        }),
+      )
     } catch (error) {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not update the order status.',
+          : t('orderDetail.updateStatusError'),
       )
     } finally {
       setBulkUpdating(false)
@@ -67,7 +73,7 @@ export default function AdminOrderDetailPage() {
   ) => {
     if (
       nextStatus === 'CANCELLED' &&
-      !window.confirm('Cancel this seller package?')
+      !window.confirm(t('orderDetail.cancelPackageConfirm'))
     ) {
       return
     }
@@ -83,12 +89,16 @@ export default function AdminOrderDetailPage() {
         `/api/v1/order/admin/${orderId}`,
       )
       setOrder(freshOrder)
-      toast.success(`Package marked ${formatStatus(nextStatus).toLowerCase()}`)
+      toast.success(
+        t('orderDetail.packageMarked', {
+          status: statusLabel(nextStatus).toLowerCase(),
+        }),
+      )
     } catch (error) {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not update the delivery status.',
+          : t('orderDetail.updateDeliveryError'),
       )
     } finally {
       setUpdatingPackageId(null)
@@ -111,7 +121,7 @@ export default function AdminOrderDetailPage() {
           toast.error(
             error instanceof ApiError
               ? error.message
-              : 'Could not load this order.',
+              : t('orderDetail.loadError'),
           )
         }
       })
@@ -136,7 +146,7 @@ export default function AdminOrderDetailPage() {
   if (!order) {
     return (
       <Card className="p-6 text-sm text-muted-foreground">
-        Order not found.
+        {t('orderDetail.notFound')}
       </Card>
     )
   }
@@ -154,13 +164,17 @@ export default function AdminOrderDetailPage() {
   return (
     <div>
       <PageHeader
-        title={`Order ${order.orderNumber}`}
-        description={`Placed ${new Date(order.placedAt).toLocaleString()}`}
+        title={t('orderDetail.title', { orderNumber: order.orderNumber })}
+        description={t('orderDetail.placedAt', {
+          date: new Date(order.placedAt).toLocaleString(),
+        })}
         actions={
           <>
             <StatusBadge status={order.status} />
             <Button asChild variant="outline">
-              <Link href="/admin/orders">Back to orders</Link>
+              <Link href="/admin/orders">
+                {t('orderDetail.backToOrders')}
+              </Link>
             </Button>
           </>
         }
@@ -169,7 +183,7 @@ export default function AdminOrderDetailPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="p-4 text-sm">
           <p className="text-xs font-medium uppercase text-muted-foreground">
-            Customer
+            {t('orderDetail.customer')}
           </p>
           <p className="mt-2 font-medium">{order.customer?.name ?? '—'}</p>
           <p className="text-muted-foreground">{order.customer?.email}</p>
@@ -177,7 +191,7 @@ export default function AdminOrderDetailPage() {
 
         <Card className="p-4 text-sm">
           <p className="text-xs font-medium uppercase text-muted-foreground">
-            Shipping
+            {t('orderDetail.shipping')}
           </p>
           <p className="mt-2 font-medium">{order.shippingFullName}</p>
           <p className="text-muted-foreground">{order.shippingPhone}</p>
@@ -188,10 +202,12 @@ export default function AdminOrderDetailPage() {
 
         <Card className="p-4 text-sm">
           <p className="text-xs font-medium uppercase text-muted-foreground">
-            Delivery
+            {t('orderDetail.delivery')}
           </p>
           <p className="mt-2 font-medium">
-            {order.deliverySlot ? order.deliverySlot.label : 'No preference'}
+            {order.deliverySlot
+              ? order.deliverySlot.label
+              : t('orderDetail.noPreference')}
           </p>
           {order.deliveryDate ? (
             <p className="text-muted-foreground">
@@ -207,11 +223,11 @@ export default function AdminOrderDetailPage() {
 
         <Card className="p-4 text-sm">
           <p className="text-xs font-medium uppercase text-muted-foreground">
-            Payment
+            {t('orderDetail.payment')}
           </p>
           <p className="mt-2 font-medium">
             {order.paymentMethod === 'COD'
-              ? 'Cash on delivery'
+              ? t('orderDetail.cashOnDelivery')
               : order.paymentMethod}
           </p>
           <p className="text-muted-foreground">{order.paymentStatus}</p>
@@ -222,12 +238,11 @@ export default function AdminOrderDetailPage() {
         <Card className="mt-6 p-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h2 className="font-semibold">Delivery actions</h2>
+              <h2 className="font-semibold">
+                {t('orderDetail.deliveryActions')}
+              </h2>
               <p className="mt-1 max-w-xl text-xs leading-relaxed text-muted-foreground">
-                Update all store packages in this order together. Sellers do
-                not need to mark each package ready — admin can confirm,
-                dispatch and deliver the whole order from here. Per-store
-                buttons below remain for exceptions.
+                {t('orderDetail.deliveryActionsDescription')}
               </p>
             </div>
 
@@ -240,7 +255,9 @@ export default function AdminOrderDetailPage() {
                 }
                 onClick={() => void bulkUpdateStatus('CONFIRM')}
               >
-                {bulkUpdating ? 'Updating…' : 'Confirm order'}
+                {bulkUpdating
+                  ? t('orderDetail.updating')
+                  : t('orderDetail.confirmOrder')}
               </Button>
               <Button
                 variant="outline"
@@ -254,7 +271,7 @@ export default function AdminOrderDetailPage() {
                 }
                 onClick={() => void bulkUpdateStatus('OUT_FOR_DELIVERY')}
               >
-                Mark out for delivery
+                {t('orderDetail.markOutForDelivery')}
               </Button>
               <Button
                 disabled={
@@ -267,7 +284,7 @@ export default function AdminOrderDetailPage() {
                 }
                 onClick={() => void bulkUpdateStatus('DELIVERED')}
               >
-                Mark delivered
+                {t('orderDetail.markDelivered')}
               </Button>
             </div>
           </div>
@@ -285,7 +302,11 @@ export default function AdminOrderDetailPage() {
               <div>
                 <p className="font-semibold">{sellerOrder.seller.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  Seller order · {new Date(sellerOrder.createdAt ?? order.placedAt).toLocaleString()}
+                  {t('orderDetail.sellerOrder', {
+                    date: new Date(
+                      sellerOrder.createdAt ?? order.placedAt,
+                    ).toLocaleString(),
+                  })}
                 </p>
               </div>
               <StatusBadge status={sellerOrder.status} />
@@ -311,21 +332,27 @@ export default function AdminOrderDetailPage() {
 
             <dl className="mt-4 grid gap-2 border-t pt-4 text-sm sm:grid-cols-3">
               <div className="flex justify-between sm:block">
-                <dt className="text-muted-foreground">Subtotal</dt>
+                <dt className="text-muted-foreground">
+                  {t('orderDetail.subtotal')}
+                </dt>
                 <dd className="font-medium">
                   {formatPrice(sellerOrder.subtotal)}
                 </dd>
               </div>
               <div className="flex justify-between sm:block">
                 <dt className="text-muted-foreground">
-                  Commission ({sellerOrder.commissionRate ?? 0}%)
+                  {t('orderDetail.commission', {
+                    rate: sellerOrder.commissionRate ?? 0,
+                  })}
                 </dt>
                 <dd className="font-medium">
                   {formatPrice(sellerOrder.commissionAmount ?? 0)}
                 </dd>
               </div>
               <div className="flex justify-between sm:block">
-                <dt className="text-muted-foreground">Seller earning</dt>
+                <dt className="text-muted-foreground">
+                  {t('orderDetail.sellerEarning')}
+                </dt>
                 <dd className="font-medium">
                   {formatPrice(sellerOrder.sellerEarning ?? 0)}
                 </dd>
@@ -333,16 +360,26 @@ export default function AdminOrderDetailPage() {
             </dl>
 
             <div className="mt-4 flex flex-wrap items-center gap-2 border-t pt-4 text-xs">
-              <span className="text-muted-foreground">Payment:</span>
+              <span className="text-muted-foreground">
+                {t('orderDetail.paymentLabel')}
+              </span>
               <StatusBadge status={sellerOrder.paymentStatus ?? 'PENDING'} />
-              <span className="ml-2 text-muted-foreground">Payout:</span>
+              <span className="ml-2 text-muted-foreground">
+                {t('orderDetail.payoutLabel')}
+              </span>
               <StatusBadge status={sellerOrder.settlementStatus ?? 'PENDING'} />
               {sellerOrder.payout ? (
                 <span className="text-muted-foreground">
-                  · {formatPrice(sellerOrder.payout.amount)} paid{' '}
-                  {new Date(sellerOrder.payout.paidAt).toLocaleDateString()}
+                  {t('orderDetail.paid', {
+                    amount: formatPrice(sellerOrder.payout.amount),
+                    date: new Date(
+                      sellerOrder.payout.paidAt,
+                    ).toLocaleDateString(),
+                  })}
                   {sellerOrder.payout.reference
-                    ? ` · Ref ${sellerOrder.payout.reference}`
+                    ? t('orderDetail.ref', {
+                        ref: sellerOrder.payout.reference,
+                      })
                     : ''}
                 </span>
               ) : null}
@@ -361,17 +398,20 @@ export default function AdminOrderDetailPage() {
                     }
                   >
                     {updating
-                      ? 'Updating…'
+                      ? t('orderDetail.updating')
                       : status === 'CANCELLED'
-                        ? 'Cancel package'
-                        : `Mark ${formatStatus(status).toLowerCase()}`}
+                        ? t('orderDetail.cancelPackage')
+                        : t.has(`orderDetail.markActions.${status}`)
+                          ? t(`orderDetail.markActions.${status}`)
+                          : statusLabel(status)}
                   </Button>
                 ))}
               </div>
             ) : (
               <p className="mt-4 border-t pt-4 text-xs text-muted-foreground">
-                This package is {formatStatus(sellerOrder.status).toLowerCase()}{' '}
-                and cannot be updated further.
+                {t('orderDetail.lockedHint', {
+                  status: statusLabel(sellerOrder.status).toLowerCase(),
+                })}
               </p>
             )}
           </Card>
@@ -382,25 +422,31 @@ export default function AdminOrderDetailPage() {
       <Card className="mt-4 p-5">
         <dl className="space-y-2 text-sm">
           <div className="flex justify-between">
-            <dt className="text-muted-foreground">Subtotal</dt>
+            <dt className="text-muted-foreground">
+              {t('orderDetail.subtotal')}
+            </dt>
             <dd>{formatPrice(order.subtotal)}</dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-muted-foreground">Delivery</dt>
+            <dt className="text-muted-foreground">
+              {t('orderDetail.deliveryFee')}
+            </dt>
             <dd>
               {order.deliveryFee === 0
-                ? 'Free'
+                ? t('orderDetail.free')
                 : formatPrice(order.deliveryFee)}
             </dd>
           </div>
           {order.discount ? (
             <div className="flex justify-between">
-              <dt className="text-muted-foreground">Discount</dt>
+              <dt className="text-muted-foreground">
+                {t('orderDetail.discount')}
+              </dt>
               <dd>-{formatPrice(order.discount)}</dd>
             </div>
           ) : null}
           <div className="flex justify-between border-t pt-2 text-base font-semibold">
-            <dt>Total</dt>
+            <dt>{t('orderDetail.total')}</dt>
             <dd>{formatPrice(order.total)}</dd>
           </div>
         </dl>
@@ -409,7 +455,7 @@ export default function AdminOrderDetailPage() {
       {order.note ? (
         <Card className="mt-4 p-5 text-sm">
           <p className="text-xs font-medium uppercase text-muted-foreground">
-            Customer note
+            {t('orderDetail.customerNote')}
           </p>
           <p className="mt-1">{order.note}</p>
         </Card>

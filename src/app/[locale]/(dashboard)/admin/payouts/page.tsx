@@ -1,6 +1,13 @@
 'use client'
 
-import { type FormEvent, useCallback, useEffect, useState } from 'react'
+import { useTranslations } from 'next-intl'
+import {
+  type FormEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useState,
+} from 'react'
 import { CheckCircle2, Wallet } from 'lucide-react'
 import toast from 'react-hot-toast'
 
@@ -18,17 +25,19 @@ import type {
 } from '@/types/api'
 
 const methods = [
-  { value: 'BKASH', label: 'bKash' },
-  { value: 'NAGAD', label: 'Nagad' },
-  { value: 'BANK', label: 'Bank transfer' },
-  { value: 'CASH', label: 'Cash' },
-  { value: 'MANUAL', label: 'Other / manual' },
+  { value: 'BKASH', labelKey: 'bkash' },
+  { value: 'NAGAD', labelKey: 'nagad' },
+  { value: 'BANK', labelKey: 'bankTransfer' },
+  { value: 'CASH', labelKey: 'cash' },
+  { value: 'MANUAL', labelKey: 'other' },
 ]
 
-const formatMethod = (value: string) =>
-  methods.find((method) => method.value === value)?.label ?? value
-
 export default function AdminPayoutsPage() {
+  const t = useTranslations('adminOps')
+  const formatMethod = (value: string) => {
+    const method = methods.find((item) => item.value === value)
+    return method ? t(`payouts.methods.${method.labelKey}`) : value
+  }
   const [data, setData] = useState<AdminPayoutOverview | null>(null)
   const [loading, setLoading] = useState(true)
   const [payingSeller, setPayingSeller] = useState<AdminPayoutSeller | null>(
@@ -48,7 +57,7 @@ export default function AdminPayoutsPage() {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not load payout overview.',
+          : t('payouts.loadError'),
       )
     } finally {
       setLoading(false)
@@ -81,7 +90,10 @@ export default function AdminPayoutsPage() {
         note: note.trim() || undefined,
       })
       toast.success(
-        `${formatPrice(payingSeller.eligibleAmount)} payout recorded for ${payingSeller.name}`,
+        t('payouts.payoutRecorded', {
+          amount: formatPrice(payingSeller.eligibleAmount),
+          name: payingSeller.name,
+        }),
       )
       setPayingSeller(null)
       await loadOverview()
@@ -89,7 +101,7 @@ export default function AdminPayoutsPage() {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not record the payout.',
+          : t('payouts.recordError'),
       )
     } finally {
       setSubmitting(false)
@@ -116,7 +128,7 @@ export default function AdminPayoutsPage() {
   if (!data) {
     return (
       <Card className="p-6 text-sm text-muted-foreground">
-        Payout data is unavailable right now.
+        {t('payouts.unavailable')}
       </Card>
     )
   }
@@ -132,34 +144,38 @@ export default function AdminPayoutsPage() {
   return (
     <div>
       <PageHeader
-        title="Seller payouts"
-        description="Settle delivered order earnings to sellers after platform commission. Payouts are processed on a weekly cycle."
+        title={t('payouts.title')}
+        description={t('payouts.description')}
         actions={
           <Button variant="outline" onClick={() => void loadOverview()}>
-            Refresh
+            {t('common.refresh')}
           </Button>
         }
       />
 
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard
-          label="Payable now"
+          label={t('payouts.stats.payableNow')}
           value={formatPrice(data.totals.eligibleAmount)}
-          hint={`${totalEligibleOrders} delivered package${
-            totalEligibleOrders === 1 ? '' : 's'
-          } waiting for payout`}
+          hint={t('payouts.stats.waitingHint', { count: totalEligibleOrders })}
           icon={Wallet}
         />
         <StatCard
-          label="Paid out"
+          label={t('payouts.stats.paidOut')}
           value={formatPrice(data.totals.paidAmount)}
-          hint={`${data.recentPayouts.length > 0 ? 'Recorded payouts' : 'No payouts yet'}`}
+          hint={
+            data.recentPayouts.length > 0
+              ? t('payouts.stats.recordedPayouts')
+              : t('payouts.stats.noPayoutsYet')
+          }
           icon={CheckCircle2}
         />
         <StatCard
-          label="Sellers payable"
+          label={t('payouts.stats.sellersPayable')}
           value={sellersWithEligible.length}
-          hint={`${data.sellers.length} total active stores`}
+          hint={t('payouts.stats.totalActiveStores', {
+            count: data.sellers.length,
+          })}
           icon={Wallet}
         />
       </div>
@@ -168,14 +184,19 @@ export default function AdminPayoutsPage() {
         <Card className="mt-6 border-primary/30 p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="font-semibold">Pay {payingSeller.name}</h2>
+              <h2 className="font-semibold">
+                {t('payouts.paySeller', { name: payingSeller.name })}
+              </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Releasing{' '}
-                <span className="font-semibold text-foreground">
-                  {formatPrice(payingSeller.eligibleAmount)}
-                </span>{' '}
-                for {payingSeller.eligibleOrders} delivered package
-                {payingSeller.eligibleOrders === 1 ? '' : 's'}.
+                {t.rich('payouts.releasing', {
+                  amount: formatPrice(payingSeller.eligibleAmount),
+                  count: payingSeller.eligibleOrders,
+                  strong: (chunks: ReactNode) => (
+                    <span className="font-semibold text-foreground">
+                      {chunks}
+                    </span>
+                  ),
+                })}
               </p>
             </div>
             <Button
@@ -184,7 +205,7 @@ export default function AdminPayoutsPage() {
               size="sm"
               onClick={() => setPayingSeller(null)}
             >
-              Close
+              {t('common.close')}
             </Button>
           </div>
 
@@ -193,7 +214,7 @@ export default function AdminPayoutsPage() {
             onSubmit={submitPayout}
           >
             <div className="space-y-2">
-              <Label htmlFor="payout-method">Payout method</Label>
+              <Label htmlFor="payout-method">{t('payouts.form.method')}</Label>
               <select
                 id="payout-method"
                 value={method}
@@ -202,7 +223,7 @@ export default function AdminPayoutsPage() {
               >
                 {methods.map((item) => (
                   <option key={item.value} value={item.value}>
-                    {item.label}
+                    {t(`payouts.methods.${item.labelKey}`)}
                   </option>
                 ))}
               </select>
@@ -210,38 +231,40 @@ export default function AdminPayoutsPage() {
 
             <div className="space-y-2">
               <Label htmlFor="payout-reference">
-                Transaction reference (optional)
+                {t('payouts.form.referenceLabel')}
               </Label>
               <Input
                 id="payout-reference"
                 value={reference}
                 onChange={(event) => setReference(event.target.value)}
-                placeholder="bKash TrxID / bank reference"
+                placeholder={t('payouts.form.referencePlaceholder')}
               />
             </div>
 
             <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="payout-note">Note (optional)</Label>
+              <Label htmlFor="payout-note">{t('payouts.form.noteLabel')}</Label>
               <Input
                 id="payout-note"
                 value={note}
                 onChange={(event) => setNote(event.target.value)}
-                placeholder="Internal note about this payout"
+                placeholder={t('payouts.form.notePlaceholder')}
               />
             </div>
 
             <div className="flex flex-wrap gap-2 sm:col-span-2">
               <Button type="submit" disabled={submitting}>
                 {submitting
-                  ? 'Recording…'
-                  : `Confirm payout ${formatPrice(payingSeller.eligibleAmount)}`}
+                  ? t('payouts.form.recording')
+                  : t('payouts.form.confirm', {
+                      amount: formatPrice(payingSeller.eligibleAmount),
+                    })}
               </Button>
               <Button
                 type="button"
                 variant="ghost"
                 onClick={() => setPayingSeller(null)}
               >
-                Cancel
+                {t('common.cancel')}
               </Button>
             </div>
           </form>
@@ -250,28 +273,39 @@ export default function AdminPayoutsPage() {
 
       <Card className="mt-6 overflow-hidden p-0">
         <div className="border-b p-5">
-          <h2 className="font-semibold">Seller balances</h2>
+          <h2 className="font-semibold">{t('payouts.balancesTitle')}</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Commission shudhu delivered order er upor kete payout amount
-            calculate kora hoy.
+            {t('payouts.balancesDescription')}
           </p>
         </div>
 
         {data.sellers.length === 0 ? (
           <div className="p-5">
-            <EmptyState title="No sellers found" />
+            <EmptyState title={t('payouts.noSellers')} />
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-sm">
               <thead className="border-b bg-muted/50 text-left">
                 <tr>
-                  <th className="px-4 py-3 font-medium">Seller</th>
-                  <th className="px-4 py-3 font-medium">Commission</th>
-                  <th className="px-4 py-3 font-medium">Eligible orders</th>
-                  <th className="px-4 py-3 font-medium">Payable now</th>
-                  <th className="px-4 py-3 font-medium">Paid out</th>
-                  <th className="px-4 py-3 text-right font-medium">Action</th>
+                  <th className="px-4 py-3 font-medium">
+                    {t('payouts.columns.seller')}
+                  </th>
+                  <th className="px-4 py-3 font-medium">
+                    {t('payouts.columns.commission')}
+                  </th>
+                  <th className="px-4 py-3 font-medium">
+                    {t('payouts.columns.eligibleOrders')}
+                  </th>
+                  <th className="px-4 py-3 font-medium">
+                    {t('payouts.columns.payableNow')}
+                  </th>
+                  <th className="px-4 py-3 font-medium">
+                    {t('payouts.columns.paidOut')}
+                  </th>
+                  <th className="px-4 py-3 text-right font-medium">
+                    {t('payouts.columns.action')}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -289,15 +323,18 @@ export default function AdminPayoutsPage() {
                       {formatPrice(seller.eligibleAmount)}
                       {seller.eligibleAmount > 0 ? (
                         <p className="mt-0.5 text-[11px] font-normal text-muted-foreground">
-                          Commission {formatPrice(seller.eligibleCommission)}
+                          {t('payouts.commissionAmount', {
+                            amount: formatPrice(seller.eligibleCommission),
+                          })}
                         </p>
                       ) : null}
                     </td>
                     <td className="px-4 py-3">
                       {formatPrice(seller.paidAmount)}
                       <p className="text-[11px] text-muted-foreground">
-                        {seller.payoutCount} payout
-                        {seller.payoutCount === 1 ? '' : 's'}
+                        {t('payouts.payoutCount', {
+                          count: seller.payoutCount,
+                        })}
                       </p>
                     </td>
                     <td className="px-4 py-3 text-right">
@@ -306,7 +343,7 @@ export default function AdminPayoutsPage() {
                         disabled={seller.eligibleAmount <= 0}
                         onClick={() => openPayoutForm(seller)}
                       >
-                        Mark as paid
+                        {t('payouts.markAsPaid')}
                       </Button>
                     </td>
                   </tr>
@@ -318,13 +355,13 @@ export default function AdminPayoutsPage() {
       </Card>
 
       <Card className="mt-6 p-5">
-        <h2 className="font-semibold">Recent payouts</h2>
+        <h2 className="font-semibold">{t('payouts.recentTitle')}</h2>
 
         {data.recentPayouts.length === 0 ? (
           <div className="mt-4">
             <EmptyState
-              title="No payouts recorded yet"
-              description="Settle eligible seller earnings to see payout history here."
+              title={t('payouts.noPayoutsTitle')}
+              description={t('payouts.noPayoutsDescription')}
             />
           </div>
         ) : (
@@ -332,12 +369,24 @@ export default function AdminPayoutsPage() {
             <table className="w-full min-w-[680px] text-sm">
               <thead className="border-b text-left text-xs text-muted-foreground">
                 <tr>
-                  <th className="pb-2 font-medium">Date</th>
-                  <th className="pb-2 font-medium">Seller</th>
-                  <th className="pb-2 font-medium">Method</th>
-                  <th className="pb-2 font-medium">Reference</th>
-                  <th className="pb-2 font-medium">Orders</th>
-                  <th className="pb-2 text-right font-medium">Amount</th>
+                  <th className="pb-2 font-medium">
+                    {t('payouts.recentColumns.date')}
+                  </th>
+                  <th className="pb-2 font-medium">
+                    {t('payouts.recentColumns.seller')}
+                  </th>
+                  <th className="pb-2 font-medium">
+                    {t('payouts.recentColumns.method')}
+                  </th>
+                  <th className="pb-2 font-medium">
+                    {t('payouts.recentColumns.reference')}
+                  </th>
+                  <th className="pb-2 font-medium">
+                    {t('payouts.recentColumns.orders')}
+                  </th>
+                  <th className="pb-2 text-right font-medium">
+                    {t('payouts.recentColumns.amount')}
+                  </th>
                 </tr>
               </thead>
               <tbody>

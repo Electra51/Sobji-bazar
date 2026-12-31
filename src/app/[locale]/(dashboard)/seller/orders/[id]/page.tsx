@@ -1,6 +1,7 @@
 'use client'
 
 import { Link } from '@/i18n/navigation'
+import { useTranslations } from 'next-intl'
 import { useParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { Package } from 'lucide-react'
@@ -14,6 +15,7 @@ import { ApiError, api, formatPrice } from '@/lib/api'
 import type { SellerOrderView } from '@/types/api'
 
 export default function SellerOrderDetailPage() {
+  const t = useTranslations('sellerPages')
   const params = useParams<{ id: string }>()
   const sellerOrderId = params.id
 
@@ -36,7 +38,7 @@ export default function SellerOrderDetailPage() {
           toast.error(
             error instanceof ApiError
               ? error.message
-              : 'Could not load this order.',
+              : t('orderDetail.loadError'),
           )
         }
       })
@@ -47,7 +49,7 @@ export default function SellerOrderDetailPage() {
     return () => {
       active = false
     }
-  }, [sellerOrderId])
+  }, [sellerOrderId, t])
 
   if (loading) {
     return (
@@ -61,7 +63,7 @@ export default function SellerOrderDetailPage() {
   if (!order) {
     return (
       <Card className="p-6 text-sm text-muted-foreground">
-        Seller order not found.
+        {t('orderDetail.notFound')}
       </Card>
     )
   }
@@ -79,11 +81,17 @@ export default function SellerOrderDetailPage() {
   return (
     <div>
       <PageHeader
-        title={`Order ${order.order.orderNumber}`}
-        description={`Placed ${new Date(order.order.placedAt).toLocaleString()}`}
+        title={t('orderDetail.title', {
+          number: order.order.orderNumber,
+        })}
+        description={t('orderDetail.placed', {
+          date: new Date(order.order.placedAt).toLocaleString(),
+        })}
         actions={
           <Button asChild variant="outline">
-            <Link href="/seller/orders">Back to orders</Link>
+            <Link href="/seller/orders">
+              {t('orderDetail.backToOrders')}
+            </Link>
           </Button>
         }
       />
@@ -92,7 +100,7 @@ export default function SellerOrderDetailPage() {
         <div className="space-y-4">
           <Card className="p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-semibold">Items</h2>
+              <h2 className="font-semibold">{t('orderDetail.items')}</h2>
               <StatusBadge status={order.status} />
             </div>
 
@@ -129,33 +137,46 @@ export default function SellerOrderDetailPage() {
 
             <dl className="mt-4 space-y-2 border-t pt-4 text-sm">
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">Subtotal</dt>
+                <dt className="text-muted-foreground">
+                  {t('orderDetail.subtotal')}
+                </dt>
                 <dd>{formatPrice(order.subtotal)}</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">
-                  Commission ({order.commissionRate}%)
+                  {t('orderDetail.commission', {
+                    rate: order.commissionRate,
+                  })}
                 </dt>
                 <dd>-{formatPrice(order.commissionAmount)}</dd>
               </div>
               <div className="flex justify-between font-semibold">
-                <dt>Your earning</dt>
+                <dt>{t('orderDetail.yourEarning')}</dt>
                 <dd>{formatPrice(order.sellerEarning)}</dd>
               </div>
             </dl>
 
             <div className="mt-4 flex flex-wrap items-center gap-2 border-t pt-4 text-xs">
-              <span className="text-muted-foreground">Payment:</span>
+              <span className="text-muted-foreground">
+                {t('orderDetail.paymentLabel')}
+              </span>
               <StatusBadge status={order.paymentStatus ?? 'PENDING'} />
               <span className="ml-2 text-muted-foreground">
-                Payout status:
+                {t('orderDetail.payoutStatus')}
               </span>
               <StatusBadge status={order.settlementStatus ?? 'PENDING'} />
               {order.payout ? (
                 <span className="text-muted-foreground">
-                  · Paid {new Date(order.payout.paidAt).toLocaleDateString()}
+                  ·{' '}
+                  {t('orderDetail.paidOn', {
+                    date: new Date(
+                      order.payout.paidAt,
+                    ).toLocaleDateString(),
+                  })}
                   {order.payout.reference
-                    ? ` · Ref ${order.payout.reference}`
+                    ? ` · ${t('orderDetail.ref', {
+                        ref: order.payout.reference,
+                      })}`
                     : ''}
                 </span>
               ) : null}
@@ -163,20 +184,19 @@ export default function SellerOrderDetailPage() {
           </Card>
 
           <Card className="p-5">
-            <h2 className="font-semibold">Delivery status</h2>
+            <h2 className="font-semibold">{t('orderDetail.deliveryStatus')}</h2>
             <div className="mt-2 flex items-center gap-2 text-sm">
               <StatusBadge status={order.status} />
             </div>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Delivery steps are managed by the admin delivery team. You can
-              track the live package status, payment and payout status here.
+              {t('orderDetail.deliveryNote')}
             </p>
           </Card>
         </div>
 
         <div className="space-y-4">
           <Card className="p-5 text-sm">
-            <h2 className="font-semibold">Customer</h2>
+            <h2 className="font-semibold">{t('orderDetail.customer')}</h2>
             <p className="mt-2 font-medium">
               {order.order.customer.name}
             </p>
@@ -189,7 +209,9 @@ export default function SellerOrderDetailPage() {
           </Card>
 
           <Card className="p-5 text-sm">
-            <h2 className="font-semibold">Delivery address</h2>
+            <h2 className="font-semibold">
+              {t('orderDetail.deliveryAddress')}
+            </h2>
             <p className="mt-2 text-muted-foreground">
               {order.order.shippingFullName}
             </p>
@@ -199,12 +221,12 @@ export default function SellerOrderDetailPage() {
           </Card>
 
           <Card className="p-5 text-sm">
-            <h2 className="font-semibold">Payment</h2>
-            <p className="mt-2 text-muted-foreground">
+            <h2 className="font-semibold">{t('orderDetail.payment')}</h2>
+            <p className="mt-2 flex flex-wrap items-center gap-1 text-muted-foreground">
               {order.order.paymentMethod === 'COD'
-                ? 'Cash on delivery'
+                ? t('orderDetail.cashOnDelivery')
                 : order.order.paymentMethod}{' '}
-              · {order.order.paymentStatus}
+              · <StatusBadge status={order.order.paymentStatus} />
             </p>
           </Card>
         </div>

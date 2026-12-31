@@ -1,6 +1,7 @@
 'use client'
 
 import { Link } from '@/i18n/navigation'
+import { useTranslations } from 'next-intl'
 import { type FormEvent, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 
@@ -14,16 +15,17 @@ import { ApiError, api, formatPrice } from '@/lib/api'
 import type { Order, Paginated } from '@/types/api'
 
 const statusOptions = [
-  { value: '', label: 'All' },
-  { value: 'PLACED', label: 'Placed' },
-  { value: 'CONFIRMED', label: 'Confirmed' },
-  { value: 'PACKING', label: 'Packing' },
-  { value: 'OUT_FOR_DELIVERY', label: 'Out for delivery' },
-  { value: 'DELIVERED', label: 'Delivered' },
-  { value: 'CANCELLED', label: 'Cancelled' },
+  { value: '', labelKey: 'common.all' },
+  { value: 'PLACED', labelKey: 'statusLabels.PLACED' },
+  { value: 'CONFIRMED', labelKey: 'statusLabels.CONFIRMED' },
+  { value: 'PACKING', labelKey: 'statusLabels.PACKING' },
+  { value: 'OUT_FOR_DELIVERY', labelKey: 'statusLabels.OUT_FOR_DELIVERY' },
+  { value: 'DELIVERED', labelKey: 'statusLabels.DELIVERED' },
+  { value: 'CANCELLED', labelKey: 'statusLabels.CANCELLED' },
 ]
 
 export default function AdminOrdersPage() {
+  const t = useTranslations('adminOps')
   const [status, setStatus] = useState('')
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
@@ -53,7 +55,7 @@ export default function AdminOrdersPage() {
           toast.error(
             error instanceof ApiError
               ? error.message
-              : 'Could not load orders.',
+              : t('orders.loadError'),
           )
         }
       })
@@ -75,8 +77,8 @@ export default function AdminOrdersPage() {
   return (
     <div>
       <PageHeader
-        title="Orders"
-        description="All customer orders across every seller."
+        title={t('orders.title')}
+        description={t('orders.description')}
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -90,7 +92,7 @@ export default function AdminOrdersPage() {
               setPage(1)
             }}
           >
-            {option.label}
+            {t(option.labelKey)}
           </Button>
         ))}
       </div>
@@ -99,11 +101,11 @@ export default function AdminOrdersPage() {
         <Input
           value={searchInput}
           onChange={(event) => setSearchInput(event.target.value)}
-          placeholder="Search order number"
-          aria-label="Search order number"
+          placeholder={t('orders.searchPlaceholder')}
+          aria-label={t('orders.searchPlaceholder')}
         />
         <Button type="submit" variant="outline">
-          Search
+          {t('common.search')}
         </Button>
       </form>
 
@@ -111,8 +113,8 @@ export default function AdminOrdersPage() {
         <div className="h-72 animate-pulse rounded-xl bg-muted" />
       ) : !data?.items.length ? (
         <EmptyState
-          title="No orders found"
-          description="Orders matching these filters will appear here."
+          title={t('orders.emptyTitle')}
+          description={t('orders.emptyDescription')}
         />
       ) : (
         <>
@@ -121,14 +123,26 @@ export default function AdminOrdersPage() {
               <table className="w-full min-w-[860px] text-sm">
                 <thead className="border-b bg-muted/50 text-left">
                   <tr>
-                    <th className="px-4 py-3 font-medium">Order</th>
-                    <th className="px-4 py-3 font-medium">Customer</th>
-                    <th className="px-4 py-3 font-medium">Sellers</th>
-                    <th className="px-4 py-3 font-medium">Items</th>
-                    <th className="px-4 py-3 font-medium">Total</th>
-                    <th className="px-4 py-3 font-medium">Status</th>
+                    <th className="px-4 py-3 font-medium">
+                      {t('orders.columns.order')}
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      {t('orders.columns.customer')}
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      {t('orders.columns.sellers')}
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      {t('orders.columns.items')}
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      {t('orders.columns.total')}
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      {t('orders.columns.status')}
+                    </th>
                     <th className="px-4 py-3 text-right font-medium">
-                      Actions
+                      {t('orders.columns.actions')}
                     </th>
                   </tr>
                 </thead>
@@ -178,7 +192,7 @@ export default function AdminOrdersPage() {
                         <td className="px-4 py-3 text-right">
                           <Button asChild size="sm" variant="outline">
                             <Link href={`/admin/orders/${order.id}`}>
-                              View
+                              {t('common.view')}
                             </Link>
                           </Button>
                         </td>
@@ -192,7 +206,10 @@ export default function AdminOrdersPage() {
 
           <div className="mt-4 flex items-center justify-between text-sm">
             <p className="text-muted-foreground">
-              Page {data.meta.page} of {Math.max(1, data.meta.totalPages)}
+              {t('common.pageOf', {
+                page: data.meta.page,
+                total: Math.max(1, data.meta.totalPages),
+              })}
             </p>
             <div className="flex gap-2">
               <Button
@@ -201,7 +218,7 @@ export default function AdminOrdersPage() {
                 disabled={page <= 1}
                 onClick={() => setPage((current) => current - 1)}
               >
-                Previous
+                {t('common.previous')}
               </Button>
               <Button
                 size="sm"
@@ -209,7 +226,7 @@ export default function AdminOrdersPage() {
                 disabled={page >= data.meta.totalPages}
                 onClick={() => setPage((current) => current + 1)}
               >
-                Next
+                {t('common.next')}
               </Button>
             </div>
           </div>

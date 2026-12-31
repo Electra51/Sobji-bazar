@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import {
   Eye,
   EyeOff,
@@ -32,11 +33,11 @@ const sampleImages = [
 ]
 
 const themes = [
-  { value: 'dark', label: 'Dark (hero slide)' },
-  { value: 'light', label: 'Light' },
-  { value: 'blue', label: 'Blue (promo card)' },
-  { value: 'pink', label: 'Pink (promo card)' },
-  { value: 'green', label: 'Green (promo card)' },
+  { value: 'dark', labelKey: 'dark' },
+  { value: 'light', labelKey: 'light' },
+  { value: 'blue', labelKey: 'blue' },
+  { value: 'pink', labelKey: 'pink' },
+  { value: 'green', labelKey: 'green' },
 ]
 
 interface BannerFormState {
@@ -112,6 +113,7 @@ const toFormState = (banner: Banner): BannerFormState => ({
 })
 
 export default function AdminBannersPage() {
+  const t = useTranslations('adminContent')
   const [banners, setBanners] = useState<Banner[]>([])
   const [loading, setLoading] = useState(true)
   const [typeFilter, setTypeFilter] = useState<'ALL' | BannerType>('ALL')
@@ -137,12 +139,12 @@ export default function AdminBannersPage() {
       toast.error(
         loadError instanceof ApiError
           ? loadError.message
-          : 'Could not load banners.',
+          : t('banners.couldNotLoad'),
       )
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [t])
 
   useEffect(() => {
     void load()
@@ -177,7 +179,7 @@ export default function AdminBannersPage() {
     if (!file) return
 
     if (!file.type.startsWith('image/')) {
-      setError('Please choose an image file.')
+      setError(t('banners.chooseImageFile'))
       return
     }
 
@@ -190,12 +192,12 @@ export default function AdminBannersPage() {
         file,
       )
       updateField('image', uploaded.url)
-      toast.success('Banner image uploaded')
+      toast.success(t('banners.imageUploaded'))
     } catch (uploadError) {
       setError(
         uploadError instanceof ApiError
           ? uploadError.message
-          : 'Could not upload the image.',
+          : t('banners.couldNotUploadImage'),
       )
     } finally {
       setUploading(false)
@@ -211,7 +213,7 @@ export default function AdminBannersPage() {
     const imageFiles = files.filter((file) => file.type.startsWith('image/'))
 
     if (imageFiles.length === 0) {
-      setError('Please choose image files.')
+      setError(t('banners.chooseImageFiles'))
       return
     }
 
@@ -233,12 +235,14 @@ export default function AdminBannersPage() {
         ...current,
         images: [...current.images, ...urls].slice(0, 10),
       }))
-      toast.success(`${urls.length} gallery image(s) uploaded`)
+      toast.success(
+        t('banners.galleryUploaded', { count: urls.length }),
+      )
     } catch (uploadError) {
       setError(
         uploadError instanceof ApiError
           ? uploadError.message
-          : 'Could not upload the gallery images.',
+          : t('banners.couldNotUploadGallery'),
       )
     } finally {
       setUploadingGallery(false)
@@ -250,19 +254,19 @@ export default function AdminBannersPage() {
     setError(null)
 
     if (!form.title.trim()) {
-      setError('Banner title is required.')
+      setError(t('banners.titleRequired'))
       return
     }
 
     if (!form.image.trim()) {
-      setError('Banner image is required.')
+      setError(t('banners.imageRequired'))
       return
     }
 
     const priceValue = form.price.trim()
 
     if (priceValue && (!Number.isFinite(Number(priceValue)) || Number(priceValue) <= 0)) {
-      setError('Price must be a positive number.')
+      setError(t('banners.pricePositive'))
       return
     }
 
@@ -323,10 +327,10 @@ export default function AdminBannersPage() {
     try {
       if (editingId) {
         await api.patch(`/api/v1/banner/${editingId}`, basePayload)
-        toast.success('Banner updated')
+        toast.success(t('banners.updated'))
       } else {
         await api.post('/api/v1/banner', basePayload)
-        toast.success('Banner created')
+        toast.success(t('banners.created'))
       }
 
       resetForm()
@@ -335,7 +339,7 @@ export default function AdminBannersPage() {
       setError(
         saveError instanceof ApiError
           ? saveError.message
-          : 'Could not save the banner.',
+          : t('banners.couldNotSave'),
       )
     } finally {
       setSubmitting(false)
@@ -350,14 +354,16 @@ export default function AdminBannersPage() {
         isActive: !banner.isActive,
       })
       toast.success(
-        banner.isActive ? 'Banner deactivated' : 'Banner activated',
+        banner.isActive
+          ? t('banners.deactivated')
+          : t('banners.activated'),
       )
       await load()
     } catch (toggleError) {
       toast.error(
         toggleError instanceof ApiError
           ? toggleError.message
-          : 'Could not update the banner.',
+          : t('banners.couldNotUpdate'),
       )
     } finally {
       setPendingId(null)
@@ -367,7 +373,7 @@ export default function AdminBannersPage() {
   const deleteBanner = async (banner: Banner) => {
     if (
       !window.confirm(
-        `Delete the banner "${banner.title}"? This cannot be undone.`,
+        t('banners.deleteConfirm', { title: banner.title }),
       )
     ) {
       return
@@ -377,14 +383,14 @@ export default function AdminBannersPage() {
 
     try {
       await api.delete(`/api/v1/banner/${banner.id}`)
-      toast.success('Banner deleted')
+      toast.success(t('banners.deleted'))
       if (editingId === banner.id) resetForm()
       await load()
     } catch (deleteError) {
       toast.error(
         deleteError instanceof ApiError
           ? deleteError.message
-          : 'Could not delete the banner.',
+          : t('banners.couldNotDelete'),
       )
     } finally {
       setPendingId(null)
@@ -399,8 +405,8 @@ export default function AdminBannersPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Homepage banners"
-        description="Manage the hero carousel and promotional cards shown at the top of the homepage."
+        title={t('banners.pageTitle')}
+        description={t('banners.pageDescription')}
       />
 
       <Card className="p-5">
@@ -408,13 +414,13 @@ export default function AdminBannersPage() {
           <div className="flex items-center gap-2">
             <ImagePlus className="size-5 text-primary" />
             <h2 className="font-semibold">
-              {editingId ? 'Edit banner' : 'Create banner'}
+              {editingId ? t('banners.editBanner') : t('banners.createBanner')}
             </h2>
           </div>
           {editingId ? (
             <Button type="button" size="sm" variant="ghost" onClick={resetForm}>
               <X className="size-4" />
-              Cancel edit
+              {t('banners.cancelEdit')}
             </Button>
           ) : null}
         </div>
@@ -422,7 +428,7 @@ export default function AdminBannersPage() {
         <form onSubmit={saveBanner} className="mt-4 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-1.5">
-              <Label htmlFor="banner-type">Banner type</Label>
+              <Label htmlFor="banner-type">{t('banners.typeLabel')}</Label>
               <select
                 id="banner-type"
                 value={form.type}
@@ -437,13 +443,13 @@ export default function AdminBannersPage() {
                 }}
                 className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
-                <option value="HERO_SLIDE">Hero slide (main carousel)</option>
-                <option value="PROMO_CARD">Promo card (side banner)</option>
+                <option value="HERO_SLIDE">{t('banners.typeHero')}</option>
+                <option value="PROMO_CARD">{t('banners.typePromo')}</option>
               </select>
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="banner-theme">Theme</Label>
+              <Label htmlFor="banner-theme">{t('banners.themeLabel')}</Label>
               <select
                 id="banner-theme"
                 value={form.theme}
@@ -457,14 +463,14 @@ export default function AdminBannersPage() {
               >
                 {themes.map((theme) => (
                   <option key={theme.value} value={theme.value}>
-                    {theme.label}
+                    {t(`banners.themes.${theme.labelKey}`)}
                   </option>
                 ))}
               </select>
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="banner-order">Sort order</Label>
+              <Label htmlFor="banner-order">{t('banners.sortOrder')}</Label>
               <Input
                 id="banner-order"
                 type="number"
@@ -486,27 +492,29 @@ export default function AdminBannersPage() {
                   }
                   className="size-4 cursor-pointer rounded border-input accent-foreground"
                 />
-                Active (visible on homepage)
+                {t('banners.activeVisible')}
               </label>
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div className="space-y-1.5">
-              <Label htmlFor="banner-title">Title</Label>
+              <Label htmlFor="banner-title">{t('banners.title')}</Label>
               <Input
                 id="banner-title"
                 required
                 value={form.title}
                 onChange={(event) => updateField('title', event.target.value)}
-                placeholder="Farm Fresh"
+                placeholder={t('banners.titlePlaceholder')}
               />
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="banner-title-bn">
-                Title (বাংলা){' '}
-                <span className="text-muted-foreground">(optional)</span>
+                {t('banners.titleBn')}{' '}
+                <span className="text-muted-foreground">
+                  {t('common.optional')}
+                </span>
               </Label>
               <Input
                 id="banner-title-bn"
@@ -518,8 +526,10 @@ export default function AdminBannersPage() {
 
             <div className="space-y-1.5">
               <Label htmlFor="banner-subtitle-bn">
-                Subtitle (বাংলা){' '}
-                <span className="text-muted-foreground">(optional)</span>
+                {t('banners.subtitleBn')}{' '}
+                <span className="text-muted-foreground">
+                  {t('common.optional')}
+                </span>
               </Label>
               <Input
                 id="banner-subtitle-bn"
@@ -533,8 +543,10 @@ export default function AdminBannersPage() {
 
             <div className="space-y-1.5">
               <Label htmlFor="banner-description-bn">
-                Description (বাংলা){' '}
-                <span className="text-muted-foreground">(optional)</span>
+                {t('banners.descriptionBn')}{' '}
+                <span className="text-muted-foreground">
+                  {t('common.optional')}
+                </span>
               </Label>
               <Input
                 id="banner-description-bn"
@@ -548,8 +560,10 @@ export default function AdminBannersPage() {
 
             <div className="space-y-1.5">
               <Label htmlFor="banner-cta-bn">
-                CTA label (বাংলা){' '}
-                <span className="text-muted-foreground">(optional)</span>
+                {t('banners.ctaLabelBn')}{' '}
+                <span className="text-muted-foreground">
+                  {t('common.optional')}
+                </span>
               </Label>
               <Input
                 id="banner-cta-bn"
@@ -563,8 +577,10 @@ export default function AdminBannersPage() {
 
             <div className="space-y-1.5">
               <Label htmlFor="banner-subtitle">
-                Subtitle{' '}
-                <span className="text-muted-foreground">(optional)</span>
+                {t('banners.subtitle')}{' '}
+                <span className="text-muted-foreground">
+                  {t('common.optional')}
+                </span>
               </Label>
               <Input
                 id="banner-subtitle"
@@ -572,29 +588,31 @@ export default function AdminBannersPage() {
                 onChange={(event) =>
                   updateField('subtitle', event.target.value)
                 }
-                placeholder="Handpicked Every Day"
+                placeholder={t('banners.subtitlePlaceholder')}
               />
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="banner-badge">
-                Badge{' '}
+                {t('banners.badge')}{' '}
                 <span className="text-muted-foreground">
-                  (hero slide / promo pill)
+                  {t('banners.badgeHint')}
                 </span>
               </Label>
               <Input
                 id="banner-badge"
                 value={form.badge}
                 onChange={(event) => updateField('badge', event.target.value)}
-                placeholder="Farm Fresh Daily"
+                placeholder={t('banners.badgePlaceholder')}
               />
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="banner-description">
-                Eyebrow / description{' '}
-                <span className="text-muted-foreground">(promo card)</span>
+                {t('banners.eyebrow')}{' '}
+                <span className="text-muted-foreground">
+                  {t('banners.promoCardHint')}
+                </span>
               </Label>
               <Input
                 id="banner-description"
@@ -602,12 +620,12 @@ export default function AdminBannersPage() {
                 onChange={(event) =>
                   updateField('description', event.target.value)
                 }
-                placeholder="100% Organic & Fresh"
+                placeholder={t('banners.descriptionPlaceholder')}
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="banner-href">Link (href)</Label>
+              <Label htmlFor="banner-href">{t('banners.link')}</Label>
               <Input
                 id="banner-href"
                 value={form.href}
@@ -617,21 +635,23 @@ export default function AdminBannersPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="banner-cta">CTA label</Label>
+              <Label htmlFor="banner-cta">{t('banners.ctaLabel')}</Label>
               <Input
                 id="banner-cta"
                 value={form.ctaLabel}
                 onChange={(event) =>
                   updateField('ctaLabel', event.target.value)
                 }
-                placeholder="Shop Now"
+                placeholder={t('banners.ctaPlaceholder')}
               />
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="banner-price-label">
-                Price label{' '}
-                <span className="text-muted-foreground">(optional)</span>
+                {t('banners.priceLabel')}{' '}
+                <span className="text-muted-foreground">
+                  {t('common.optional')}
+                </span>
               </Label>
               <Input
                 id="banner-price-label"
@@ -639,18 +659,19 @@ export default function AdminBannersPage() {
                 onChange={(event) =>
                   updateField('priceLabel', event.target.value)
                 }
-                placeholder="Starting from / From"
+                placeholder={t('banners.priceLabelPlaceholder')}
               />
               <p className="text-xs text-muted-foreground">
-                Price খালি রাখলে এই label থাকলে সবচেয়ে কম দাম (lowest price)
-                dynamic দেখাবে।
+                {t('banners.priceLabelHint')}
               </p>
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="banner-price">
-                Price (৳){' '}
-                <span className="text-muted-foreground">(optional)</span>
+                {t('banners.price')}{' '}
+                <span className="text-muted-foreground">
+                  {t('common.optional')}
+                </span>
               </Label>
               <Input
                 id="banner-price"
@@ -665,8 +686,10 @@ export default function AdminBannersPage() {
 
             <div className="space-y-1.5">
               <Label htmlFor="banner-discount">
-                Discount text{' '}
-                <span className="text-muted-foreground">(optional)</span>
+                {t('banners.discountText')}{' '}
+                <span className="text-muted-foreground">
+                  {t('common.optional')}
+                </span>
               </Label>
               <Input
                 id="banner-discount"
@@ -674,13 +697,13 @@ export default function AdminBannersPage() {
                 onChange={(event) =>
                   updateField('discountText', event.target.value)
                 }
-                placeholder="15% OFF"
+                placeholder={t('banners.discountPlaceholder')}
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label>Banner image</Label>
+            <Label>{t('banners.bannerImage')}</Label>
             <input
               ref={fileInputRef}
               type="file"
@@ -694,7 +717,7 @@ export default function AdminBannersPage() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={form.image}
-                    alt="Banner preview"
+                    alt={t('banners.previewAlt')}
                     className="h-full w-full object-cover"
                   />
                 ) : (
@@ -716,7 +739,9 @@ export default function AdminBannersPage() {
                     ) : (
                       <Upload className="size-4" />
                     )}
-                    {uploading ? 'Uploading…' : 'Upload image'}
+                    {uploading
+                      ? t('banners.uploading')
+                      : t('banners.uploadImage')}
                   </Button>
                   {form.image ? (
                     <Button
@@ -727,14 +752,14 @@ export default function AdminBannersPage() {
                       onClick={() => updateField('image', '')}
                     >
                       <X className="size-4" />
-                      Remove
+                      {t('banners.remove')}
                     </Button>
                   ) : null}
                 </div>
 
                 <div>
                   <p className="text-xs text-muted-foreground">
-                    Or pick a sample image:
+                    {t('banners.orPickSample')}
                   </p>
                   <div className="mt-1.5 flex flex-wrap gap-2">
                     {sampleImages.map((src) => (
@@ -742,7 +767,7 @@ export default function AdminBannersPage() {
                         key={src}
                         type="button"
                         onClick={() => updateField('image', src)}
-                        aria-label={`Use ${src}`}
+                        aria-label={t('banners.useSampleAria', { src })}
                         className={cn(
                           'h-12 w-16 overflow-hidden rounded-md border-2 transition-colors',
                           form.image === src
@@ -766,11 +791,9 @@ export default function AdminBannersPage() {
 
           <div className="space-y-2 rounded-lg border bg-muted/30 p-4">
             <div>
-              <Label>Gallery images (image carousel)</Label>
+              <Label>{t('banners.galleryLabel')}</Label>
               <p className="mt-1 text-xs text-muted-foreground">
-                Main banner image + এই gallery-র image মিলে ২+ হলে wide promo
-                card-এ text একই থেকে শুধু image auto-rotate হবে (কোনো dot দেখাবে
-                না)। Main image সবসময় প্রথম slide হিসেবে থাকবে।
+                {t('banners.galleryHint')}
               </p>
             </div>
 
@@ -796,7 +819,9 @@ export default function AdminBannersPage() {
                 ) : (
                   <Upload className="size-4" />
                 )}
-                {uploadingGallery ? 'Uploading…' : 'Upload multiple images'}
+                {uploadingGallery
+                  ? t('banners.uploading')
+                  : t('banners.uploadMultiple')}
               </Button>
               {form.images.length > 0 ? (
                 <Button
@@ -807,7 +832,7 @@ export default function AdminBannersPage() {
                   onClick={() => updateField('images', [])}
                 >
                   <X className="size-4" />
-                  Clear gallery
+                  {t('banners.clearGallery')}
                 </Button>
               ) : null}
             </div>
@@ -822,7 +847,9 @@ export default function AdminBannersPage() {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={src}
-                      alt={`Gallery image ${index + 1}`}
+                      alt={t('banners.galleryImageAlt', {
+                        index: index + 1,
+                      })}
                       className="h-full w-full object-cover"
                     />
                     <button
@@ -833,7 +860,9 @@ export default function AdminBannersPage() {
                           form.images.filter((_, itemIndex) => itemIndex !== index),
                         )
                       }
-                      aria-label={`Remove gallery image ${index + 1}`}
+                      aria-label={t('banners.removeGalleryAria', {
+                        index: index + 1,
+                      })}
                       className="absolute top-1 right-1 flex size-5 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
                     >
                       <X className="size-3" />
@@ -845,7 +874,7 @@ export default function AdminBannersPage() {
 
             <div>
               <p className="text-xs text-muted-foreground">
-                Add a sample image to gallery:
+                {t('banners.addSampleToGallery')}
               </p>
               <div className="mt-1.5 flex flex-wrap gap-2">
                 {sampleImages.map((src) => {
@@ -858,7 +887,7 @@ export default function AdminBannersPage() {
                       onClick={() =>
                         updateField('images', [...form.images, src])
                       }
-                      aria-label={`Add ${src} to gallery`}
+                      aria-label={t('banners.addSampleAria', { src })}
                       className={cn(
                         'h-12 w-16 overflow-hidden rounded-md border-2 transition-opacity',
                         alreadyAdded
@@ -888,26 +917,30 @@ export default function AdminBannersPage() {
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={submitting || uploading}>
               {submitting
-                ? 'Saving…'
+                ? t('banners.saving')
                 : editingId
-                  ? 'Save changes'
-                  : 'Create banner'}
+                  ? t('banners.saveChanges')
+                  : t('banners.createBanner')}
             </Button>
             {editingId ? (
               <Button type="button" variant="outline" onClick={resetForm}>
-                Cancel
+                {t('banners.cancel')}
               </Button>
             ) : null}
           </div>
         </form>
       </Card>
 
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter banners">
+      <div
+        className="flex flex-wrap gap-2"
+        role="tablist"
+        aria-label={t('banners.filterAria')}
+      >
         {(
           [
-            { value: 'ALL', label: 'All banners' },
-            { value: 'HERO_SLIDE', label: 'Hero slides' },
-            { value: 'PROMO_CARD', label: 'Promo cards' },
+            { value: 'ALL', label: t('banners.allBanners') },
+            { value: 'HERO_SLIDE', label: t('banners.heroSlides') },
+            { value: 'PROMO_CARD', label: t('banners.promoCards') },
           ] as const
         ).map((tab) => (
           <button
@@ -932,8 +965,8 @@ export default function AdminBannersPage() {
         <div className="h-56 animate-pulse rounded-xl bg-muted" />
       ) : visibleBanners.length === 0 ? (
         <EmptyState
-          title="No banners found"
-          description="Create a banner above to show it on the homepage."
+          title={t('banners.noBanners')}
+          description={t('banners.noBannersDesc')}
         />
       ) : (
         <div className="space-y-3">
@@ -960,15 +993,15 @@ export default function AdminBannersPage() {
                       <p className="font-semibold">{banner.title}</p>
                       <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
                         {banner.type === 'HERO_SLIDE'
-                          ? 'Hero slide'
-                          : 'Promo card'}
+                          ? t('banners.heroSlide')
+                          : t('banners.promoCard')}
                       </span>
                       <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium capitalize text-muted-foreground">
-                        {banner.theme}
+                        {t(`banners.themes.${banner.theme}`)}
                       </span>
                       {!banner.isActive ? (
                         <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">
-                          Inactive
+                          {t('banners.inactive')}
                         </span>
                       ) : null}
                     </div>
@@ -980,13 +1013,14 @@ export default function AdminBannersPage() {
                       </p>
                     ) : null}
                     <p className="mt-1 text-xs text-muted-foreground">
-                      Link: {banner.href} · CTA: {banner.ctaLabel} · Order:{' '}
-                      {banner.sortOrder}
+                      {t('banners.metaLink')} {banner.href} ·{' '}
+                      {t('banners.metaCta')} {banner.ctaLabel} ·{' '}
+                      {t('banners.metaOrder')} {banner.sortOrder}
                       {banner.priceLabel
                         ? ` · ${banner.priceLabel} ${
                             banner.price != null
                               ? `৳${banner.price}`
-                              : 'lowest price'
+                              : t('banners.lowestPrice')
                           }`
                         : ''}
                       {banner.discountText
@@ -1007,12 +1041,12 @@ export default function AdminBannersPage() {
                     {banner.isActive ? (
                       <>
                         <EyeOff className="size-4" />
-                        Deactivate
+                        {t('banners.deactivate')}
                       </>
                     ) : (
                       <>
                         <Eye className="size-4" />
-                        Activate
+                        {t('banners.activate')}
                       </>
                     )}
                   </Button>
@@ -1023,7 +1057,7 @@ export default function AdminBannersPage() {
                     onClick={() => startEdit(banner)}
                   >
                     <Pencil className="size-4" />
-                    Edit
+                    {t('banners.edit')}
                   </Button>
                   <Button
                     type="button"
@@ -1034,7 +1068,7 @@ export default function AdminBannersPage() {
                     onClick={() => void deleteBanner(banner)}
                   >
                     <Trash2 className="size-4" />
-                    Delete
+                    {t('banners.delete')}
                   </Button>
                 </div>
               </div>

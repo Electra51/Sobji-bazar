@@ -13,6 +13,7 @@ import type { Address, AddressInput } from '@/types/api'
 
 export default function AddressesPage() {
   const t = useTranslations('account')
+  const td = useTranslations('dashboardShared')
   const ta = useTranslations('address')
   const [addresses, setAddresses] = useState<Address[]>([])
   const [loading, setLoading] = useState(true)
@@ -33,7 +34,7 @@ export default function AddressesPage() {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not load your delivery address.',
+          : td('addresses.loadError'),
       )
     } finally {
       setLoading(false)
@@ -118,7 +119,7 @@ export default function AddressesPage() {
         </Card>
       ) : (
         <Card className="p-6 text-center text-sm text-muted-foreground">
-          No delivery address saved yet.
+          {td('addresses.noAddress')}
         </Card>
       )}
     </div>

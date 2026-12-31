@@ -1,6 +1,7 @@
 "use client";
 
 import { BadgePercent, Check, Pause, Play, Trash2, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
@@ -26,11 +27,11 @@ const statusStyles: Record<OfferStatus, string> = {
   REJECTED: "bg-red-100 text-red-700",
 };
 
-const statusTabs: Array<{ value: "" | OfferStatus; label: string }> = [
-  { value: "", label: "All" },
-  { value: "PENDING", label: "Pending" },
-  { value: "APPROVED", label: "Approved" },
-  { value: "REJECTED", label: "Rejected" },
+const statusTabs: Array<{ value: "" | OfferStatus; labelKey: string }> = [
+  { value: "", labelKey: "all" },
+  { value: "PENDING", labelKey: "PENDING" },
+  { value: "APPROVED", labelKey: "APPROVED" },
+  { value: "REJECTED", labelKey: "REJECTED" },
 ];
 
 const toLocalInput = (date: Date) => {
@@ -38,10 +39,10 @@ const toLocalInput = (date: Date) => {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 };
 
-const formatDiscount = (offer: WeeklyDiscountRecord) =>
+const formatDiscount = (offer: WeeklyDiscountRecord, offSuffix: string) =>
   offer.discountType === "PERCENTAGE"
-    ? `${offer.discountValue}% OFF`
-    : `${formatPrice(offer.discountValue)} OFF`;
+    ? `${offer.discountValue}% ${offSuffix}`
+    : `${formatPrice(offer.discountValue)} ${offSuffix}`;
 
 const formatWindow = (offer: WeeklyDiscountRecord) =>
   `${new Date(offer.startAt).toLocaleString("en-GB", {
@@ -57,6 +58,7 @@ const formatWindow = (offer: WeeklyDiscountRecord) =>
   })}`;
 
 export default function AdminWeeklyDiscountsPage() {
+  const t = useTranslations("adminContent");
   const [statusFilter, setStatusFilter] = useState<"" | OfferStatus>("");
   const [offers, setOffers] = useState<WeeklyDiscountRecord[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -95,12 +97,12 @@ export default function AdminWeeklyDiscountsPage() {
       toast.error(
         loadError instanceof ApiError
           ? loadError.message
-          : "Could not load weekly discounts.",
+          : t("weeklyDiscounts.couldNotLoad"),
       );
     } finally {
       setLoading(false);
     }
-  }, [statusFilter]);
+  }, [statusFilter, t]);
 
   const loadProducts = useCallback(async () => {
     try {
@@ -129,17 +131,17 @@ export default function AdminWeeklyDiscountsPage() {
     const value = Number(discountValue);
 
     if (!productId) {
-      setError("Select a product first.");
+      setError(t("weeklyDiscounts.selectProduct"));
       return;
     }
 
     if (!Number.isFinite(value) || value <= 0) {
-      setError("Enter a valid discount value.");
+      setError(t("weeklyDiscounts.validValue"));
       return;
     }
 
     if (new Date(endAt) <= new Date(startAt)) {
-      setError("End date must be after the start date.");
+      setError(t("weeklyDiscounts.endAfterStart"));
       return;
     }
 
@@ -153,14 +155,14 @@ export default function AdminWeeklyDiscountsPage() {
         startAt: new Date(startAt).toISOString(),
         endAt: new Date(endAt).toISOString(),
       });
-      toast.success("Weekly discount created and live");
+      toast.success(t("weeklyDiscounts.createdLive"));
       setDiscountValue("");
       await loadOffers();
     } catch (createError) {
       setError(
         createError instanceof ApiError
           ? createError.message
-          : "Could not create the weekly discount.",
+          : t("weeklyDiscounts.couldNotCreate"),
       );
     } finally {
       setSubmitting(false);
@@ -184,7 +186,7 @@ export default function AdminWeeklyDiscountsPage() {
       toast.error(
         updateError instanceof ApiError
           ? updateError.message
-          : "Could not update the weekly discount.",
+          : t("weeklyDiscounts.couldNotUpdate"),
       );
     } finally {
       setPendingId(null);
@@ -195,21 +197,21 @@ export default function AdminWeeklyDiscountsPage() {
     const reason = rejectReason.trim();
 
     if (reason.length < 3) {
-      toast.error("Please write a rejection reason.");
+      toast.error(t("weeklyDiscounts.writeReason"));
       return;
     }
 
     await updateOffer(
       offerId,
       { status: "REJECTED", rejectionReason: reason },
-      "Request rejected",
+      t("weeklyDiscounts.requestRejected"),
     );
   };
 
   const deleteOffer = async (offer: WeeklyDiscountRecord) => {
     if (
       !window.confirm(
-        `Delete the weekly discount for "${offer.product.name}"? This cannot be undone.`,
+        t("weeklyDiscounts.deleteConfirm", { name: offer.product.name }),
       )
     ) {
       return;
@@ -219,13 +221,13 @@ export default function AdminWeeklyDiscountsPage() {
 
     try {
       await api.delete(`/api/v1/weekly-discount/admin/${offer.id}`);
-      toast.success("Weekly discount deleted");
+      toast.success(t("weeklyDiscounts.deleted"));
       await loadOffers();
     } catch (deleteError) {
       toast.error(
         deleteError instanceof ApiError
           ? deleteError.message
-          : "Could not delete the weekly discount.",
+          : t("weeklyDiscounts.couldNotDelete"),
       );
     } finally {
       setPendingId(null);
@@ -235,25 +237,27 @@ export default function AdminWeeklyDiscountsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Weekly discounts"
-        description="Create and review time-limited product discounts shown on the Weekly Discount page."
+        title={t("weeklyDiscounts.pageTitle")}
+        description={t("weeklyDiscounts.pageDescription")}
       />
 
       <Card className="p-5">
         <div className="flex items-center gap-2">
           <BadgePercent className="size-5 text-primary" />
-          <h2 className="font-semibold">Create weekly discount</h2>
+          <h2 className="font-semibold">{t("weeklyDiscounts.createTitle")}</h2>
         </div>
 
         {products.length === 0 ? (
           <p className="mt-3 text-sm text-muted-foreground">
-            No approved products are available yet.
+            {t("weeklyDiscounts.noApproved")}
           </p>
         ) : (
           <form onSubmit={createOffer} className="mt-4 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <div className="space-y-1.5 lg:col-span-2">
-                <Label htmlFor="admin-offer-product">Product</Label>
+                <Label htmlFor="admin-offer-product">
+                  {t("weeklyDiscounts.product")}
+                </Label>
                 <select
                   id="admin-offer-product"
                   value={productId}
@@ -272,7 +276,9 @@ export default function AdminWeeklyDiscountsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="admin-offer-type">Discount type</Label>
+                <Label htmlFor="admin-offer-type">
+                  {t("weeklyDiscounts.discountType")}
+                </Label>
                 <select
                   id="admin-offer-type"
                   value={discountType}
@@ -283,16 +289,20 @@ export default function AdminWeeklyDiscountsPage() {
                   }
                   className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 >
-                  <option value="PERCENTAGE">Percentage (%)</option>
-                  <option value="FIXED">Fixed amount (৳)</option>
+                  <option value="PERCENTAGE">
+                    {t("weeklyDiscounts.percentage")}
+                  </option>
+                  <option value="FIXED">
+                    {t("weeklyDiscounts.fixed")}
+                  </option>
                 </select>
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="admin-offer-value">
                   {discountType === "PERCENTAGE"
-                    ? "Discount (%)"
-                    : "Discount (৳)"}
+                    ? t("weeklyDiscounts.discountPercent")
+                    : t("weeklyDiscounts.discountFixed")}
                 </Label>
                 <Input
                   id="admin-offer-value"
@@ -308,7 +318,9 @@ export default function AdminWeeklyDiscountsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="admin-offer-start">Starts at</Label>
+                <Label htmlFor="admin-offer-start">
+                  {t("weeklyDiscounts.startsAt")}
+                </Label>
                 <Input
                   id="admin-offer-start"
                   type="datetime-local"
@@ -319,7 +331,9 @@ export default function AdminWeeklyDiscountsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="admin-offer-end">Ends at</Label>
+                <Label htmlFor="admin-offer-end">
+                  {t("weeklyDiscounts.endsAt")}
+                </Label>
                 <Input
                   id="admin-offer-end"
                   type="datetime-local"
@@ -337,7 +351,9 @@ export default function AdminWeeklyDiscountsPage() {
             ) : null}
 
             <Button type="submit" disabled={submitting}>
-              {submitting ? "Creating…" : "Create discount"}
+              {submitting
+                ? t("weeklyDiscounts.creating")
+                : t("weeklyDiscounts.createDiscount")}
             </Button>
           </form>
         )}
@@ -346,7 +362,7 @@ export default function AdminWeeklyDiscountsPage() {
       <div
         className="flex flex-wrap gap-2"
         role="tablist"
-        aria-label="Filter weekly discounts by status"
+        aria-label={t("weeklyDiscounts.filterAria")}
       >
         {statusTabs.map((tab) => (
           <button
@@ -362,7 +378,7 @@ export default function AdminWeeklyDiscountsPage() {
                 : "border bg-white text-muted-foreground hover:text-foreground",
             )}
           >
-            {tab.label}
+            {t(`weeklyDiscounts.status.${tab.labelKey}`)}
           </button>
         ))}
       </div>
@@ -371,8 +387,8 @@ export default function AdminWeeklyDiscountsPage() {
         <div className="h-56 animate-pulse rounded-xl bg-muted" />
       ) : offers.length === 0 ? (
         <EmptyState
-          title="No weekly discounts found"
-          description="Create one above or wait for seller requests."
+          title={t("weeklyDiscounts.noDiscounts")}
+          description={t("weeklyDiscounts.noDiscountsDesc")}
         />
       ) : (
         <div className="space-y-3">
@@ -404,14 +420,20 @@ export default function AdminWeeklyDiscountsPage() {
                         {offer.product.name}
                       </p>
                       <p className="mt-0.5 text-sm text-muted-foreground">
-                        {formatDiscount(offer)} · {formatWindow(offer)}
+                        {formatDiscount(
+                          offer,
+                          t("weeklyDiscounts.offSuffix"),
+                        )}{" "}
+                        · {formatWindow(offer)}
                       </p>
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         {offer.seller?.name
-                          ? `Seller: ${offer.seller.name}`
-                          : "Seller: —"}
+                          ? `${t("weeklyDiscounts.seller")} ${offer.seller.name}`
+                          : `${t("weeklyDiscounts.seller")} —`}
                         {offer.requestedBy
-                          ? ` · Requested by ${offer.requestedBy.name}`
+                          ? ` · ${t("weeklyDiscounts.requestedBy", {
+                              name: offer.requestedBy.name,
+                            })}`
                           : ""}
                       </p>
                     </div>
@@ -420,24 +442,24 @@ export default function AdminWeeklyDiscountsPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     {live ? (
                       <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-white">
-                        Live now
+                        {t("weeklyDiscounts.liveNow")}
                       </span>
                     ) : expired && offer.status === "APPROVED" ? (
                       <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-                        Expired
+                        {t("weeklyDiscounts.expired")}
                       </span>
                     ) : null}
                     <span
                       className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusStyles[offer.status]}`}
                     >
-                      {offer.status}
+                      {t(`weeklyDiscounts.status.${offer.status}`)}
                     </span>
                   </div>
                 </div>
 
                 {offer.status === "REJECTED" && offer.rejectionReason ? (
                   <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-                    Reason: {offer.rejectionReason}
+                    {t("weeklyDiscounts.reason")} {offer.rejectionReason}
                   </p>
                 ) : null}
 
@@ -447,7 +469,7 @@ export default function AdminWeeklyDiscountsPage() {
                       rows={2}
                       value={rejectReason}
                       onChange={(event) => setRejectReason(event.target.value)}
-                      placeholder="Write a reason for rejecting this request…"
+                      placeholder={t("weeklyDiscounts.rejectPlaceholder")}
                     />
                     <div className="flex gap-2">
                       <Button
@@ -457,8 +479,8 @@ export default function AdminWeeklyDiscountsPage() {
                         onClick={() => void submitReject(offer.id)}
                       >
                         {pendingId === offer.id
-                          ? "Rejecting…"
-                          : "Confirm reject"}
+                          ? t("weeklyDiscounts.rejecting")
+                          : t("weeklyDiscounts.confirmReject")}
                       </Button>
                       <Button
                         size="sm"
@@ -468,7 +490,7 @@ export default function AdminWeeklyDiscountsPage() {
                           setRejectReason("");
                         }}
                       >
-                        Cancel
+                        {t("weeklyDiscounts.cancel")}
                       </Button>
                     </div>
                   </div>
@@ -482,12 +504,12 @@ export default function AdminWeeklyDiscountsPage() {
                           void updateOffer(
                             offer.id,
                             { status: "APPROVED", isActive: true },
-                            "Weekly discount approved",
+                            t("weeklyDiscounts.approvedToast"),
                           )
                         }
                       >
                         <Check className="size-4" />
-                        Approve
+                        {t("weeklyDiscounts.approve")}
                       </Button>
                     ) : null}
 
@@ -502,7 +524,7 @@ export default function AdminWeeklyDiscountsPage() {
                         }}
                       >
                         <X className="size-4" />
-                        Reject
+                        {t("weeklyDiscounts.reject")}
                       </Button>
                     ) : null}
 
@@ -516,20 +538,20 @@ export default function AdminWeeklyDiscountsPage() {
                             offer.id,
                             { isActive: !offer.isActive },
                             offer.isActive
-                              ? "Weekly discount paused"
-                              : "Weekly discount resumed",
+                              ? t("weeklyDiscounts.paused")
+                              : t("weeklyDiscounts.resumed"),
                           )
                         }
                       >
                         {offer.isActive ? (
                           <>
                             <Pause className="size-4" />
-                            Pause
+                            {t("weeklyDiscounts.pause")}
                           </>
                         ) : (
                           <>
                             <Play className="size-4" />
-                            Resume
+                            {t("weeklyDiscounts.resume")}
                           </>
                         )}
                       </Button>
@@ -543,7 +565,7 @@ export default function AdminWeeklyDiscountsPage() {
                       onClick={() => void deleteOffer(offer)}
                     >
                       <Trash2 className="size-4" />
-                      Delete
+                      {t("weeklyDiscounts.delete")}
                     </Button>
                   </div>
                 )}

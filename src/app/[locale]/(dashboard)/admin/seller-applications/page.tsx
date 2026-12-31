@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 
@@ -12,13 +13,14 @@ import { ApiError, api } from '@/lib/api'
 import type { Paginated, SellerApplication } from '@/types/api'
 
 const statusOptions = [
-  { value: 'PENDING', label: 'Pending' },
-  { value: 'APPROVED', label: 'Approved' },
-  { value: 'REJECTED', label: 'Rejected' },
-  { value: '', label: 'All' },
+  { value: 'PENDING', labelKey: 'statusLabels.PENDING' },
+  { value: 'APPROVED', labelKey: 'statusLabels.APPROVED' },
+  { value: 'REJECTED', labelKey: 'statusLabels.REJECTED' },
+  { value: '', labelKey: 'common.all' },
 ]
 
 export default function AdminSellerApplicationsPage() {
+  const t = useTranslations('adminOps')
   const [status, setStatus] = useState('PENDING')
   const [page, setPage] = useState(1)
   const [data, setData] = useState<Paginated<SellerApplication> | null>(null)
@@ -45,7 +47,7 @@ export default function AdminSellerApplicationsPage() {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not load applications.',
+          : t('applications.loadError'),
       )
     } finally {
       setLoading(false)
@@ -61,13 +63,13 @@ export default function AdminSellerApplicationsPage() {
 
     try {
       await api.patch(`/api/v1/seller/applications/${applicationId}/approve`)
-      toast.success('Seller application approved')
+      toast.success(t('applications.approvedToast'))
       await load()
     } catch (error) {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not approve the application.',
+          : t('applications.approveError'),
       )
     } finally {
       setPendingId(null)
@@ -75,7 +77,7 @@ export default function AdminSellerApplicationsPage() {
   }
 
   const reject = async (applicationId: string) => {
-    const note = window.prompt('Reason for rejection (optional)')
+    const note = window.prompt(t('applications.rejectPrompt'))
     if (note === null) return
 
     setPendingId(applicationId)
@@ -85,13 +87,13 @@ export default function AdminSellerApplicationsPage() {
         `/api/v1/seller/applications/${applicationId}/reject`,
         { adminNote: note.trim() || undefined },
       )
-      toast.success('Seller application rejected')
+      toast.success(t('applications.rejectedToast'))
       await load()
     } catch (error) {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not reject the application.',
+          : t('applications.rejectError'),
       )
     } finally {
       setPendingId(null)
@@ -101,8 +103,8 @@ export default function AdminSellerApplicationsPage() {
   return (
     <div>
       <PageHeader
-        title="Seller applications"
-        description="Review store applications and approve new sellers."
+        title={t('applications.title')}
+        description={t('applications.description')}
       />
 
       <div className="mb-4 flex flex-wrap gap-2">
@@ -116,7 +118,7 @@ export default function AdminSellerApplicationsPage() {
               setPage(1)
             }}
           >
-            {option.label}
+            {t(option.labelKey)}
           </Button>
         ))}
       </div>
@@ -125,8 +127,8 @@ export default function AdminSellerApplicationsPage() {
         <div className="h-72 animate-pulse rounded-xl bg-muted" />
       ) : !data?.items.length ? (
         <EmptyState
-          title="No applications found"
-          description="Applications matching this filter will appear here."
+          title={t('applications.emptyTitle')}
+          description={t('applications.emptyDescription')}
         />
       ) : (
         <>
@@ -140,12 +142,14 @@ export default function AdminSellerApplicationsPage() {
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={application.logo}
-                          alt={`${application.storeName} logo`}
+                          alt={t('applications.logoAlt', {
+                            name: application.storeName,
+                          })}
                           className="h-full w-full object-contain p-1"
                         />
                       ) : (
                         <span className="text-[10px] text-muted-foreground">
-                          No logo
+                          {t('applications.noLogo')}
                         </span>
                       )}
                     </div>
@@ -155,11 +159,15 @@ export default function AdminSellerApplicationsPage() {
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {application.user?.name} · {application.user?.email}
-                        {application.user?.emailVerified ? ' · Email verified' : ''}
+                        {application.user?.emailVerified
+                          ? t('applications.emailVerified')
+                          : ''}
                       </p>
                       {application.storeCategory ? (
                         <p className="mt-0.5 text-xs text-muted-foreground">
-                          Store category: {application.storeCategory.name}
+                          {t('applications.storeCategory', {
+                            name: application.storeCategory.name,
+                          })}
                         </p>
                       ) : null}
                     </div>
@@ -175,32 +183,42 @@ export default function AdminSellerApplicationsPage() {
 
                 <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
                   <p>
-                    <span className="text-muted-foreground">Contact:</span>{' '}
+                    <span className="text-muted-foreground">
+                      {t('applications.contact')}
+                    </span>{' '}
                     {application.contactNumber}
                   </p>
                   <p>
-                    <span className="text-muted-foreground">Address:</span>{' '}
+                    <span className="text-muted-foreground">
+                      {t('applications.address')}
+                    </span>{' '}
                     {application.address}
                   </p>
                   <p>
                     <span className="text-muted-foreground">
-                      Trade license:
+                      {t('applications.tradeLicense')}
                     </span>{' '}
                     {application.registrationNumber || '—'}
                   </p>
                   <p>
-                    <span className="text-muted-foreground">NID:</span>{' '}
+                    <span className="text-muted-foreground">
+                      {t('applications.nid')}
+                    </span>{' '}
                     {application.nidNumber || '—'}
                   </p>
                   <p>
-                    <span className="text-muted-foreground">Submitted:</span>{' '}
+                    <span className="text-muted-foreground">
+                      {t('applications.submitted')}
+                    </span>{' '}
                     {new Date(application.createdAt).toLocaleDateString()}
                   </p>
                 </div>
 
                 {application.adminNote ? (
                   <p className="mt-2 text-sm text-destructive">
-                    Note: {application.adminNote}
+                    {t('applications.adminNote', {
+                      note: application.adminNote,
+                    })}
                   </p>
                 ) : null}
 
@@ -211,7 +229,7 @@ export default function AdminSellerApplicationsPage() {
                       disabled={pendingId === application.id}
                       onClick={() => void approve(application.id)}
                     >
-                      Approve
+                      {t('applications.approve')}
                     </Button>
                     <Button
                       size="sm"
@@ -220,7 +238,7 @@ export default function AdminSellerApplicationsPage() {
                       disabled={pendingId === application.id}
                       onClick={() => void reject(application.id)}
                     >
-                      Reject
+                      {t('applications.reject')}
                     </Button>
                   </div>
                 ) : null}
@@ -230,7 +248,10 @@ export default function AdminSellerApplicationsPage() {
 
           <div className="mt-4 flex items-center justify-between text-sm">
             <p className="text-muted-foreground">
-              Page {data.meta.page} of {Math.max(1, data.meta.totalPages)}
+              {t('common.pageOf', {
+                page: data.meta.page,
+                total: Math.max(1, data.meta.totalPages),
+              })}
             </p>
             <div className="flex gap-2">
               <Button
@@ -239,7 +260,7 @@ export default function AdminSellerApplicationsPage() {
                 disabled={page <= 1}
                 onClick={() => setPage((current) => current - 1)}
               >
-                Previous
+                {t('common.previous')}
               </Button>
               <Button
                 size="sm"
@@ -247,7 +268,7 @@ export default function AdminSellerApplicationsPage() {
                 disabled={page >= data.meta.totalPages}
                 onClick={() => setPage((current) => current + 1)}
               >
-                Next
+                {t('common.next')}
               </Button>
             </div>
           </div>

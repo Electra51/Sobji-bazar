@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { type FormEvent, useCallback, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 
@@ -13,6 +14,7 @@ import { ApiError, api } from '@/lib/api'
 import type { AdminUser, Paginated } from '@/types/api'
 
 export default function AdminUsersPage() {
+  const t = useTranslations('adminOps')
   const [role, setRole] = useState('')
   const [status, setStatus] = useState('')
   const [searchInput, setSearchInput] = useState('')
@@ -44,7 +46,7 @@ export default function AdminUsersPage() {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not load users.',
+          : t('users.loadError'),
       )
     } finally {
       setLoading(false)
@@ -67,7 +69,7 @@ export default function AdminUsersPage() {
 
     if (
       nextStatus === 'SUSPENDED' &&
-      !window.confirm(`Suspend ${user.name}?`)
+      !window.confirm(t('users.suspendConfirm', { name: user.name }))
     ) {
       return
     }
@@ -79,14 +81,16 @@ export default function AdminUsersPage() {
         status: nextStatus,
       })
       toast.success(
-        nextStatus === 'SUSPENDED' ? 'User suspended' : 'User activated',
+        nextStatus === 'SUSPENDED'
+          ? t('users.suspendedToast')
+          : t('users.activatedToast'),
       )
       await load()
     } catch (error) {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not update the user.',
+          : t('users.updateError'),
       )
     } finally {
       setPendingId(null)
@@ -96,8 +100,8 @@ export default function AdminUsersPage() {
   return (
     <div>
       <PageHeader
-        title="Users"
-        description="Manage customer, seller and admin accounts."
+        title={t('users.title')}
+        description={t('users.description')}
       />
 
       <div className="mb-4 flex flex-wrap items-end gap-2">
@@ -108,12 +112,12 @@ export default function AdminUsersPage() {
             setPage(1)
           }}
           className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
-          aria-label="Filter by role"
+          aria-label={t('users.filterByRole')}
         >
-          <option value="">All roles</option>
-          <option value="CUSTOMER">Customers</option>
-          <option value="SELLER">Sellers</option>
-          <option value="ADMIN">Admins</option>
+          <option value="">{t('users.roles.all')}</option>
+          <option value="CUSTOMER">{t('users.roles.customer')}</option>
+          <option value="SELLER">{t('users.roles.seller')}</option>
+          <option value="ADMIN">{t('users.roles.admin')}</option>
         </select>
 
         <select
@@ -123,22 +127,22 @@ export default function AdminUsersPage() {
             setPage(1)
           }}
           className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
-          aria-label="Filter by status"
+          aria-label={t('users.filterByStatus')}
         >
-          <option value="">All statuses</option>
-          <option value="ACTIVE">Active</option>
-          <option value="SUSPENDED">Suspended</option>
+          <option value="">{t('users.statuses.all')}</option>
+          <option value="ACTIVE">{t('users.statuses.active')}</option>
+          <option value="SUSPENDED">{t('users.statuses.suspended')}</option>
         </select>
 
         <form className="flex flex-1 gap-2 sm:max-w-xs" onSubmit={applySearch}>
           <Input
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
-            placeholder="Search name or email"
-            aria-label="Search users"
+            placeholder={t('users.searchPlaceholder')}
+            aria-label={t('users.searchAria')}
           />
           <Button type="submit" variant="outline">
-            Search
+            {t('common.search')}
           </Button>
         </form>
       </div>
@@ -146,7 +150,7 @@ export default function AdminUsersPage() {
       {loading ? (
         <div className="h-72 animate-pulse rounded-xl bg-muted" />
       ) : !data?.items.length ? (
-        <EmptyState title="No users found" />
+        <EmptyState title={t('users.emptyTitle')} />
       ) : (
         <>
           <Card className="overflow-hidden p-0">
@@ -154,13 +158,23 @@ export default function AdminUsersPage() {
               <table className="w-full min-w-[760px] text-sm">
                 <thead className="border-b bg-muted/50 text-left">
                   <tr>
-                    <th className="px-4 py-3 font-medium">User</th>
-                    <th className="px-4 py-3 font-medium">Role</th>
-                    <th className="px-4 py-3 font-medium">Verified</th>
-                    <th className="px-4 py-3 font-medium">Joined</th>
-                    <th className="px-4 py-3 font-medium">Status</th>
+                    <th className="px-4 py-3 font-medium">
+                      {t('users.columns.user')}
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      {t('users.columns.role')}
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      {t('users.columns.verified')}
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      {t('users.columns.joined')}
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      {t('users.columns.status')}
+                    </th>
                     <th className="px-4 py-3 text-right font-medium">
-                      Actions
+                      {t('users.columns.actions')}
                     </th>
                   </tr>
                 </thead>
@@ -174,10 +188,14 @@ export default function AdminUsersPage() {
                         </p>
                       </td>
                       <td className="px-4 py-3 capitalize">
-                        {user.role.toLowerCase()}
+                        {t.has(`users.roleLabels.${user.role}`)
+                          ? t(`users.roleLabels.${user.role}`)
+                          : user.role.toLowerCase()}
                       </td>
                       <td className="px-4 py-3">
-                        {user.emailVerified ? 'Yes' : 'No'}
+                        {user.emailVerified
+                          ? t('common.yes')
+                          : t('common.no')}
                       </td>
                       <td className="px-4 py-3">
                         {new Date(user.createdAt).toLocaleDateString()}
@@ -193,8 +211,8 @@ export default function AdminUsersPage() {
                           onClick={() => void toggleStatus(user)}
                         >
                           {user.status === 'ACTIVE'
-                            ? 'Suspend'
-                            : 'Activate'}
+                            ? t('users.suspend')
+                            : t('users.activate')}
                         </Button>
                       </td>
                     </tr>
@@ -206,7 +224,10 @@ export default function AdminUsersPage() {
 
           <div className="mt-4 flex items-center justify-between text-sm">
             <p className="text-muted-foreground">
-              Page {data.meta.page} of {Math.max(1, data.meta.totalPages)}
+              {t('common.pageOf', {
+                page: data.meta.page,
+                total: Math.max(1, data.meta.totalPages),
+              })}
             </p>
             <div className="flex gap-2">
               <Button
@@ -215,7 +236,7 @@ export default function AdminUsersPage() {
                 disabled={page <= 1}
                 onClick={() => setPage((current) => current - 1)}
               >
-                Previous
+                {t('common.previous')}
               </Button>
               <Button
                 size="sm"
@@ -223,7 +244,7 @@ export default function AdminUsersPage() {
                 disabled={page >= data.meta.totalPages}
                 onClick={() => setPage((current) => current + 1)}
               >
-                Next
+                {t('common.next')}
               </Button>
             </div>
           </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { ImagePlus, Pencil, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
@@ -15,6 +16,7 @@ import { cn } from "@/lib/utils";
 import type { Category } from "@/types/api";
 
 export default function AdminCategoriesPage() {
+  const t = useTranslations("adminContent");
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -36,12 +38,12 @@ export default function AdminCategoriesPage() {
       toast.error(
         loadError instanceof ApiError
           ? loadError.message
-          : "Could not load categories.",
+          : t("categories.couldNotLoad"),
       );
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void load();
@@ -78,12 +80,12 @@ export default function AdminCategoriesPage() {
         file,
       );
       setImage(uploaded.url);
-      toast.success("Image uploaded");
+      toast.success(t("categories.imageUploaded"));
     } catch (uploadError) {
       toast.error(
         uploadError instanceof ApiError
           ? uploadError.message
-          : "Could not upload the image.",
+          : t("categories.couldNotUploadImage"),
       );
     } finally {
       setUploading(false);
@@ -95,7 +97,7 @@ export default function AdminCategoriesPage() {
     setError(null);
 
     if (!name.trim()) {
-      setError("Category name is required.");
+      setError(t("categories.nameRequired"));
       return;
     }
 
@@ -107,11 +109,11 @@ export default function AdminCategoriesPage() {
       if (editingId) {
         payload.image = image.trim() ? image.trim() : null;
         await api.patch(`/api/v1/category/${editingId}`, payload);
-        toast.success("Category updated");
+        toast.success(t("categories.updated"));
       } else {
         if (image.trim()) payload.image = image.trim();
         await api.post("/api/v1/category", payload);
-        toast.success("Category created");
+        toast.success(t("categories.created"));
       }
 
       resetForm();
@@ -120,7 +122,7 @@ export default function AdminCategoriesPage() {
       setError(
         saveError instanceof ApiError
           ? saveError.message
-          : "Could not save the category.",
+          : t("categories.couldNotSave"),
       );
     } finally {
       setSubmitting(false);
@@ -139,7 +141,7 @@ export default function AdminCategoriesPage() {
       toast.error(
         toggleError instanceof ApiError
           ? toggleError.message
-          : "Could not update the category.",
+          : t("categories.couldNotUpdate"),
       );
     } finally {
       setPendingId(null);
@@ -147,13 +149,14 @@ export default function AdminCategoriesPage() {
   };
 
   const removeCategory = async (category: Category) => {
-    if (!window.confirm(`Delete "${category.name}"?`)) return;
+    if (!window.confirm(t("categories.deleteConfirm", { name: category.name })))
+      return;
 
     setPendingId(category.id);
 
     try {
       await api.delete(`/api/v1/category/${category.id}`);
-      toast.success("Category deleted");
+      toast.success(t("categories.deleted"));
       if (editingId === category.id) {
         resetForm();
       }
@@ -162,7 +165,7 @@ export default function AdminCategoriesPage() {
       toast.error(
         deleteError instanceof ApiError
           ? deleteError.message
-          : "Could not delete the category.",
+          : t("categories.couldNotDelete"),
       );
     } finally {
       setPendingId(null);
@@ -172,15 +175,17 @@ export default function AdminCategoriesPage() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <PageHeader
-        title="Categories"
-        description="Add categories with an icon, edit them, and control what customers see."
+        title={t("categories.pageTitle")}
+        description={t("categories.pageDescription")}
       />
 
       <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[0.8fr_1.2fr] lg:grid-rows-[minmax(0,1fr)]">
         <Card className="min-h-0 overflow-y-auto p-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-semibold">
-              {editingId ? "Edit category" : "Add category"}
+              {editingId
+                ? t("categories.editCategory")
+                : t("categories.addCategory")}
             </h2>
             {editingId ? (
               <Button
@@ -189,27 +194,29 @@ export default function AdminCategoriesPage() {
                 size="sm"
                 onClick={resetForm}
               >
-                Cancel
+                {t("categories.cancel")}
               </Button>
             ) : null}
           </div>
 
           <form className="mt-4 space-y-4" onSubmit={saveCategory}>
             <div className="space-y-2">
-              <Label htmlFor="category-name">Name</Label>
+              <Label htmlFor="category-name">{t("categories.name")}</Label>
               <Input
                 id="category-name"
                 required
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                placeholder="Vegetables"
+                placeholder={t("categories.namePlaceholder")}
               />
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="category-name-bn">
-                Name (বাংলা){' '}
-                <span className="text-muted-foreground">(optional)</span>
+                {t("categories.nameBn")}{" "}
+                <span className="text-muted-foreground">
+                  {t("common.optional")}
+                </span>
               </Label>
               <Input
                 id="category-name-bn"
@@ -220,7 +227,7 @@ export default function AdminCategoriesPage() {
             </div>
 
             <div className="space-y-2">
-              <Label>Category icon / image</Label>
+              <Label>{t("categories.iconLabel")}</Label>
               <div className="flex flex-wrap items-center gap-3">
                 {image ? (
                   <div className="relative size-20 overflow-hidden rounded-md border">
@@ -234,7 +241,7 @@ export default function AdminCategoriesPage() {
                       type="button"
                       onClick={() => setImage("")}
                       className="absolute top-1 right-1 rounded-full bg-black/60 p-0.5 text-white transition-colors hover:bg-black"
-                      aria-label="Remove image"
+                      aria-label={t("categories.removeImageAria")}
                     >
                       <X className="size-3" />
                     </button>
@@ -248,7 +255,9 @@ export default function AdminCategoriesPage() {
                   )}
                 >
                   <ImagePlus className="size-5" />
-                  {uploading ? "Uploading…" : "Upload"}
+                  {uploading
+                    ? t("categories.uploading")
+                    : t("categories.upload")}
                   <input
                     type="file"
                     accept="image/*"
@@ -260,9 +269,7 @@ export default function AdminCategoriesPage() {
               </div>
 
               <p className="text-xs text-muted-foreground">
-                Upload an icon/image for this category. It is stored on
-                Cloudinary and removed automatically when the category is
-                deleted or the image is replaced.
+                {t("categories.uploadHint")}
               </p>
             </div>
 
@@ -275,14 +282,14 @@ export default function AdminCategoriesPage() {
             <div className="flex flex-wrap gap-2">
               <Button type="submit" disabled={submitting}>
                 {submitting
-                  ? "Saving…"
+                  ? t("categories.saving")
                   : editingId
-                    ? "Save changes"
-                    : "Create category"}
+                    ? t("categories.saveChanges")
+                    : t("categories.createCategory")}
               </Button>
               {editingId ? (
                 <Button type="button" variant="ghost" onClick={resetForm}>
-                  Cancel
+                  {t("categories.cancel")}
                 </Button>
               ) : null}
             </div>
@@ -294,8 +301,8 @@ export default function AdminCategoriesPage() {
             <div className="h-72 animate-pulse rounded-xl bg-muted" />
           ) : categories.length === 0 ? (
             <EmptyState
-              title="No categories yet"
-              description="Add your first category to let sellers list products."
+              title={t("categories.noCategories")}
+              description={t("categories.noCategoriesDesc")}
             />
           ) : (
             <Card className="overflow-hidden p-0">
@@ -303,12 +310,20 @@ export default function AdminCategoriesPage() {
                 <table className="w-full min-w-170 text-sm">
                   <thead className="border-b bg-muted/50 text-left">
                     <tr>
-                      <th className="px-4 py-3 font-medium">Icon</th>
-                      <th className="px-4 py-3 font-medium">Category</th>
-                      <th className="px-4 py-3 font-medium">Products</th>
-                      <th className="px-4 py-3 font-medium">Active</th>
+                      <th className="px-4 py-3 font-medium">
+                        {t("categories.thIcon")}
+                      </th>
+                      <th className="px-4 py-3 font-medium">
+                        {t("categories.thCategory")}
+                      </th>
+                      <th className="px-4 py-3 font-medium">
+                        {t("categories.thProducts")}
+                      </th>
+                      <th className="px-4 py-3 font-medium">
+                        {t("categories.thActive")}
+                      </th>
                       <th className="px-4 py-3 text-right font-medium">
-                        Actions
+                        {t("categories.thActions")}
                       </th>
                     </tr>
                   </thead>
@@ -337,7 +352,9 @@ export default function AdminCategoriesPage() {
                         </td>
                         <td className="px-4 py-3">{category.quantity ?? 0}</td>
                         <td className="px-4 py-3">
-                          {category.isActive ? "Yes" : "No"}
+                          {category.isActive
+                            ? t("categories.yes")
+                            : t("categories.no")}
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex justify-end gap-1">
@@ -348,7 +365,7 @@ export default function AdminCategoriesPage() {
                               onClick={() => startEdit(category)}
                             >
                               <Pencil className="size-3.5" />
-                              Edit
+                              {t("categories.edit")}
                             </Button>
                             <Button
                               size="sm"
@@ -356,7 +373,9 @@ export default function AdminCategoriesPage() {
                               disabled={pendingId === category.id}
                               onClick={() => void toggleActive(category)}
                             >
-                              {category.isActive ? "Hide" : "Show"}
+                              {category.isActive
+                                ? t("categories.hide")
+                                : t("categories.show")}
                             </Button>
                             <Button
                               size="sm"
@@ -365,7 +384,7 @@ export default function AdminCategoriesPage() {
                               disabled={pendingId === category.id}
                               onClick={() => void removeCategory(category)}
                             >
-                              Delete
+                              {t("categories.delete")}
                             </Button>
                           </div>
                         </td>

@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 
@@ -10,6 +11,7 @@ import { ApiError, api } from '@/lib/api'
 import type { Category } from '@/types/api'
 
 export default function NewProductPage() {
+  const t = useTranslations('sellerPages')
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -26,7 +28,7 @@ export default function NewProductPage() {
           toast.error(
             error instanceof ApiError
               ? error.message
-              : 'Could not load categories.',
+              : t('productNew.loadError'),
           )
         }
       })
@@ -37,20 +39,20 @@ export default function NewProductPage() {
     return () => {
       active = false
     }
-  }, [])
+  }, [t])
 
   return (
     <div>
       <PageHeader
-        title="Add product"
-        description="Add product details, pricing and stock. Your product will be live on the storefront immediately."
+        title={t('productNew.title')}
+        description={t('productNew.description')}
       />
 
       {loading ? (
         <div className="h-96 animate-pulse rounded-xl bg-muted" />
       ) : categories.length === 0 ? (
         <Card className="p-6 text-sm text-muted-foreground">
-          No categories exist yet. Ask an admin to create a category first.
+          {t('productNew.noCategories')}
         </Card>
       ) : (
         <ProductForm categories={categories} />

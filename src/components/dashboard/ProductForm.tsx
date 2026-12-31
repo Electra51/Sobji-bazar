@@ -3,7 +3,7 @@
 import { ImagePlus, X } from "lucide-react";
 import { Link } from '@/i18n/navigation'
 import { useRouter } from '@/i18n/navigation'
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { localize } from "@/lib/content";
 import { type FormEvent, useState } from "react";
 import toast from "react-hot-toast";
@@ -47,6 +47,7 @@ export default function ProductForm({
 }) {
   const router = useRouter();
   const locale = useLocale();
+  const td = useTranslations('dashboardShared');
 
   const [name, setName] = useState(product?.name ?? "");
   const [nameBn, setNameBn] = useState(product?.nameBn ?? "");
@@ -148,14 +149,14 @@ export default function ProductForm({
     const remaining = 10 - images.length;
 
     if (remaining <= 0) {
-      toast.error("You can upload up to 10 images.");
+      toast.error(td('productForm.toast.maxUpload'));
       return;
     }
 
     const selected = files.slice(0, remaining);
 
     if (files.length > remaining) {
-      toast.error(`Only ${remaining} more image(s) can be added.`);
+      toast.error(td('productForm.toast.onlyMoreImages', { count: remaining }));
     }
 
     setUploading(true);
@@ -171,14 +172,12 @@ export default function ProductForm({
       );
 
       setImages((current) => [...current, ...uploaded.map((item) => item.url)]);
-      toast.success(
-        `${uploaded.length} image${uploaded.length === 1 ? "" : "s"} uploaded`,
-      );
+      toast.success(td('productForm.toast.imagesUploaded', { count: uploaded.length }));
     } catch (uploadError) {
       toast.error(
         uploadError instanceof ApiError
           ? uploadError.message
-          : "Could not upload the image.",
+          : td('productForm.toast.uploadError'),
       );
     } finally {
       setUploading(false);
@@ -195,12 +194,12 @@ export default function ProductForm({
     if (!value) return;
 
     if (images.includes(value)) {
-      toast.error("That image is already added.");
+      toast.error(td('productForm.toast.imageAlreadyAdded'));
       return;
     }
 
     if (images.length >= 10) {
-      toast.error("You can add up to 10 images.");
+      toast.error(td('productForm.toast.maxAddImages'));
       return;
     }
 
@@ -213,23 +212,21 @@ export default function ProductForm({
     setError(null);
 
     if (!categoryId) {
-      setError("Please choose a category.");
+      setError(td('productForm.validation.categoryRequired'));
       return;
     }
 
     const variantLabel = variant.label.trim();
 
     if (!variantLabel) {
-      setError(
-        "Variant label / size is required (e.g., 500 g, 1 pc, 1 L).",
-      );
+      setError(td('productForm.validation.variantLabelRequired'));
       return;
     }
 
     const variantPrice = Number(variant.price);
 
     if (!Number.isFinite(variantPrice) || variantPrice <= 0) {
-      setError("Price must be a valid number greater than zero.");
+      setError(td('productForm.validation.priceInvalid'));
       return;
     }
 
@@ -239,12 +236,12 @@ export default function ProductForm({
 
     if (variantMrp !== undefined) {
       if (!Number.isFinite(variantMrp)) {
-        setError("MRP must be a valid number.");
+        setError(td('productForm.validation.mrpInvalid'));
         return;
       }
 
       if (variantMrp < variantPrice) {
-        setError("MRP must be greater than or equal to the selling price.");
+        setError(td('productForm.validation.mrpTooLow'));
         return;
       }
     }
@@ -253,7 +250,7 @@ export default function ProductForm({
     const variantStock = variantStockInput ? Number(variantStockInput) : 0;
 
     if (!Number.isInteger(variantStock) || variantStock < 0) {
-      setError("Stock must be a whole number (0 or greater).");
+      setError(td('productForm.validation.stockInvalid'));
       return;
     }
 
@@ -274,7 +271,7 @@ export default function ProductForm({
       : 5;
 
     if (!Number.isInteger(threshold) || threshold < 0) {
-      setError("Low-stock threshold must be a whole number (0 or greater).");
+      setError(td('productForm.validation.thresholdInvalid'));
       return;
     }
 
@@ -324,10 +321,10 @@ export default function ProductForm({
     try {
       if (product) {
         await api.patch<Product>(`/api/v1/product/my/${product.id}`, payload);
-        toast.success("Product updated successfully.");
+        toast.success(td('productForm.toast.updated'));
       } else {
         await api.post<Product>("/api/v1/product", payload);
-        toast.success("Product published successfully.");
+        toast.success(td('productForm.toast.published'));
       }
 
       router.push("/seller/products");
@@ -335,7 +332,7 @@ export default function ProductForm({
       setError(
         submitError instanceof ApiError
           ? submitError.message
-          : "Could not save the product.",
+          : td('productForm.toast.saveError'),
       );
     } finally {
       setSubmitting(false);
@@ -346,16 +343,16 @@ export default function ProductForm({
     <form className="space-y-5" onSubmit={handleSubmit}>
       <div className="grid grid-cols-2 gap-10 w-full">
         <Card className="space-y-4 p-5">
-          <h2 className="font-semibold">Basic details</h2>
+          <h2 className="font-semibold">{td('productForm.basicDetails')}</h2>
 
           <div className="space-y-2">
-            <Label htmlFor="product-name">Product name</Label>
+            <Label htmlFor="product-name">{td('productForm.productName')}</Label>
             <Input
               id="product-name"
               required
               value={name}
               onChange={(event) => setName(event.target.value)}
-              placeholder="Fresh Tomato"
+              placeholder={td('productForm.productNamePlaceholder')}
             />
           </div>
 
@@ -388,23 +385,23 @@ export default function ProductForm({
 
           <div className="space-y-2">
             <Label htmlFor="product-brand">
-              Brand{" "}
-              <span className="text-muted-foreground">(optional)</span>
+              {td('productForm.brand')}{" "}
+              <span className="text-muted-foreground">{td('productForm.optional')}</span>
             </Label>
             <Input
               id="product-brand"
               value={brand}
               onChange={(event) => setBrand(event.target.value)}
-              placeholder="e.g., Fresh Bazar, Kazi Farms, SeaGold"
+              placeholder={td('productForm.brandPlaceholder')}
             />
             <p className="text-xs text-muted-foreground">
-              খালি রাখলে product page-এ শুধু sold by store name দেখাবে।
+              {td('productForm.brandHint')}
             </p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="product-category">Category</Label>
+              <Label htmlFor="product-category">{td('productForm.category')}</Label>
               <select
                 id="product-category"
                 required
@@ -412,7 +409,7 @@ export default function ProductForm({
                 onChange={(event) => setCategoryId(event.target.value)}
                 className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
-                <option value="">Select a category</option>
+                <option value="">{td('productForm.selectCategory')}</option>
                 {categories.map((category) => (
                   <option key={category.id} value={category.id}>
                     {localize(locale, category.name, category.nameBn)}
@@ -428,7 +425,7 @@ export default function ProductForm({
                   checked={isActive}
                   onChange={(event) => setIsActive(event.target.checked)}
                 />
-                Product is active
+                {td('productForm.productIsActive')}
               </label>
             ) : null}
           </div>
@@ -436,9 +433,9 @@ export default function ProductForm({
 
         <Card className="space-y-4 p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-semibold">Product images</h2>
+            <h2 className="font-semibold">{td('productForm.productImages')}</h2>
             <p className="text-xs text-muted-foreground">
-              {images.length}/10 images
+              {td('productForm.imagesCount', { count: images.length })}
             </p>
           </div>
 
@@ -454,7 +451,7 @@ export default function ProductForm({
                   type="button"
                   onClick={() => removeImage(url)}
                   className="absolute top-1 right-1 rounded-full bg-black/60 p-0.5 text-white transition-colors hover:bg-black"
-                  aria-label="Remove image"
+                  aria-label={td('productForm.removeImage')}
                 >
                   <X className="size-3" />
                 </button>
@@ -469,7 +466,7 @@ export default function ProductForm({
               )}
             >
               <ImagePlus className="size-5" />
-              {uploading ? "Uploading…" : "Upload"}
+              {uploading ? td('productForm.uploading') : td('productForm.upload')}
               <input
                 type="file"
                 accept="image/*"
@@ -482,56 +479,56 @@ export default function ProductForm({
           </div>
 
           <p className="text-xs text-muted-foreground">
-            Uploaded directly to Cloudinary. JPEG, PNG or WebP up to 10 images.
+            {td('productForm.uploadHint')}
           </p>
         </Card>
       </div>
 
       <Card className="space-y-4 p-5">
-        <h2 className="font-semibold">Product information</h2>
+        <h2 className="font-semibold">{td('productForm.productInformation')}</h2>
 
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="product-specifications">Specifications</Label>
+            <Label htmlFor="product-specifications">{td('productForm.specifications')}</Label>
             <Textarea
               id="product-specifications"
               rows={4}
               value={specifications}
               onChange={(event) => setSpecifications(event.target.value)}
-              placeholder={"Net weight: 1 kg\nOrigin: ..."}
+              placeholder={td('productForm.specificationsPlaceholder')}
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="product-benefits">Benefits</Label>
+            <Label htmlFor="product-benefits">{td('productForm.benefits')}</Label>
             <Textarea
               id="product-benefits"
               rows={4}
               value={benefits}
               onChange={(event) => setBenefits(event.target.value)}
-              placeholder="Rich in vitamins, fresh and healthy..."
+              placeholder={td('productForm.benefitsPlaceholder')}
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="product-instructions">Instructions</Label>
+            <Label htmlFor="product-instructions">{td('productForm.instructions')}</Label>
             <Textarea
               id="product-instructions"
               rows={4}
               value={instructions}
               onChange={(event) => setInstructions(event.target.value)}
-              placeholder="Storage and usage instructions..."
+              placeholder={td('productForm.instructionsPlaceholder')}
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="product-details">Details</Label>
+            <Label htmlFor="product-details">{td('productForm.details')}</Label>
             <Textarea
               id="product-details"
               rows={4}
               value={details}
               onChange={(event) => setDetails(event.target.value)}
-              placeholder="Additional product details..."
+              placeholder={td('productForm.detailsPlaceholder')}
             />
           </div>
         </div>
@@ -539,40 +536,39 @@ export default function ProductForm({
 
       <Card className="space-y-4 p-5">
         <div>
-          <h2 className="font-semibold">Category details</h2>
+          <h2 className="font-semibold">{td('productForm.categoryDetails')}</h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            Fields change according to the selected category. These details
-            appear on the product page as specifications, badges and tabs.
+            {td('productForm.categoryDetailsDesc')}
           </p>
         </div>
 
         {!categoryId ? (
           <p className="rounded-md border border-dashed px-4 py-3 text-sm text-muted-foreground">
-            Select a category to see category-specific fields.
+            {td('productForm.selectCategoryHint')}
           </p>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {showStorage ? (
               <>
                 <div className="space-y-2">
-                  <Label htmlFor="product-storage-type">Storage / delivery type</Label>
+                  <Label htmlFor="product-storage-type">{td('productForm.storageType')}</Label>
                   <select
                     id="product-storage-type"
                     value={storageType}
                     onChange={(event) => setStorageType(event.target.value)}
                     className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
                   >
-                    <option value="">Not specified</option>
-                    <option value="AMBIENT">Ambient (room temperature)</option>
-                    <option value="CHILLED">Chilled (keep refrigerated)</option>
-                    <option value="FROZEN">Frozen (keep frozen)</option>
+                    <option value="">{td('productForm.notSpecified')}</option>
+                    <option value="AMBIENT">{td('productForm.storageAmbient')}</option>
+                    <option value="CHILLED">{td('productForm.storageChilled')}</option>
+                    <option value="FROZEN">{td('productForm.storageFrozen')}</option>
                   </select>
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="product-storage-temp">
-                    Storage temperature{" "}
-                    <span className="text-muted-foreground">(optional)</span>
+                    {td('productForm.storageTemperature')}{" "}
+                    <span className="text-muted-foreground">{td('productForm.optional')}</span>
                   </Label>
                   <Input
                     id="product-storage-temp"
@@ -580,14 +576,14 @@ export default function ProductForm({
                     onChange={(event) =>
                       setStorageTemperature(event.target.value)
                     }
-                    placeholder="e.g., Below -18°C / 0–4°C"
+                    placeholder={td('productForm.storageTemperaturePlaceholder')}
                   />
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="product-expiry">
-                    Expiry / best before{" "}
-                    <span className="text-muted-foreground">(optional)</span>
+                    {td('productForm.expiryDate')}{" "}
+                    <span className="text-muted-foreground">{td('productForm.optional')}</span>
                   </Label>
                   <Input
                     id="product-expiry"
@@ -603,34 +599,34 @@ export default function ProductForm({
               <>
                 <div className="space-y-2">
                   <Label htmlFor="product-cut-type">
-                    Cut type{" "}
-                    <span className="text-muted-foreground">(optional)</span>
+                    {td('productForm.cutType')}{" "}
+                    <span className="text-muted-foreground">{td('productForm.optional')}</span>
                   </Label>
                   <Input
                     id="product-cut-type"
                     value={cutType}
                     onChange={(event) => setCutType(event.target.value)}
-                    placeholder="e.g., Breast, Leg, Boneless, Curry cut, Kheema"
+                    placeholder={td('productForm.cutTypePlaceholder')}
                   />
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="product-source-farm">
-                    Source / farm{" "}
-                    <span className="text-muted-foreground">(optional)</span>
+                    {td('productForm.sourceFarm')}{" "}
+                    <span className="text-muted-foreground">{td('productForm.optional')}</span>
                   </Label>
                   <Input
                     id="product-source-farm"
                     value={sourceFarm}
                     onChange={(event) => setSourceFarm(event.target.value)}
-                    placeholder="e.g., Savar Farm, Local Farm"
+                    placeholder={td('productForm.sourceFarmPlaceholder')}
                   />
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="product-packing-date">
-                    Slaughter / packing date{" "}
-                    <span className="text-muted-foreground">(optional)</span>
+                    {td('productForm.packingDate')}{" "}
+                    <span className="text-muted-foreground">{td('productForm.optional')}</span>
                   </Label>
                   <Input
                     id="product-packing-date"
@@ -642,29 +638,29 @@ export default function ProductForm({
 
                 <div className="space-y-2">
                   <Label htmlFor="product-shelf-life">
-                    Shelf life{" "}
-                    <span className="text-muted-foreground">(optional)</span>
+                    {td('productForm.shelfLife')}{" "}
+                    <span className="text-muted-foreground">{td('productForm.optional')}</span>
                   </Label>
                   <Input
                     id="product-shelf-life"
                     value={shelfLife}
                     onChange={(event) => setShelfLife(event.target.value)}
-                    placeholder="e.g., Best within 2 days if refrigerated"
+                    placeholder={td('productForm.shelfLifePlaceholder')}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="product-dietary">Food type</Label>
+                  <Label htmlFor="product-dietary">{td('productForm.foodType')}</Label>
                   <select
                     id="product-dietary"
                     value={dietaryType}
                     onChange={(event) => setDietaryType(event.target.value)}
                     className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
                   >
-                    <option value="">Not specified</option>
-                    <option value="NON_VEG">Non-Veg</option>
-                    <option value="EGG">Egg</option>
-                    <option value="VEG">Veg</option>
+                    <option value="">{td('productForm.notSpecified')}</option>
+                    <option value="NON_VEG">{td('productForm.nonVeg')}</option>
+                    <option value="EGG">{td('productForm.egg')}</option>
+                    <option value="VEG">{td('productForm.veg')}</option>
                   </select>
                 </div>
 
@@ -675,7 +671,7 @@ export default function ProductForm({
                     onChange={(event) => setIsHalal(event.target.checked)}
                     className="size-4 accent-primary"
                   />
-                  Halal product
+                  {td('productForm.halalProduct')}
                 </label>
               </>
             ) : null}
@@ -684,27 +680,27 @@ export default function ProductForm({
               <>
                 <div className="space-y-2">
                   <Label htmlFor="product-volume">
-                    Volume{" "}
-                    <span className="text-muted-foreground">(optional)</span>
+                    {td('productForm.volume')}{" "}
+                    <span className="text-muted-foreground">{td('productForm.optional')}</span>
                   </Label>
                   <Input
                     id="product-volume"
                     value={volume}
                     onChange={(event) => setVolume(event.target.value)}
-                    placeholder="e.g., 500 ml, 1 L"
+                    placeholder={td('productForm.volumeBeveragePlaceholder')}
                   />
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="product-sugar">
-                    Sugar content{" "}
-                    <span className="text-muted-foreground">(optional)</span>
+                    {td('productForm.sugarContent')}{" "}
+                    <span className="text-muted-foreground">{td('productForm.optional')}</span>
                   </Label>
                   <Input
                     id="product-sugar"
                     value={sugarContent}
                     onChange={(event) => setSugarContent(event.target.value)}
-                    placeholder="e.g., 8g per 100ml"
+                    placeholder={td('productForm.sugarContentPlaceholder')}
                   />
                 </div>
               </>
@@ -714,27 +710,27 @@ export default function ProductForm({
               <>
                 <div className="space-y-2">
                   <Label htmlFor="product-cleaning-volume">
-                    Volume{" "}
-                    <span className="text-muted-foreground">(optional)</span>
+                    {td('productForm.volume')}{" "}
+                    <span className="text-muted-foreground">{td('productForm.optional')}</span>
                   </Label>
                   <Input
                     id="product-cleaning-volume"
                     value={volume}
                     onChange={(event) => setVolume(event.target.value)}
-                    placeholder="e.g., 500 ml, 1 kg"
+                    placeholder={td('productForm.volumeCleaningPlaceholder')}
                   />
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="product-fragrance">
-                    Fragrance{" "}
-                    <span className="text-muted-foreground">(optional)</span>
+                    {td('productForm.fragrance')}{" "}
+                    <span className="text-muted-foreground">{td('productForm.optional')}</span>
                   </Label>
                   <Input
                     id="product-fragrance"
                     value={fragrance}
                     onChange={(event) => setFragrance(event.target.value)}
-                    placeholder="e.g., Lemon, Lavender"
+                    placeholder={td('productForm.fragrancePlaceholder')}
                   />
                 </div>
               </>
@@ -744,15 +740,15 @@ export default function ProductForm({
               <>
                 <div className="space-y-2 md:col-span-2">
                   <Label htmlFor="product-ingredients">
-                    Ingredients{" "}
-                    <span className="text-muted-foreground">(optional)</span>
+                    {td('productForm.ingredients')}{" "}
+                    <span className="text-muted-foreground">{td('productForm.optional')}</span>
                   </Label>
                   <Textarea
                     id="product-ingredients"
                     rows={3}
                     value={ingredients}
                     onChange={(event) => setIngredients(event.target.value)}
-                    placeholder="e.g., Wheat flour, sugar, vegetable oil..."
+                    placeholder={td('productForm.ingredientsPlaceholder')}
                   />
                 </div>
 
@@ -760,8 +756,8 @@ export default function ProductForm({
                   <>
                     <div className="space-y-2">
                       <Label htmlFor="product-allergen">
-                        Allergen info{" "}
-                        <span className="text-muted-foreground">(optional)</span>
+                        {td('productForm.allergenInfo')}{" "}
+                        <span className="text-muted-foreground">{td('productForm.optional')}</span>
                       </Label>
                       <Input
                         id="product-allergen"
@@ -769,14 +765,14 @@ export default function ProductForm({
                         onChange={(event) =>
                           setAllergenInfo(event.target.value)
                         }
-                        placeholder="e.g., Contains milk, nuts"
+                        placeholder={td('productForm.allergenInfoPlaceholder')}
                       />
                     </div>
 
                     <div className="space-y-2 md:col-span-2">
                       <Label htmlFor="product-nutrition">
-                        Nutrition information{" "}
-                        <span className="text-muted-foreground">(optional)</span>
+                        {td('productForm.nutritionInfo')}{" "}
+                        <span className="text-muted-foreground">{td('productForm.optional')}</span>
                       </Label>
                       <Textarea
                         id="product-nutrition"
@@ -785,11 +781,10 @@ export default function ProductForm({
                         onChange={(event) =>
                           setNutritionInfo(event.target.value)
                         }
-                        placeholder={"Energy: 120 kcal\nProtein: 5 g\nFat: 2 g"}
+                        placeholder={td('productForm.nutritionInfoPlaceholder')}
                       />
                       <p className="text-xs text-muted-foreground">
-                        প্রতি লাইনে "Label: Value" লিখলে product page-এ table
-                        আকারে দেখাবে।
+                        {td('productForm.nutritionInfoHint')}
                       </p>
                     </div>
                   </>
@@ -798,8 +793,8 @@ export default function ProductForm({
                 {isCleaningPersonal ? (
                   <div className="space-y-2 md:col-span-2">
                     <Label htmlFor="product-safety">
-                      Safety warning{" "}
-                      <span className="text-muted-foreground">(optional)</span>
+                      {td('productForm.safetyWarning')}{" "}
+                      <span className="text-muted-foreground">{td('productForm.optional')}</span>
                     </Label>
                     <Textarea
                       id="product-safety"
@@ -808,22 +803,22 @@ export default function ProductForm({
                       onChange={(event) =>
                         setSafetyWarning(event.target.value)
                       }
-                      placeholder="e.g., Keep out of reach of children. Avoid contact with eyes."
+                      placeholder={td('productForm.safetyWarningPlaceholder')}
                     />
                   </div>
                 ) : null}
 
                 <div className="space-y-2 md:col-span-2">
                   <Label htmlFor="product-return-policy">
-                    Return policy{" "}
-                    <span className="text-muted-foreground">(optional)</span>
+                    {td('productForm.returnPolicy')}{" "}
+                    <span className="text-muted-foreground">{td('productForm.optional')}</span>
                   </Label>
                   <Textarea
                     id="product-return-policy"
                     rows={2}
                     value={returnPolicy}
                     onChange={(event) => setReturnPolicy(event.target.value)}
-                    placeholder="e.g., Return within 24 hours for damaged or incorrect items."
+                    placeholder={td('productForm.returnPolicyPlaceholder')}
                   />
                 </div>
               </>
@@ -834,27 +829,25 @@ export default function ProductForm({
 
       <Card className="space-y-4 p-5">
         <div>
-          <h2 className="font-semibold">Pricing &amp; stock</h2>
+          <h2 className="font-semibold">{td('productForm.pricingStock')}</h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            প্রতিটা product-এ একটাই default variant থাকবে — pack size/label,
-            price ও stock দিন।
+            {td('productForm.pricingStockHint')}
           </p>
         </div>
 
         {product && product.variants.length > 1 ? (
           <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-            এই product-এ আগে {product.variants.length}টা variant ছিল। Save করলে
-            শুধু default variant-ই থাকবে, বাকিগুলো remove হবে।
+            {td('productForm.variantsRemoved', { count: product.variants.length })}
           </p>
         ) : null}
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div className="space-y-2">
-            <Label htmlFor="variant-label">Variant label / Size</Label>
+            <Label htmlFor="variant-label">{td('productForm.variantLabel')}</Label>
             <Input
               id="variant-label"
               required
-              placeholder="500 g / 1 pc / 1 L"
+              placeholder={td('productForm.variantLabelPlaceholder')}
               value={variant.label}
               onChange={(event) =>
                 updateVariantField("label", event.target.value)
@@ -863,7 +856,7 @@ export default function ProductForm({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="variant-unit">Unit</Label>
+            <Label htmlFor="variant-unit">{td('productForm.unit')}</Label>
             <select
               id="variant-unit"
               value={variant.unit}
@@ -884,7 +877,7 @@ export default function ProductForm({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="variant-price">Price (৳)</Label>
+            <Label htmlFor="variant-price">{td('productForm.price')}</Label>
             <Input
               id="variant-price"
               type="number"
@@ -901,8 +894,8 @@ export default function ProductForm({
 
           <div className="space-y-2">
             <Label htmlFor="variant-mrp">
-              MRP (৳){" "}
-              <span className="text-muted-foreground">(optional)</span>
+              {td('productForm.mrp')}{" "}
+              <span className="text-muted-foreground">{td('productForm.optional')}</span>
             </Label>
             <Input
               id="variant-mrp"
@@ -918,7 +911,7 @@ export default function ProductForm({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="variant-stock">Stock</Label>
+            <Label htmlFor="variant-stock">{td('productForm.stock')}</Label>
             <Input
               id="variant-stock"
               type="number"
@@ -934,7 +927,7 @@ export default function ProductForm({
 
           <div className="space-y-2">
             <Label htmlFor="low-stock-threshold">
-              Low-stock alert threshold
+              {td('productForm.lowStockThreshold')}
             </Label>
             <Input
               id="low-stock-threshold"
@@ -947,10 +940,7 @@ export default function ProductForm({
         </div>
 
         <p className="text-xs text-muted-foreground">
-          Stock এই threshold-এ বা নিচে নামলে product page-এ &ldquo;Only X
-          left&rdquo; এবং seller products list-এ{" "}
-          <span className="font-medium text-amber-700">Low stock</span> badge
-          দেখাবে।
+          {td('productForm.lowStockHint')}
         </p>
       </Card>
 
@@ -962,10 +952,10 @@ export default function ProductForm({
 
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={submitting}>
-          {submitting ? "Saving…" : product ? "Save changes" : "Submit product"}
+          {submitting ? td('productForm.saving') : product ? td('productForm.saveChanges') : td('productForm.submitProduct')}
         </Button>
         <Button asChild type="button" variant="ghost">
-          <Link href="/seller/products">Cancel</Link>
+          <Link href="/seller/products">{td('productForm.cancel')}</Link>
         </Button>
       </div>
     </form>

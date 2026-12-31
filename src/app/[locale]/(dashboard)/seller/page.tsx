@@ -1,6 +1,7 @@
 'use client'
 
 import { Link } from '@/i18n/navigation'
+import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 import {
   Package,
@@ -29,6 +30,7 @@ import type {
 } from '@/types/api'
 
 export default function SellerOverviewPage() {
+  const t = useTranslations('sellerPages')
   const [profile, setProfile] = useState<SellerProfile | null>(null)
   const [products, setProducts] = useState<Paginated<Product> | null>(null)
   const [orders, setOrders] = useState<Paginated<SellerOrderView> | null>(null)
@@ -74,7 +76,7 @@ export default function SellerOverviewPage() {
           toast.error(
             error instanceof ApiError
               ? error.message
-              : 'Could not load your dashboard.',
+              : t('overview.loadError'),
           )
         }
       })
@@ -85,7 +87,7 @@ export default function SellerOverviewPage() {
     return () => {
       active = false
     }
-  }, [])
+  }, [t])
 
   if (loading) {
     return (
@@ -110,21 +112,31 @@ export default function SellerOverviewPage() {
   return (
     <div>
       <PageHeader
-        title="Overview"
+        title={t('overview.title')}
         description={
           profile
-            ? `${profile.name} · ${profile.isActive ? 'Active' : 'Inactive'}${
-                profile.vacationMode ? ' · Vacation mode' : ''
+            ? `${profile.name} · ${
+                profile.isActive
+                  ? t('overview.active')
+                  : t('overview.inactive')
+              }${
+                profile.vacationMode
+                  ? ` · ${t('overview.vacationMode')}`
+                  : ''
               }`
             : undefined
         }
         actions={
           <>
             <Button asChild>
-              <Link href="/seller/products/new">Add product</Link>
+              <Link href="/seller/products/new">
+                {t('common.addProduct')}
+              </Link>
             </Button>
             <Button asChild variant="outline">
-              <Link href="/seller/payouts">Earnings &amp; payouts</Link>
+              <Link href="/seller/payouts">
+                {t('overview.earningsPayouts')}
+              </Link>
             </Button>
           </>
         }
@@ -132,60 +144,69 @@ export default function SellerOverviewPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          label="Units sold"
+          label={t('overview.unitsSold')}
           value={earnings?.summary.unitsSold ?? 0}
-          hint={`${earnings?.summary.deliveredOrders ?? 0} delivered order${
-            (earnings?.summary.deliveredOrders ?? 0) === 1 ? '' : 's'
-          }`}
+          hint={t('overview.deliveredOrdersHint', {
+            count: earnings?.summary.deliveredOrders ?? 0,
+          })}
           icon={Package}
         />
         <StatCard
-          label="Gross sales"
+          label={t('overview.grossSales')}
           value={formatPrice(earnings?.summary.grossSales ?? 0)}
-          hint="Delivered sales before commission"
+          hint={t('overview.deliveredSalesBeforeCommission')}
           icon={TrendingUp}
         />
         <StatCard
-          label="Net earnings"
+          label={t('overview.netEarnings')}
           value={formatPrice(earnings?.summary.netEarnings ?? 0)}
-          hint={`After ${profile?.commissionRate ?? earnings?.seller.commissionRate ?? 0}% commission (${formatPrice(earnings?.summary.commissionTotal ?? 0)})`}
+          hint={t('overview.afterCommission', {
+            rate: profile?.commissionRate ?? earnings?.seller.commissionRate ?? 0,
+            amount: formatPrice(earnings?.summary.commissionTotal ?? 0),
+          })}
           icon={Wallet}
         />
         <StatCard
-          label="Pending payout"
+          label={t('overview.pendingPayout')}
           value={formatPrice(earnings?.summary.pendingPayout ?? 0)}
-          hint={`Paid out so far: ${formatPrice(earnings?.summary.paidOut ?? 0)}`}
+          hint={t('overview.paidOutSoFar', {
+            amount: formatPrice(earnings?.summary.paidOut ?? 0),
+          })}
           icon={ShoppingBag}
         />
       </div>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          label="Products"
+          label={t('overview.products')}
           value={products?.meta.total ?? 0}
-          hint="Across all statuses"
+          hint={t('overview.acrossAllStatuses')}
           icon={Package}
         />
         <StatCard
-          label="Orders"
+          label={t('overview.orders')}
           value={orders?.meta.total ?? 0}
-          hint={`${pendingOrders} waiting to be accepted`}
+          hint={t('overview.waitingToBeAccepted', { count: pendingOrders })}
           icon={ShoppingBag}
         />
         <StatCard
-          label="Reviews"
+          label={t('overview.reviews')}
           value={reviews?.meta.total ?? 0}
           hint={
             profile?.averageRating
-              ? `${profile.averageRating.toFixed(1)} average rating`
-              : 'No rating yet'
+              ? t('overview.averageRating', {
+                  rating: profile.averageRating.toFixed(1),
+                })
+              : t('overview.noRatingYet')
           }
           icon={Star}
         />
         <StatCard
-          label="Commission"
+          label={t('overview.commission')}
           value={`${profile?.commissionRate ?? 0}%`}
-          hint={`Min order ${formatPrice(profile?.minOrderAmount ?? 0)}`}
+          hint={t('overview.minOrder', {
+            amount: formatPrice(profile?.minOrderAmount ?? 0),
+          })}
           icon={Store}
         />
       </div>
@@ -193,9 +214,9 @@ export default function SellerOverviewPage() {
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <Card className="p-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-semibold">Recent orders</h2>
+            <h2 className="font-semibold">{t('overview.recentOrders')}</h2>
             <Link href="/seller/orders" className="text-xs text-primary">
-              View all
+              {t('common.viewAll')}
             </Link>
           </div>
 
@@ -227,16 +248,16 @@ export default function SellerOverviewPage() {
             </div>
           ) : (
             <p className="mt-4 text-sm text-muted-foreground">
-              No orders yet.
+              {t('overview.noOrdersYet')}
             </p>
           )}
         </Card>
 
         <Card className="p-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-semibold">Recent products</h2>
+            <h2 className="font-semibold">{t('overview.recentProducts')}</h2>
             <Link href="/seller/products" className="text-xs text-primary">
-              View all
+              {t('common.viewAll')}
             </Link>
           </div>
 
@@ -259,11 +280,13 @@ export default function SellerOverviewPage() {
             </div>
           ) : (
             <EmptyState
-              title="No products yet"
-              description="Add your first product to start selling."
+              title={t('overview.noProductsYet')}
+              description={t('overview.addFirstProduct')}
               action={
                 <Button asChild>
-                  <Link href="/seller/products/new">Add product</Link>
+                  <Link href="/seller/products/new">
+                    {t('common.addProduct')}
+                  </Link>
                 </Button>
               }
             />

@@ -16,6 +16,7 @@ import type { Order } from '@/types/api'
 
 export default function OrderDetailPage() {
   const t = useTranslations('account')
+  const td = useTranslations('dashboardShared')
   const locale = useLocale()
   const params = useParams<{ id: string }>()
   const orderId = params.id
@@ -48,7 +49,7 @@ export default function OrderDetailPage() {
           toast.error(
             error instanceof ApiError
               ? error.message
-              : 'Could not load this order.',
+              : td('orderDetail.loadError'),
           )
         }
       })
@@ -65,7 +66,7 @@ export default function OrderDetailPage() {
 
   const cancelOrder = async () => {
     if (!order) return
-    if (!window.confirm('Cancel this order?')) return
+    if (!window.confirm(td('orderDetail.cancelConfirm'))) return
 
     setCancelling(true)
 
@@ -74,12 +75,12 @@ export default function OrderDetailPage() {
         `/api/v1/order/${order.id}/cancel`,
       )
       setOrder(updated)
-      toast.success('Order cancelled')
+      toast.success(td('orderDetail.orderCancelled'))
     } catch (error) {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not cancel this order.',
+          : td('orderDetail.cancelError'),
       )
     } finally {
       setCancelling(false)
@@ -236,7 +237,7 @@ export default function OrderDetailPage() {
             <dt className="text-muted-foreground">{t('delivery')}</dt>
             <dd>
               {order.deliveryFee === 0
-                ? 'Free'
+                ? td('orderDetail.free')
                 : formatPrice(order.deliveryFee)}
             </dd>
           </div>

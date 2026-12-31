@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 
@@ -13,6 +14,7 @@ import { ApiError, api } from '@/lib/api'
 import type { SellerProfile } from '@/types/api'
 
 export default function AdminSellersPage() {
+  const t = useTranslations('adminOps')
   const [sellers, setSellers] = useState<SellerProfile[]>([])
   const [loading, setLoading] = useState(true)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -32,7 +34,7 @@ export default function AdminSellersPage() {
           toast.error(
             error instanceof ApiError
               ? error.message
-              : 'Could not load sellers.',
+              : t('sellers.loadError'),
           )
         }
       })
@@ -54,7 +56,7 @@ export default function AdminSellersPage() {
     const rate = Number(commissionInput)
 
     if (!Number.isFinite(rate) || rate < 0 || rate > 100) {
-      toast.error('Commission rate must be between 0 and 100')
+      toast.error(t('sellers.commissionRangeError'))
       return
     }
 
@@ -68,12 +70,12 @@ export default function AdminSellersPage() {
         current.map((item) => (item.id === seller.id ? updated : item)),
       )
       setEditingId(null)
-      toast.success('Commission rate updated')
+      toast.success(t('sellers.commissionUpdated'))
     } catch (error) {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not update commission rate.',
+          : t('sellers.commissionUpdateError'),
       )
     } finally {
       setSavingCommission(false)
@@ -83,26 +85,38 @@ export default function AdminSellersPage() {
   return (
     <div>
       <PageHeader
-        title="Sellers"
-        description="All approved stores on the platform. Set the commission rate deducted from delivered orders."
+        title={t('sellers.title')}
+        description={t('sellers.description')}
       />
 
       {loading ? (
         <div className="h-72 animate-pulse rounded-xl bg-muted" />
       ) : sellers.length === 0 ? (
-        <EmptyState title="No sellers yet" />
+        <EmptyState title={t('sellers.emptyTitle')} />
       ) : (
         <Card className="overflow-hidden p-0">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-sm">
               <thead className="border-b bg-muted/50 text-left">
                 <tr>
-                  <th className="px-4 py-3 font-medium">Store</th>
-                  <th className="px-4 py-3 font-medium">Email</th>
-                  <th className="px-4 py-3 font-medium">Contact</th>
-                  <th className="px-4 py-3 font-medium">Rating</th>
-                  <th className="px-4 py-3 font-medium">Commission</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
+                  <th className="px-4 py-3 font-medium">
+                    {t('sellers.columns.store')}
+                  </th>
+                  <th className="px-4 py-3 font-medium">
+                    {t('sellers.columns.email')}
+                  </th>
+                  <th className="px-4 py-3 font-medium">
+                    {t('sellers.columns.contact')}
+                  </th>
+                  <th className="px-4 py-3 font-medium">
+                    {t('sellers.columns.rating')}
+                  </th>
+                  <th className="px-4 py-3 font-medium">
+                    {t('sellers.columns.commission')}
+                  </th>
+                  <th className="px-4 py-3 font-medium">
+                    {t('sellers.columns.status')}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -111,7 +125,7 @@ export default function AdminSellersPage() {
                     <td className="px-4 py-3">
                       <p className="font-medium">{seller.name}</p>
                       <p className="text-xs text-muted-foreground">
-                        {seller.address ?? 'No address'}
+                        {seller.address ?? t('sellers.noAddress')}
                       </p>
                     </td>
                     <td className="px-4 py-3">{seller.email}</td>
@@ -136,7 +150,9 @@ export default function AdminSellersPage() {
                               setCommissionInput(event.target.value)
                             }
                             className="h-8 w-20 text-xs"
-                            aria-label={`Commission rate for ${seller.name}`}
+                            aria-label={t('sellers.commissionAria', {
+                              name: seller.name,
+                            })}
                           />
                           <span className="text-xs text-muted-foreground">
                             %
@@ -147,7 +163,7 @@ export default function AdminSellersPage() {
                             disabled={savingCommission}
                             onClick={() => void saveCommission(seller)}
                           >
-                            {savingCommission ? '…' : 'Save'}
+                            {savingCommission ? '…' : t('common.save')}
                           </Button>
                           <Button
                             size="sm"
@@ -155,7 +171,7 @@ export default function AdminSellersPage() {
                             className="h-8 px-2 text-xs"
                             onClick={() => setEditingId(null)}
                           >
-                            Cancel
+                            {t('common.cancel')}
                           </Button>
                         </div>
                       ) : (
@@ -167,7 +183,7 @@ export default function AdminSellersPage() {
                             className="h-7 px-2 text-xs"
                             onClick={() => startEditCommission(seller)}
                           >
-                            Edit
+                            {t('common.edit')}
                           </Button>
                         </div>
                       )}

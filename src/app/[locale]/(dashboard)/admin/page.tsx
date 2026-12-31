@@ -1,6 +1,7 @@
 'use client'
 
 import { Link } from '@/i18n/navigation'
+import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 import {
   ClipboardCheck,
@@ -21,6 +22,7 @@ import { ApiError, api } from '@/lib/api'
 import type { AdminDashboard } from '@/types/api'
 
 export default function AdminOverviewPage() {
+  const t = useTranslations('adminOps')
   const [data, setData] = useState<AdminDashboard | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -37,7 +39,7 @@ export default function AdminOverviewPage() {
           toast.error(
             error instanceof ApiError
               ? error.message
-              : 'Could not load the dashboard.',
+              : t('overview.loadError'),
           )
         }
       })
@@ -69,7 +71,7 @@ export default function AdminOverviewPage() {
   if (!data) {
     return (
       <Card className="p-6 text-sm text-muted-foreground">
-        Dashboard data is unavailable.
+        {t('overview.unavailable')}
       </Card>
     )
   }
@@ -79,17 +81,17 @@ export default function AdminOverviewPage() {
   return (
     <div>
       <PageHeader
-        title="Overview"
-        description="Platform health, approvals and recent activity."
+        title={t('overview.title')}
+        description={t('overview.description')}
         actions={
           <>
             <Button asChild>
               <Link href="/admin/seller-applications">
-                Review applications
+                {t('overview.reviewApplications')}
               </Link>
             </Button>
             <Button asChild variant="outline">
-              <Link href="/admin/products">Review products</Link>
+              <Link href="/admin/products">{t('overview.reviewProducts')}</Link>
             </Button>
           </>
         }
@@ -97,39 +99,43 @@ export default function AdminOverviewPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard
-          label="Users"
+          label={t('overview.stats.users')}
           value={counts.users}
-          hint={`${counts.customers} customers`}
+          hint={t('overview.stats.customersHint', { count: counts.customers })}
           icon={UsersRound}
         />
         <StatCard
-          label="Sellers"
+          label={t('overview.stats.sellers')}
           value={counts.sellers}
-          hint={`${counts.pendingSellerApplications} applications pending`}
+          hint={t('overview.stats.pendingApplicationsHint', {
+            count: counts.pendingSellerApplications,
+          })}
           icon={Store}
         />
         <StatCard
-          label="Products"
+          label={t('overview.stats.products')}
           value={counts.approvedProducts}
-          hint={`${counts.hiddenProducts} hidden from storefront`}
+          hint={t('overview.stats.hiddenFromStorefrontHint', {
+            count: counts.hiddenProducts,
+          })}
           icon={Package}
         />
         <StatCard
-          label="Categories"
+          label={t('overview.stats.categories')}
           value={counts.categories}
-          hint="Active catalog taxonomy"
+          hint={t('overview.stats.categoriesHint')}
           icon={FolderTree}
         />
         <StatCard
-          label="Pending applications"
+          label={t('overview.stats.pendingApplications')}
           value={counts.pendingSellerApplications}
-          hint="Waiting for review"
+          hint={t('overview.stats.pendingApplicationsHint')}
           icon={ClipboardCheck}
         />
         <StatCard
-          label="Hidden products"
+          label={t('overview.stats.hiddenProducts')}
           value={counts.hiddenProducts}
-          hint="Hidden from storefront"
+          hint={t('overview.stats.hiddenProductsHint')}
           icon={ShoppingBag}
         />
       </div>
@@ -137,12 +143,12 @@ export default function AdminOverviewPage() {
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <Card className="p-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-semibold">Recent seller applications</h2>
+            <h2 className="font-semibold">{t('overview.recentApplications')}</h2>
             <Link
               href="/admin/seller-applications"
               className="text-xs text-primary"
             >
-              View all
+              {t('common.viewAll')}
             </Link>
           </div>
 
@@ -167,16 +173,16 @@ export default function AdminOverviewPage() {
             </div>
           ) : (
             <p className="mt-4 text-sm text-muted-foreground">
-              No pending applications.
+              {t('overview.noPendingApplications')}
             </p>
           )}
         </Card>
 
         <Card className="p-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-semibold">Recently hidden products</h2>
+            <h2 className="font-semibold">{t('overview.recentHiddenProducts')}</h2>
             <Link href="/admin/products" className="text-xs text-primary">
-              View all
+              {t('common.viewAll')}
             </Link>
           </div>
 
@@ -190,7 +196,7 @@ export default function AdminOverviewPage() {
                   <div className="flex items-center justify-between gap-2">
                     <p className="font-medium">{product.name}</p>
                     <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-medium text-red-700">
-                      Hidden
+                      {t('overview.hidden')}
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">
@@ -202,7 +208,7 @@ export default function AdminOverviewPage() {
             </div>
           ) : (
             <p className="mt-4 text-sm text-muted-foreground">
-              No hidden products.
+              {t('overview.noHiddenProducts')}
             </p>
           )}
         </Card>

@@ -28,6 +28,7 @@ import type {
 
 export default function AccountOverviewPage() {
   const t = useTranslations()
+  const td = useTranslations('dashboardShared')
   const router = useRouter()
   const { user } = useAuth()
 
@@ -87,7 +88,7 @@ export default function AccountOverviewPage() {
           toast.error(
             error instanceof ApiError
               ? error.message
-              : 'Could not load your dashboard.',
+              : td('accountOverview.loadError'),
           )
         }
       })
@@ -215,7 +216,7 @@ export default function AccountOverviewPage() {
                         {order.sellerOrders
                           .map((sellerOrder) => sellerOrder.seller.name)
                           .join(', ')}{' '}
-                        · {itemCount} item{itemCount === 1 ? '' : 's'}
+                        · {td('accountOverview.itemCount', { count: itemCount })}
                       </p>
                     </div>
                     <div className="shrink-0 text-right">
@@ -316,7 +317,7 @@ export default function AccountOverviewPage() {
                   {t('account.accountType')}
                 </dt>
                 <dd className="mt-0.5 font-medium capitalize">
-                  {user?.role.toLowerCase()}
+                  {user ? td(`roles.${user.role.toLowerCase()}`) : null}
                 </dd>
               </div>
             </dl>

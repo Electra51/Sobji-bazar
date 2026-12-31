@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import toast from 'react-hot-toast'
 
 import EmptyState from '@/components/dashboard/EmptyState'
@@ -13,6 +14,7 @@ import { ApiError, api } from '@/lib/api'
 import type { DeliverySlot } from '@/types/api'
 
 export default function AdminDeliverySlotsPage() {
+  const t = useTranslations('adminContent')
   const [slots, setSlots] = useState<DeliverySlot[]>([])
   const [loading, setLoading] = useState(true)
   const [label, setLabel] = useState('')
@@ -34,12 +36,12 @@ export default function AdminDeliverySlotsPage() {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not load delivery slots.',
+          : t('deliverySlots.couldNotLoad'),
       )
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [t])
 
   useEffect(() => {
     void load()
@@ -57,14 +59,14 @@ export default function AdminDeliverySlotsPage() {
         capacity: Number(capacity) || 1,
         sortOrder: Number(sortOrder) || 0,
       })
-      toast.success('Delivery slot created')
+      toast.success(t('deliverySlots.created'))
       setLabel('')
       await load()
     } catch (error) {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not create the slot.',
+          : t('deliverySlots.couldNotCreate'),
       )
     } finally {
       setSubmitting(false)
@@ -72,19 +74,20 @@ export default function AdminDeliverySlotsPage() {
   }
 
   const deactivate = async (slot: DeliverySlot) => {
-    if (!window.confirm(`Deactivate "${slot.label}"?`)) return
+    if (!window.confirm(t('deliverySlots.deactivateConfirm', { label: slot.label })))
+      return
 
     setPendingId(slot.id)
 
     try {
       await api.delete(`/api/v1/delivery-slot/${slot.id}`)
-      toast.success('Delivery slot deactivated')
+      toast.success(t('deliverySlots.deactivated'))
       await load()
     } catch (error) {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not deactivate the slot.',
+          : t('deliverySlots.couldNotDeactivate'),
       )
     } finally {
       setPendingId(null)
@@ -94,28 +97,28 @@ export default function AdminDeliverySlotsPage() {
   return (
     <div>
       <PageHeader
-        title="Delivery slots"
-        description="Configure the time windows customers can choose at checkout."
+        title={t('deliverySlots.pageTitle')}
+        description={t('deliverySlots.pageDescription')}
       />
 
       <div className="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
         <Card className="p-5">
-          <h2 className="font-semibold">Add delivery slot</h2>
+          <h2 className="font-semibold">{t('deliverySlots.addTitle')}</h2>
           <form className="mt-4 space-y-3" onSubmit={createSlot}>
             <div className="space-y-2">
-              <Label htmlFor="slot-label">Label</Label>
+              <Label htmlFor="slot-label">{t('deliverySlots.label')}</Label>
               <Input
                 id="slot-label"
                 required
                 value={label}
                 onChange={(event) => setLabel(event.target.value)}
-                placeholder="Morning 9-12"
+                placeholder={t('deliverySlots.labelPlaceholder')}
               />
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="slot-start">Start time</Label>
+                <Label htmlFor="slot-start">{t('deliverySlots.startTime')}</Label>
                 <Input
                   id="slot-start"
                   type="time"
@@ -125,7 +128,7 @@ export default function AdminDeliverySlotsPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="slot-end">End time</Label>
+                <Label htmlFor="slot-end">{t('deliverySlots.endTime')}</Label>
                 <Input
                   id="slot-end"
                   type="time"
@@ -138,7 +141,7 @@ export default function AdminDeliverySlotsPage() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="slot-capacity">Capacity / day</Label>
+                <Label htmlFor="slot-capacity">{t('deliverySlots.capacity')}</Label>
                 <Input
                   id="slot-capacity"
                   type="number"
@@ -148,7 +151,7 @@ export default function AdminDeliverySlotsPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="slot-sort">Sort order</Label>
+                <Label htmlFor="slot-sort">{t('deliverySlots.sortOrder')}</Label>
                 <Input
                   id="slot-sort"
                   type="number"
@@ -160,7 +163,9 @@ export default function AdminDeliverySlotsPage() {
             </div>
 
             <Button type="submit" disabled={submitting}>
-              {submitting ? 'Creating…' : 'Create slot'}
+              {submitting
+                ? t('deliverySlots.creating')
+                : t('deliverySlots.createSlot')}
             </Button>
           </form>
         </Card>
@@ -169,19 +174,27 @@ export default function AdminDeliverySlotsPage() {
           {loading ? (
             <div className="h-72 animate-pulse rounded-xl bg-muted" />
           ) : slots.length === 0 ? (
-            <EmptyState title="No delivery slots yet" />
+            <EmptyState title={t('deliverySlots.noSlots')} />
           ) : (
             <Card className="overflow-hidden p-0">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[620px] text-sm">
                   <thead className="border-b bg-muted/50 text-left">
                     <tr>
-                      <th className="px-4 py-3 font-medium">Slot</th>
-                      <th className="px-4 py-3 font-medium">Time</th>
-                      <th className="px-4 py-3 font-medium">Capacity</th>
-                      <th className="px-4 py-3 font-medium">Active</th>
+                      <th className="px-4 py-3 font-medium">
+                        {t('deliverySlots.thSlot')}
+                      </th>
+                      <th className="px-4 py-3 font-medium">
+                        {t('deliverySlots.thTime')}
+                      </th>
+                      <th className="px-4 py-3 font-medium">
+                        {t('deliverySlots.thCapacity')}
+                      </th>
+                      <th className="px-4 py-3 font-medium">
+                        {t('deliverySlots.thActive')}
+                      </th>
                       <th className="px-4 py-3 text-right font-medium">
-                        Actions
+                        {t('deliverySlots.thActions')}
                       </th>
                     </tr>
                   </thead>
@@ -199,7 +212,9 @@ export default function AdminDeliverySlotsPage() {
                         </td>
                         <td className="px-4 py-3">{slot.capacity}</td>
                         <td className="px-4 py-3">
-                          {slot.isActive ? 'Yes' : 'No'}
+                          {slot.isActive
+                            ? t('deliverySlots.yes')
+                            : t('deliverySlots.no')}
                         </td>
                         <td className="px-4 py-3 text-right">
                           {slot.isActive ? (
@@ -209,7 +224,7 @@ export default function AdminDeliverySlotsPage() {
                               disabled={pendingId === slot.id}
                               onClick={() => void deactivate(slot)}
                             >
-                              Deactivate
+                              {t('deliverySlots.deactivate')}
                             </Button>
                           ) : null}
                         </td>

@@ -1,72 +1,76 @@
-"use client";
+'use client'
 
 import { Link } from '@/i18n/navigation'
-import { useEffect, useState } from "react";
-import toast from "react-hot-toast";
+import { useTranslations } from 'next-intl'
+import { useEffect, useState } from 'react'
+import toast from 'react-hot-toast'
 
-import EmptyState from "@/components/dashboard/EmptyState";
-import PageHeader from "@/components/dashboard/PageHeader";
-import StatusBadge from "@/components/orders/StatusBadge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { ApiError, api, priceRange } from "@/lib/api";
-import type { Paginated, Product } from "@/types/api";
+import EmptyState from '@/components/dashboard/EmptyState'
+import PageHeader from '@/components/dashboard/PageHeader'
+import StatusBadge from '@/components/orders/StatusBadge'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { ApiError, api, priceRange } from '@/lib/api'
+import type { Paginated, Product } from '@/types/api'
 
 const statusOptions = [
-  { value: "", label: "All" },
-  { value: "PENDING", label: "Pending" },
-  { value: "APPROVED", label: "Approved" },
-  { value: "REJECTED", label: "Rejected" },
-];
+  { value: '', labelKey: 'statusAll' },
+  { value: 'PENDING', labelKey: 'statusPending' },
+  { value: 'APPROVED', labelKey: 'statusApproved' },
+  { value: 'REJECTED', labelKey: 'statusRejected' },
+] as const
 
 export default function SellerProductsPage() {
-  const [status, setStatus] = useState("");
-  const [page, setPage] = useState(1);
-  const [data, setData] = useState<Paginated<Product> | null>(null);
-  const [loading, setLoading] = useState(true);
+  const t = useTranslations('sellerPages')
+  const [status, setStatus] = useState('')
+  const [page, setPage] = useState(1)
+  const [data, setData] = useState<Paginated<Product> | null>(null)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    let active = true;
-    setLoading(true);
+    let active = true
+    setLoading(true)
 
     const query = new URLSearchParams({
       page: String(page),
-      limit: "10",
-    });
+      limit: '10',
+    })
 
-    if (status) query.set("status", status);
+    if (status) query.set('status', status)
 
     api
       .get<Paginated<Product>>(`/api/v1/product/my?${query.toString()}`)
       .then((result) => {
-        if (active) setData(result);
+        if (active) setData(result)
       })
       .catch((error) => {
         if (active) {
           toast.error(
             error instanceof ApiError
               ? error.message
-              : "Could not load products.",
-          );
+              : t('products.loadError'),
+          )
         }
       })
       .finally(() => {
-        if (active) setLoading(false);
-      });
+        if (active) setLoading(false)
+      })
 
     return () => {
-      active = false;
-    };
-  }, [page, status]);
+      active = false
+    }
+  }, [page, status, t])
 
   return (
     <div>
       <PageHeader
-        title="Products"
-        description="Manage your catalog. Products go live immediately; admin can hide faulty products from the storefront."
+        title={t('products.title')}
+        description={t('products.description')}
         actions={
           <Button asChild>
-            <Link href="/seller/products/new">Add product</Link>
+            <Link href="/seller/products/new">
+              {t('common.addProduct')}
+            </Link>
           </Button>
         }
       />
@@ -77,13 +81,13 @@ export default function SellerProductsPage() {
             key={option.value}
             type="button"
             size="sm"
-            variant={status === option.value ? "default" : "outline"}
+            variant={status === option.value ? 'default' : 'outline'}
             onClick={() => {
-              setStatus(option.value);
-              setPage(1);
+              setStatus(option.value)
+              setPage(1)
             }}
           >
-            {option.label}
+            {t(`products.${option.labelKey}`)}
           </Button>
         ))}
       </div>
@@ -92,11 +96,13 @@ export default function SellerProductsPage() {
         <div className="h-72 animate-pulse rounded-xl bg-muted" />
       ) : !data?.items.length ? (
         <EmptyState
-          title="No products found"
-          description="Create your first product to start selling."
+          title={t('products.noProductsFound')}
+          description={t('products.createFirst')}
           action={
             <Button asChild>
-              <Link href="/seller/products/new">Add product</Link>
+              <Link href="/seller/products/new">
+                {t('common.addProduct')}
+              </Link>
             </Button>
           }
         />
@@ -107,13 +113,23 @@ export default function SellerProductsPage() {
               <table className="w-full min-w-190 text-sm">
                 <thead className="border-b bg-muted/50 text-left">
                   <tr>
-                    <th className="px-4 py-3 font-medium">Product</th>
-                    <th className="px-4 py-3 font-medium">Category</th>
-                    <th className="px-4 py-3 font-medium">Price</th>
-                    <th className="px-4 py-3 font-medium">Stock</th>
-                    <th className="px-4 py-3 font-medium">Status</th>
+                    <th className="px-4 py-3 font-medium">
+                      {t('products.product')}
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      {t('products.category')}
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      {t('products.price')}
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      {t('products.stock')}
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      {t('products.status')}
+                    </th>
                     <th className="px-4 py-3 text-right font-medium">
-                      Actions
+                      {t('products.actions')}
                     </th>
                   </tr>
                 </thead>
@@ -122,28 +138,28 @@ export default function SellerProductsPage() {
                     const stock = product.variants.reduce(
                       (sum, variant) => sum + variant.stock,
                       0,
-                    );
-                    const lowStockThreshold = product.lowStockThreshold ?? 5;
+                    )
+                    const lowStockThreshold = product.lowStockThreshold ?? 5
                     const lowStock = product.variants.some(
                       (variant) =>
                         variant.isActive &&
                         variant.stock > 0 &&
                         variant.stock <= lowStockThreshold,
-                    );
+                    )
                     const prices = product.variants.map(
                       (variant) => variant.price,
-                    );
+                    )
                     const minPrice =
                       product.minPrice ??
-                      (prices.length ? Math.min(...prices) : null);
+                      (prices.length ? Math.min(...prices) : null)
                     const maxPrice =
                       product.maxPrice ??
-                      (prices.length ? Math.max(...prices) : null);
+                      (prices.length ? Math.max(...prices) : null)
                     const image =
                       product.primaryImage ??
                       product.images?.find((item) => item.isPrimary)?.url ??
                       product.images?.[0]?.url ??
-                      null;
+                      null
 
                     return (
                       <tr key={product.id} className="border-b last:border-0">
@@ -158,14 +174,15 @@ export default function SellerProductsPage() {
                               />
                             ) : (
                               <div className="flex size-12 shrink-0 items-center justify-center rounded-md bg-muted text-[10px] text-muted-foreground">
-                                No image
+                                {t('products.noImage')}
                               </div>
                             )}
                             <div>
                               <p className="font-medium">{product.name}</p>
                               <p className="text-xs text-muted-foreground">
-                                {product.variants.length} variant
-                                {product.variants.length === 1 ? "" : "s"}
+                                {t('products.variants', {
+                                  count: product.variants.length,
+                                })}
                               </p>
                             </div>
                           </div>
@@ -178,18 +195,18 @@ export default function SellerProductsPage() {
                           <span>{stock}</span>
                           {stock <= 0 ? (
                             <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-medium text-red-700">
-                              Out of stock
+                              {t('products.outOfStock')}
                             </span>
                           ) : lowStock ? (
                             <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">
-                              Low stock
+                              {t('products.lowStock')}
                             </span>
                           ) : null}
                         </td>
                         <td className="px-4 py-3">
                           {product.isHiddenByAdmin ? (
                             <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-700">
-                              Hidden by admin
+                              {t('products.hiddenByAdmin')}
                             </span>
                           ) : (
                             <StatusBadge status={product.status} />
@@ -198,12 +215,12 @@ export default function SellerProductsPage() {
                         <td className="px-4 py-3 text-right">
                           <Button asChild size="sm" variant="outline">
                             <Link href={`/seller/products/${product.id}`}>
-                              Edit
+                              {t('common.edit')}
                             </Link>
                           </Button>
                         </td>
                       </tr>
-                    );
+                    )
                   })}
                 </tbody>
               </table>
@@ -212,7 +229,10 @@ export default function SellerProductsPage() {
 
           <div className="mt-4 flex items-center justify-between text-sm">
             <p className="text-muted-foreground">
-              Page {data.meta.page} of {Math.max(1, data.meta.totalPages)}
+              {t('common.pageOf', {
+                page: data.meta.page,
+                total: Math.max(1, data.meta.totalPages),
+              })}
             </p>
             <div className="flex gap-2">
               <Button
@@ -221,7 +241,7 @@ export default function SellerProductsPage() {
                 disabled={page <= 1}
                 onClick={() => setPage((current) => current - 1)}
               >
-                Previous
+                {t('common.previous')}
               </Button>
               <Button
                 size="sm"
@@ -229,12 +249,12 @@ export default function SellerProductsPage() {
                 disabled={page >= data.meta.totalPages}
                 onClick={() => setPage((current) => current + 1)}
               >
-                Next
+                {t('common.next')}
               </Button>
             </div>
           </div>
         </>
       )}
     </div>
-  );
+  )
 }

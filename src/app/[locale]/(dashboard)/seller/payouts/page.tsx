@@ -1,6 +1,7 @@
 'use client'
 
 import { Link } from '@/i18n/navigation'
+import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 import {
   Package,
@@ -25,6 +26,7 @@ const formatMethod = (value: string) =>
     .replace(/\b\w/g, (character) => character.toUpperCase())
 
 export default function SellerPayoutsPage() {
+  const t = useTranslations('sellerPages')
   const [data, setData] = useState<SellerEarningsResponse | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -41,7 +43,7 @@ export default function SellerPayoutsPage() {
           toast.error(
             error instanceof ApiError
               ? error.message
-              : 'Could not load your earnings.',
+              : t('payouts.loadError'),
           )
         }
       })
@@ -52,7 +54,7 @@ export default function SellerPayoutsPage() {
     return () => {
       active = false
     }
-  }, [])
+  }, [t])
 
   if (loading) {
     return (
@@ -74,7 +76,7 @@ export default function SellerPayoutsPage() {
   if (!data) {
     return (
       <Card className="p-6 text-sm text-muted-foreground">
-        Earnings data is unavailable right now.
+        {t('payouts.unavailable')}
       </Card>
     )
   }
@@ -84,84 +86,87 @@ export default function SellerPayoutsPage() {
   return (
     <div>
       <PageHeader
-        title="Earnings & payouts"
-        description={`Delivered sales, ${seller.commissionRate}% platform commission and payout history for ${seller.name}.`}
+        title={t('payouts.title')}
+        description={t('payouts.description', {
+          rate: seller.commissionRate,
+          name: seller.name,
+        })}
         actions={
           <Button asChild variant="outline">
-            <Link href="/seller/orders">View orders</Link>
+            <Link href="/seller/orders">{t('payouts.viewOrders')}</Link>
           </Button>
         }
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          label="Units sold"
+          label={t('payouts.unitsSold')}
           value={summary.unitsSold}
-          hint={`${summary.deliveredOrders} delivered order${
-            summary.deliveredOrders === 1 ? '' : 's'
-          }`}
+          hint={t('payouts.deliveredOrdersHint', {
+            count: summary.deliveredOrders,
+          })}
           icon={Package}
         />
         <StatCard
-          label="Gross sales"
+          label={t('payouts.grossSales')}
           value={formatPrice(summary.grossSales)}
-          hint={`Commission deducted: ${formatPrice(summary.commissionTotal)}`}
+          hint={t('payouts.commissionDeducted', {
+            amount: formatPrice(summary.commissionTotal),
+          })}
           icon={TrendingUp}
         />
         <StatCard
-          label="Net earnings"
+          label={t('payouts.netEarnings')}
           value={formatPrice(summary.netEarnings)}
-          hint={`After ${seller.commissionRate}% platform commission`}
+          hint={t('payouts.afterCommission', {
+            rate: seller.commissionRate,
+          })}
           icon={Wallet}
         />
         <StatCard
-          label="Pending payout"
+          label={t('payouts.pendingPayout')}
           value={formatPrice(summary.pendingPayout)}
-          hint={`Paid out so far: ${formatPrice(summary.paidOut)}`}
+          hint={t('payouts.paidOutSoFar', {
+            amount: formatPrice(summary.paidOut),
+          })}
           icon={ShoppingBag}
         />
       </div>
 
       <div className="mt-4 rounded-xl border bg-muted/30 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-        Commission shudhu <strong>delivered</strong> orders er upor kete neya
-        hoy. Payout weekly process kora hoy — admin payout complete korle amount
-        ta Paid out e chole jay. Ekhon{' '}
-        <span className="font-semibold text-foreground">
-          {summary.pendingPackages}
-        </span>{' '}
-        delivered package payout er jonno eligible;{' '}
-        <span className="font-semibold text-foreground">
-          {summary.inProgressOrders}
-        </span>{' '}
-        order processing e ache ar{' '}
-        <span className="font-semibold text-foreground">
-          {summary.cancelledOrders}
-        </span>{' '}
-        cancelled hoyeche.
+        {t.rich('payouts.infoNote', {
+          eligible: summary.pendingPackages,
+          inProgress: summary.inProgressOrders,
+          cancelled: summary.cancelledOrders,
+          strong: (chunks) => <strong>{chunks}</strong>,
+          num: (chunks) => (
+            <span className="font-semibold text-foreground">{chunks}</span>
+          ),
+        })}
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <Card className="p-5">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h2 className="font-semibold">Top selling products</h2>
+              <h2 className="font-semibold">{t('payouts.topSelling')}</h2>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Based on delivered orders
+                {t('payouts.basedOnDelivered')}
               </p>
             </div>
             <Link
               href="/seller/products"
               className="text-xs font-medium text-primary hover:underline"
             >
-              All products
+              {t('payouts.allProducts')}
             </Link>
           </div>
 
           {topProducts.length === 0 ? (
             <div className="mt-4">
               <EmptyState
-                title="No delivered sales yet"
-                description="Delivered orders will appear here with units sold and sales value."
+                title={t('payouts.noDeliveredSales')}
+                description={t('payouts.deliveredOrdersAppear')}
               />
             </div>
           ) : (
@@ -195,8 +200,9 @@ export default function SellerPayoutsPage() {
                       <p className="line-clamp-1 font-medium">{product.name}</p>
                     )}
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                      {product.unitsSold} unit
-                      {product.unitsSold === 1 ? '' : 's'} sold
+                      {t('payouts.unitsSoldItem', {
+                        count: product.unitsSold,
+                      })}
                     </p>
                   </div>
                   <p className="shrink-0 text-sm font-semibold">
@@ -211,9 +217,9 @@ export default function SellerPayoutsPage() {
         <Card className="p-5">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h2 className="font-semibold">Payout history</h2>
+              <h2 className="font-semibold">{t('payouts.payoutHistory')}</h2>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Payments released by the platform
+                {t('payouts.paymentsReleased')}
               </p>
             </div>
           </div>
@@ -221,8 +227,8 @@ export default function SellerPayoutsPage() {
           {payouts.length === 0 ? (
             <div className="mt-4">
               <EmptyState
-                title="No payouts yet"
-                description="Once the admin settles your eligible earnings, payout entries will appear here."
+                title={t('payouts.noPayoutsYet')}
+                description={t('payouts.payoutsEmptyDesc')}
               />
             </div>
           ) : (
@@ -230,10 +236,18 @@ export default function SellerPayoutsPage() {
               <table className="w-full min-w-[420px] text-sm">
                 <thead className="border-b text-left text-xs text-muted-foreground">
                   <tr>
-                    <th className="pb-2 font-medium">Date</th>
-                    <th className="pb-2 font-medium">Method</th>
-                    <th className="pb-2 font-medium">Reference</th>
-                    <th className="pb-2 text-right font-medium">Amount</th>
+                    <th className="pb-2 font-medium">
+                      {t('payouts.date')}
+                    </th>
+                    <th className="pb-2 font-medium">
+                      {t('payouts.method')}
+                    </th>
+                    <th className="pb-2 font-medium">
+                      {t('payouts.reference')}
+                    </th>
+                    <th className="pb-2 text-right font-medium">
+                      {t('payouts.amount')}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -242,8 +256,9 @@ export default function SellerPayoutsPage() {
                       <td className="py-3 align-top text-xs">
                         {new Date(payout.paidAt).toLocaleDateString()}
                         <p className="mt-0.5 text-[11px] text-muted-foreground">
-                          {payout.orderCount} order
-                          {payout.orderCount === 1 ? '' : 's'}
+                          {t('payouts.orderCount', {
+                            count: payout.orderCount,
+                          })}
                         </p>
                       </td>
                       <td className="py-3 align-top text-xs">

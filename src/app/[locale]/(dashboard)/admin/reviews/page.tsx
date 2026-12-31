@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 
@@ -11,6 +12,7 @@ import { ApiError, api } from '@/lib/api'
 import type { Paginated, Review } from '@/types/api'
 
 export default function AdminReviewsPage() {
+  const t = useTranslations('adminOps')
   const [page, setPage] = useState(1)
   const [data, setData] = useState<Paginated<Review> | null>(null)
   const [loading, setLoading] = useState(true)
@@ -29,7 +31,7 @@ export default function AdminReviewsPage() {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not load reviews.',
+          : t('reviews.loadError'),
       )
     } finally {
       setLoading(false)
@@ -48,14 +50,16 @@ export default function AdminReviewsPage() {
         isVisible: !review.isVisible,
       })
       toast.success(
-        review.isVisible ? 'Review hidden' : 'Review published',
+        review.isVisible
+          ? t('reviews.hiddenToast')
+          : t('reviews.publishedToast'),
       )
       await load()
     } catch (error) {
       toast.error(
         error instanceof ApiError
           ? error.message
-          : 'Could not update the review.',
+          : t('reviews.updateError'),
       )
     } finally {
       setPendingId(null)
@@ -65,14 +69,14 @@ export default function AdminReviewsPage() {
   return (
     <div>
       <PageHeader
-        title="Reviews"
-        description="Moderate customer reviews across all products."
+        title={t('reviews.title')}
+        description={t('reviews.description')}
       />
 
       {loading ? (
         <div className="h-72 animate-pulse rounded-xl bg-muted" />
       ) : !data?.items.length ? (
-        <EmptyState title="No reviews yet" />
+        <EmptyState title={t('reviews.emptyTitle')} />
       ) : (
         <>
           <div className="space-y-3">
@@ -100,7 +104,9 @@ export default function AdminReviewsPage() {
                           : 'rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground'
                       }
                     >
-                      {review.isVisible ? 'Visible' : 'Hidden'}
+                      {review.isVisible
+                        ? t('reviews.visible')
+                        : t('reviews.hidden')}
                     </span>
                   </div>
                 </div>
@@ -116,7 +122,9 @@ export default function AdminReviewsPage() {
                     disabled={pendingId === review.id}
                     onClick={() => void toggleVisibility(review)}
                   >
-                    {review.isVisible ? 'Hide review' : 'Publish review'}
+                    {review.isVisible
+                      ? t('reviews.hide')
+                      : t('reviews.publish')}
                   </Button>
                 </div>
               </Card>
@@ -125,7 +133,10 @@ export default function AdminReviewsPage() {
 
           <div className="mt-4 flex items-center justify-between text-sm">
             <p className="text-muted-foreground">
-              Page {data.meta.page} of {Math.max(1, data.meta.totalPages)}
+              {t('common.pageOf', {
+                page: data.meta.page,
+                total: Math.max(1, data.meta.totalPages),
+              })}
             </p>
             <div className="flex gap-2">
               <Button
@@ -134,7 +145,7 @@ export default function AdminReviewsPage() {
                 disabled={page <= 1}
                 onClick={() => setPage((current) => current - 1)}
               >
-                Previous
+                {t('common.previous')}
               </Button>
               <Button
                 size="sm"
@@ -142,7 +153,7 @@ export default function AdminReviewsPage() {
                 disabled={page >= data.meta.totalPages}
                 onClick={() => setPage((current) => current + 1)}
               >
-                Next
+                {t('common.next')}
               </Button>
             </div>
           </div>

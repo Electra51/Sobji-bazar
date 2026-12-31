@@ -17,6 +17,7 @@ import type { Order, Paginated } from "@/types/api";
 
 export default function OrdersPage() {
   const t = useTranslations('account')
+  const td = useTranslations('dashboardShared')
   const locale = useLocale()
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -37,7 +38,7 @@ export default function OrdersPage() {
           toast.error(
             error instanceof ApiError
               ? error.message
-              : "Could not load your orders.",
+              : td('accountOrders.loadError'),
           );
         }
       })
@@ -141,8 +142,7 @@ export default function OrdersPage() {
 
                     {remainingCount > 0 ? (
                       <p className="text-xs font-medium text-muted-foreground">
-                        +{remainingCount} more product
-                        {remainingCount === 1 ? "" : "s"}
+                        {td('accountOrders.moreProducts', { count: remainingCount })}
                       </p>
                     ) : null}
                   </div>
@@ -152,7 +152,7 @@ export default function OrdersPage() {
                       {order.sellerOrders
                         .map((sellerOrder) => sellerOrder.seller.name)
                         .join(", ")}{" "}
-                      · {itemCount} item{itemCount === 1 ? "" : "s"}
+                      · {td('accountOrders.itemCount', { count: itemCount })}
                     </p>
                     <p className="font-semibold">{formatPrice(order.total)}</p>
                   </div>

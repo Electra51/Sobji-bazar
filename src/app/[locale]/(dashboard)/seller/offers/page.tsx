@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { BadgePercent, Clock, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
@@ -29,10 +30,10 @@ const toLocalInput = (date: Date) => {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 };
 
-const formatDiscount = (offer: WeeklyDiscountRecord) =>
+const formatDiscount = (offer: WeeklyDiscountRecord, offLabel: string) =>
   offer.discountType === "PERCENTAGE"
-    ? `${offer.discountValue}% OFF`
-    : `${formatPrice(offer.discountValue)} OFF`;
+    ? `${offer.discountValue}% ${offLabel}`
+    : `${formatPrice(offer.discountValue)} ${offLabel}`;
 
 const formatWindow = (offer: WeeklyDiscountRecord) =>
   `${new Date(offer.startAt).toLocaleString("en-GB", {
@@ -48,6 +49,7 @@ const formatWindow = (offer: WeeklyDiscountRecord) =>
   })}`;
 
 export default function SellerOffersPage() {
+  const t = useTranslations("sellerPages");
   const [offers, setOffers] = useState<WeeklyDiscountRecord[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -66,6 +68,12 @@ export default function SellerOffersPage() {
     nextWeek.setDate(nextWeek.getDate() + 7);
     return toLocalInput(nextWeek);
   });
+
+  const statusLabels: Record<OfferStatus, string> = {
+    PENDING: t("offers.statusPending"),
+    APPROVED: t("offers.statusApproved"),
+    REJECTED: t("offers.statusRejected"),
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -86,12 +94,12 @@ export default function SellerOffersPage() {
       toast.error(
         loadError instanceof ApiError
           ? loadError.message
-          : "Could not load weekly offers.",
+          : t("offers.loadError"),
       );
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void load();
@@ -104,17 +112,17 @@ export default function SellerOffersPage() {
     const value = Number(discountValue);
 
     if (!productId) {
-      setError("Select an approved product first.");
+      setError(t("offers.selectProduct"));
       return;
     }
 
     if (!Number.isFinite(value) || value <= 0) {
-      setError("Enter a valid discount value.");
+      setError(t("offers.invalidDiscount"));
       return;
     }
 
     if (new Date(endAt) <= new Date(startAt)) {
-      setError("End date must be after the start date.");
+      setError(t("offers.endAfterStart"));
       return;
     }
 
@@ -128,14 +136,14 @@ export default function SellerOffersPage() {
         startAt: new Date(startAt).toISOString(),
         endAt: new Date(endAt).toISOString(),
       });
-      toast.success("Weekly discount request sent for admin approval");
+      toast.success(t("offers.success"));
       setDiscountValue("");
       await load();
     } catch (submitError) {
       setError(
         submitError instanceof ApiError
           ? submitError.message
-          : "Could not submit the request.",
+          : t("offers.submitError"),
       );
     } finally {
       setSubmitting(false);
@@ -147,13 +155,13 @@ export default function SellerOffersPage() {
 
     try {
       await api.delete(`/api/v1/weekly-discount/seller/${offerId}`);
-      toast.success("Request cancelled");
+      toast.success(t("offers.cancelled"));
       await load();
     } catch (cancelError) {
       toast.error(
         cancelError instanceof ApiError
           ? cancelError.message
-          : "Could not cancel the request.",
+          : t("offers.cancelError"),
       );
     } finally {
       setPendingId(null);
@@ -163,26 +171,25 @@ export default function SellerOffersPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Weekly offers"
-        description="Request a weekly discount for your approved products. Admin approval is required before it goes live."
+        title={t("offers.title")}
+        description={t("offers.description")}
       />
 
       <Card className="p-5">
         <div className="flex items-center gap-2">
           <BadgePercent className="size-5 text-primary" />
-          <h2 className="font-semibold">Request a weekly discount</h2>
+          <h2 className="font-semibold">{t("offers.requestTitle")}</h2>
         </div>
 
         {products.length === 0 && !loading ? (
           <p className="mt-3 text-sm text-muted-foreground">
-            You do not have any approved products yet. Add a product and wait
-            for admin approval first.
+            {t("offers.noApprovedProducts")}
           </p>
         ) : (
           <form onSubmit={submitRequest} className="mt-4 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <div className="space-y-1.5 lg:col-span-2">
-                <Label htmlFor="offer-product">Product</Label>
+                <Label htmlFor="offer-product">{t("offers.product")}</Label>
                 <select
                   id="offer-product"
                   value={productId}
@@ -201,7 +208,7 @@ export default function SellerOffersPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="offer-type">Discount type</Label>
+                <Label htmlFor="offer-type">{t("offers.discountType")}</Label>
                 <select
                   id="offer-type"
                   value={discountType}
@@ -212,16 +219,18 @@ export default function SellerOffersPage() {
                   }
                   className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 >
-                  <option value="PERCENTAGE">Percentage (%)</option>
-                  <option value="FIXED">Fixed amount (৳)</option>
+                  <option value="PERCENTAGE">
+                    {t("offers.percentageOption")}
+                  </option>
+                  <option value="FIXED">{t("offers.fixedOption")}</option>
                 </select>
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="offer-value">
                   {discountType === "PERCENTAGE"
-                    ? "Discount (%)"
-                    : "Discount (৳)"}
+                    ? t("offers.discountPercent")
+                    : t("offers.discountFixed")}
                 </Label>
                 <Input
                   id="offer-value"
@@ -237,7 +246,7 @@ export default function SellerOffersPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="offer-start">Starts at</Label>
+                <Label htmlFor="offer-start">{t("offers.startsAt")}</Label>
                 <Input
                   id="offer-start"
                   type="datetime-local"
@@ -248,7 +257,7 @@ export default function SellerOffersPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="offer-end">Ends at</Label>
+                <Label htmlFor="offer-end">{t("offers.endsAt")}</Label>
                 <Input
                   id="offer-end"
                   type="datetime-local"
@@ -269,7 +278,9 @@ export default function SellerOffersPage() {
               type="submit"
               disabled={submitting || products.length === 0}
             >
-              {submitting ? "Submitting…" : "Submit for approval"}
+              {submitting
+                ? t("offers.submitting")
+                : t("offers.submitForApproval")}
             </Button>
           </form>
         )}
@@ -279,8 +290,8 @@ export default function SellerOffersPage() {
         <div className="h-56 animate-pulse rounded-xl bg-muted" />
       ) : offers.length === 0 ? (
         <EmptyState
-          title="No weekly discount requests yet"
-          description="Submitted requests and their approval status will appear here."
+          title={t("offers.emptyTitle")}
+          description={t("offers.emptyDescription")}
         />
       ) : (
         <div className="space-y-3">
@@ -312,7 +323,8 @@ export default function SellerOffersPage() {
                         {offer.product.name}
                       </p>
                       <p className="mt-0.5 text-sm text-muted-foreground">
-                        {formatDiscount(offer)} · {formatWindow(offer)}
+                        {formatDiscount(offer, t("offers.offSuffix"))} ·{" "}
+                        {formatWindow(offer)}
                       </p>
                     </div>
                   </div>
@@ -320,24 +332,26 @@ export default function SellerOffersPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     {live ? (
                       <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-white">
-                        Live now
+                        {t("offers.liveNow")}
                       </span>
                     ) : expired && offer.status === "APPROVED" ? (
                       <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-                        Expired
+                        {t("offers.expired")}
                       </span>
                     ) : null}
                     <span
                       className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusStyles[offer.status]}`}
                     >
-                      {offer.status}
+                      {statusLabels[offer.status]}
                     </span>
                   </div>
                 </div>
 
                 {offer.status === "REJECTED" && offer.rejectionReason ? (
                   <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-                    Reason: {offer.rejectionReason}
+                    {t("offers.reasonLabel", {
+                      reason: offer.rejectionReason,
+                    })}
                   </p>
                 ) : null}
 
@@ -351,8 +365,8 @@ export default function SellerOffersPage() {
                     >
                       <Trash2 className="size-4" />
                       {pendingId === offer.id
-                        ? "Cancelling…"
-                        : "Cancel request"}
+                        ? t("offers.cancelling")
+                        : t("offers.cancelRequest")}
                     </Button>
                   </div>
                 ) : null}
@@ -361,8 +375,8 @@ export default function SellerOffersPage() {
                   <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
                     <Clock className="size-3.5" />
                     {offer.isActive
-                      ? "Discount is applied automatically at checkout while active."
-                      : "This discount is currently paused by admin."}
+                      ? t("offers.appliedAutomatically")
+                      : t("offers.pausedByAdmin")}
                   </p>
                 ) : null}
               </Card>
